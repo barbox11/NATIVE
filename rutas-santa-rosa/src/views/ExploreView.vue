@@ -202,7 +202,10 @@ function onViewportChange(event: MediaQueryListEvent) {
 
       <header class="panel__head">
         <BrandLockup />
-        <button type="button" class="head__cta" @click="notifyAuth">Entrar</button>
+        <div class="head__actions">
+          <RouterLink to="/" class="head__link">Rutas</RouterLink>
+          <button type="button" class="head__cta" @click="notifyAuth">Entrar</button>
+        </div>
       </header>
 
       <div class="panel__intro">
@@ -379,6 +382,30 @@ function onViewportChange(event: MediaQueryListEvent) {
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px 10px;
+}
+
+.head__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.head__link {
+  padding: 5px 2px;
+  border-bottom: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-mute);
+  text-decoration: none;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.head__link:hover {
+  color: var(--color-ink);
+  border-color: var(--color-ink);
 }
 
 .head__cta {

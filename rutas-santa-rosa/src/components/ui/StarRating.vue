@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Star } from '@lucide/vue'
+import { formatDecimal } from '@/utils/format'
 
 withDefaults(
   defineProps<{
@@ -14,10 +15,10 @@ withDefaults(
 <template>
   <span class="rating" :style="{ '--star-size': `${size}px` }">
     <Star class="rating__icon" aria-hidden="true" />
-    <strong class="rating__value">{{ value.toFixed(1) }}</strong>
+    <strong class="rating__value">{{ formatDecimal(value) }}</strong>
     <span v-if="count !== undefined" class="rating__count">({{ count }})</span>
     <span class="sr-only">
-      Calificación {{ value.toFixed(1) }} de 5<template v-if="count !== undefined">
+      Calificación {{ formatDecimal(value) }} de 5<template v-if="count !== undefined">
         , {{ count }} opiniones</template
       >.
     </span>

@@ -1,0 +1,1116 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import {
+  ArrowLeft,
+  Bookmark,
+  Clock,
+  Download,
+  Droplets,
+  Footprints,
+  MapPin,
+  Mountain,
+  Share2,
+  Star,
+  WifiOff,
+} from '@lucide/vue'
+import ElevationProfile from '@/components/routes/ElevationProfile.vue'
+import RouteCard from '@/components/routes/RouteCard.vue'
+import RouteMap from '@/components/routes/RouteMap.vue'
+import SiteFooter from '@/components/ui/SiteFooter.vue'
+import SiteHeader from '@/components/ui/SiteHeader.vue'
+import StarRating from '@/components/ui/StarRating.vue'
+import { CATEGORY_META } from '@/data/categories'
+import { PLACES } from '@/data/places'
+import { ROUTES, getRoute, routeIndex, routeElevation } from '@/data/routes'
+import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatKm, formatNumber } from '@/utils/format'
+
+const current = useRoute()
+
+const trail = computed(() => getRoute(String(current.params.slug ?? '')))
+const index = computed(() => (trail.value ? routeIndex(trail.value) : 0))
+const meta = computed(() => (trail.value ? CATEGORY_META[trail.value.category] : null))
+const elevation = computed(() => (trail.value ? routeElevation(trail.value) : { min: 0, max: 0 }))
+
+const stops = computed(() =>
+  (trail.value?.stops ?? []).map((stop) => ({
+    ...stop,
+    place: PLACES.find((place) => place.id === stop.placeId),
+  })),
+)
+
+const others = computed(() =>
+  ROUTES.filter((route) => route.id !== trail.value?.id).slice(0, 3),
+)
+
+const hoveredStop = ref<number | null>(null)
+const mapBlock = ref<HTMLElement | null>(null)
+const mapRef = ref<InstanceType<typeof RouteMap> | null>(null)
+const saved = ref(false)
+const notice = ref('')
+let noticeTimer = 0
+
+const KIND_LABEL: Record<string, string> = {
+  inicio: 'Inicio',
+  parada: 'Parada',
+  mirador: 'Mirador',
+  agua: 'Agua',
+  acampada: 'Acampada',
+  fin: 'Fin',
+}
+
+const duration = computed(() =>
+  trail.value ? (trail.value.durationLabel ?? formatDuration(trail.value.durationMin)) : '',
+)
+
+function flash(message: string) {
+  notice.value = message
+  window.clearTimeout(noticeTimer)
+  noticeTimer = window.setTimeout(() => {
+    notice.value = ''
+  }, 3600)
+}
+
+function focusStop(position: number) {
+  hoveredStop.value = position
+  mapRef.value?.focus(position)
+
+  if (window.matchMedia('(max-width: 1023px)').matches) {
+    mapBlock.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+}
+
+function toggleSave() {
+  saved.value = !saved.value
+  flash(saved.value ? 'Ruta guardada en tu cuaderno.' : 'Ruta quitada de tus guardados.')
+}
+
+function downloadGpx() {
+  if (!trail.value) return
+  const { path, profile, name, slug } = trail.value
+  const points = path
+    .map(([lng, lat], position) => {
+      const sample = profile[Math.round((position / Math.max(1, path.length - 1)) * (profile.length - 1))]
+      return `      <trkpt lat="${lat.toFixed(6)}" lon="${lng.toFixed(6)}"><ele>${sample}</ele></trkpt>`
+    })
+    .join('\n')
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rutas Santa Rosa" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>${name}</name></metadata>
+  <trk>
+    <name>${name}</name>
+    <trkseg>
+${points}
+    </trkseg>
+  </trk>
+</gpx>
+`
+
+  const blob = new Blob([xml], { type: 'application/gpx+xml;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `${slug}.gpx`
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+  flash('Traza GPX descargada. Ya puedes abrirla en tu reloj o teléfono.')
+}
+
+async function share() {
+  const url = window.location.href
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: trail.value?.name, url })
+      return
+    }
+    await navigator.clipboard.writeText(url)
+    flash('Enlace copiado al portapapeles.')
+  } catch {
+    flash('No pudimos compartir el enlace en este navegador.')
+  }
+}
+
+function applyTitle() {
+  document.title = trail.value ? `${trail.value.name} · Rutas` : 'Ruta no encontrada · Rutas'
+}
+
+onMounted(() => {
+  applyTitle()
+})
+
+onBeforeUnmount(() => {
+  window.clearTimeout(noticeTimer)
+})
+
+watch(
+  () => current.params.slug,
+  () => {
+    hoveredStop.value = null
+    saved.value = false
+    applyTitle()
+  },
+)
+</script>
+
+<template>
+  <div class="site">
+    <SiteHeader />
+
+    <main v-if="trail && meta" class="wrap page">
+      <RouterLink to="/" class="back">
+        <ArrowLeft aria-hidden="true" />
+        Volver al índice
+      </RouterLink>
+
+      <header class="rhead">
+        <div class="rhead__main">
+          <div class="rhead__kicker">
+            <span class="rhead__index">{{ String(index).padStart(2, '0') }}</span>
+            <span class="rhead__sep" aria-hidden="true">/</span>
+            <span>{{ trail.kicker }}</span>
+          </div>
+
+          <h1>{{ trail.name }}</h1>
+          <p class="rhead__summary">{{ trail.summary }}</p>
+
+          <div class="rhead__meta">
+            <StarRating :value="trail.rating" :count="trail.reviews" />
+            <span class="rhead__meta-sep" aria-hidden="true" />
+            <span class="rhead__verified">
+              <Star aria-hidden="true" />
+              Verificada por la comunidad
+            </span>
+            <span class="rhead__meta-sep" aria-hidden="true" />
+            <span class="rhead__stops">
+              <MapPin aria-hidden="true" />
+              {{ trail.stops.length }} paradas
+            </span>
+          </div>
+        </div>
+
+        <dl class="quick">
+          <div>
+            <dt>Distancia</dt>
+            <dd>{{ formatKm(trail.distanceKm) }}</dd>
+          </div>
+          <div>
+            <dt>Desnivel +</dt>
+            <dd>{{ trail.elevationGainM }} m</dd>
+          </div>
+          <div>
+            <dt>Duración</dt>
+            <dd>{{ duration }}</dd>
+          </div>
+          <div>
+            <dt>Dificultad</dt>
+            <dd>{{ DIFFICULTY_LABEL[trail.difficulty] }}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <section class="board">
+        <div ref="mapBlock" class="board__map">
+          <RouteMap
+            ref="mapRef"
+            :route="trail"
+            :hovered-stop="hoveredStop"
+            @select-stop="focusStop"
+          />
+        </div>
+
+        <div class="board__profile">
+          <div class="board__profile-head">
+            <h2>Perfil de elevación</h2>
+            <span>
+              {{ formatNumber(elevation.min) }} m → {{ formatNumber(elevation.max) }} m
+              <em>· +{{ formatNumber(trail.elevationGainM) }} m</em>
+            </span>
+          </div>
+
+          <ElevationProfile
+            :samples="trail.profile"
+            :distance-km="trail.distanceKm"
+            :color="meta.color"
+          />
+
+          <div class="board__scale" aria-hidden="true">
+            <span>0 km</span>
+            <span>{{ formatDecimal(trail.distanceKm) }} km</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <article class="story">
+          <p class="story__lead">{{ trail.intro[0] }}</p>
+          <p class="story__text">{{ trail.intro[1] }}</p>
+
+          <h2 class="body-title">Paso a paso</h2>
+          <ol class="stops">
+            <li
+              v-for="(stop, position) in stops"
+              :key="`${stop.placeId}-${position}`"
+              class="stop"
+              :class="{ 'is-active': hoveredStop === position }"
+            >
+              <button
+                type="button"
+                class="stop__button"
+                :aria-label="`Centrar la parada ${stop.place?.name ?? position + 1} en el mapa`"
+                @mouseenter="hoveredStop = position"
+                @mouseleave="hoveredStop = null"
+                @focus="hoveredStop = position"
+                @blur="hoveredStop = null"
+                @click="focusStop(position)"
+              >
+                <span class="stop__no">{{ String(position + 1).padStart(2, '0') }}</span>
+                <span class="stop__connector" aria-hidden="true" />
+                <span class="stop__body">
+                  <span class="stop__top">
+                    <span class="stop__kind">{{ KIND_LABEL[stop.kind] }}</span>
+                    <span class="stop__km">km {{ formatDecimal(stop.km) }}</span>
+                  </span>
+                  <span class="stop__name">{{ stop.place?.name ?? 'Parada de la ruta' }}</span>
+                  <span class="stop__note">{{ stop.note }}</span>
+                  <span v-if="stop.place" class="stop__traits">
+                    <span v-if="stop.place.kidFriendly" class="stop__trait">
+                      <Footprints aria-hidden="true" /> Familiar
+                    </span>
+                    <span v-if="stop.place.petFriendly" class="stop__trait">
+                      <Mountain aria-hidden="true" /> Mascotas
+                    </span>
+                    <span v-if="stop.place.noSignal" class="stop__trait">
+                      <WifiOff aria-hidden="true" /> Sin señal
+                    </span>
+                  </span>
+                </span>
+              </button>
+            </li>
+          </ol>
+
+          <h2 class="body-title">Antes de salir</h2>
+          <ul class="tips">
+            <li v-for="tip in trail.tips" :key="tip">{{ tip }}</li>
+          </ul>
+        </article>
+
+        <aside class="side">
+          <div class="side__card">
+            <h2>Ficha técnica</h2>
+            <dl class="facts">
+              <div>
+                <dt><Footprints aria-hidden="true" /> Recorrido</dt>
+                <dd>{{ trail.terrain }}</dd>
+              </div>
+              <div>
+                <dt><Mountain aria-hidden="true" /> Desnivel acumulado</dt>
+                <dd>+{{ trail.elevationGainM }} m / −{{ trail.elevationLossM }} m</dd>
+              </div>
+              <div>
+                <dt><Clock aria-hidden="true" /> Tiempo estimado</dt>
+                <dd>{{ duration }}</dd>
+              </div>
+              <div>
+                <dt><MapPin aria-hidden="true" /> Acceso</dt>
+                <dd>{{ trail.access }}</dd>
+              </div>
+              <div>
+                <dt><Droplets aria-hidden="true" /> Agua</dt>
+                <dd>{{ trail.water }}</dd>
+              </div>
+              <div>
+                <dt><WifiOff aria-hidden="true" /> Señal</dt>
+                <dd>{{ trail.signal }}</dd>
+              </div>
+              <div>
+                <dt><Star aria-hidden="true" /> Temporada</dt>
+                <dd>{{ trail.season }}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="side__actions">
+            <button type="button" class="btn btn--primary" :aria-pressed="saved" @click="toggleSave">
+              <Bookmark aria-hidden="true" :fill="saved ? 'currentColor' : 'none'" />
+              {{ saved ? 'Guardada' : 'Guardar ruta' }}
+            </button>
+            <button type="button" class="btn btn--ghost" @click="downloadGpx">
+              <Download aria-hidden="true" />
+              Descargar GPX
+            </button>
+            <button type="button" class="btn btn--ghost" @click="share">
+              <Share2 aria-hidden="true" />
+              Compartir
+            </button>
+          </div>
+
+          <div class="side__note">
+            <span class="side__note-label">Mejor momento</span>
+            <p>{{ trail.bestTime }}</p>
+          </div>
+        </aside>
+      </div>
+
+      <section class="more">
+        <div class="more__head">
+          <div>
+            <p class="eyebrow">Sigue la huella</p>
+            <h2>Otras rutas del índice</h2>
+          </div>
+          <RouterLink to="/" class="more__link">Ver todas</RouterLink>
+        </div>
+
+        <div class="more__grid">
+          <RouteCard
+            v-for="(route, position) in others"
+            :key="route.id"
+            :route="route"
+            :index="routeIndex(route)"
+            variant="mini"
+            :flip="position === 1"
+          />
+        </div>
+      </section>
+
+      <p class="notice" role="status" aria-live="polite">{{ notice }}</p>
+    </main>
+
+    <main v-else class="wrap missing">
+      <p class="eyebrow">Ruta no encontrada</p>
+      <h1>Ese sendero no está en el cuaderno.</h1>
+      <p>Vuelve al índice para elegir uno de los recorridos disponibles.</p>
+      <RouterLink to="/" class="btn btn--primary">
+        <ArrowLeft aria-hidden="true" />
+        Volver a las rutas
+      </RouterLink>
+    </main>
+
+    <SiteFooter />
+  </div>
+</template>
+
+<style scoped>
+.site {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+}
+
+.wrap {
+  width: min(1320px, 100% - 48px);
+  margin: 0 auto;
+}
+
+.page {
+  padding-bottom: clamp(50px, 7vw, 90px);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 22px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.back svg {
+  width: 14px;
+  height: 14px;
+}
+
+.back:hover {
+  color: var(--color-ink);
+}
+
+/* ------------------------------------------------------------------
+   Cabecera
+------------------------------------------------------------------ */
+.rhead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.42fr);
+  align-items: end;
+  gap: clamp(28px, 5vw, 72px);
+  padding: clamp(26px, 4vw, 48px) 0 clamp(26px, 3.4vw, 42px);
+}
+
+.rhead__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-moss);
+}
+
+.rhead__index {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--color-moss-soft);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rhead__sep {
+  color: var(--color-line-strong);
+}
+
+.rhead h1 {
+  margin-top: 14px;
+  font-size: clamp(38px, 5.6vw, 78px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.rhead__summary {
+  max-width: 52ch;
+  margin-top: 18px;
+  font-size: clamp(14px, 1.15vw, 15.5px);
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.rhead__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 18px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-ink-mute);
+}
+
+.rhead__meta-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--color-line);
+}
+
+.rhead__verified,
+.rhead__stops {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  letter-spacing: 0.02em;
+}
+
+.rhead__verified svg,
+.rhead__stops svg {
+  width: 12px;
+  height: 12px;
+  color: var(--color-moss);
+}
+
+.quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-card) 80%, transparent);
+}
+
+.quick > div {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.quick > div:nth-child(odd) {
+  border-right: 1px solid var(--color-line);
+}
+
+.quick > div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.quick dt {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.quick dd {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+/* ------------------------------------------------------------------
+   Mapa + perfil
+------------------------------------------------------------------ */
+.board {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-card);
+  box-shadow: 0 30px 60px -50px rgba(20, 38, 28, 0.85);
+}
+
+.board__map {
+  position: relative;
+  height: clamp(460px, 62vh, 680px);
+  overflow: hidden;
+  background: var(--color-paper-2);
+}
+
+.board__profile {
+  padding: 16px 20px 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+.board__profile-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 2px;
+}
+
+.board__profile-head h2 {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.board__profile-head span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.board__profile-head em {
+  font-style: normal;
+  color: var(--color-moss);
+  font-weight: 600;
+}
+
+.board__scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------
+   Cuerpo
+------------------------------------------------------------------ */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: clamp(28px, 5vw, 64px);
+  padding-top: clamp(30px, 4.4vw, 56px);
+}
+
+.story__lead {
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.9vw, 23px);
+  line-height: 1.4;
+  letter-spacing: -0.018em;
+  color: var(--color-ink);
+}
+
+.story__lead::first-letter {
+  float: left;
+  margin: 4px 7px 0 0;
+  font-size: 2.5em;
+  line-height: 0.78;
+  color: var(--color-moss);
+}
+
+.story__text {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--color-ink-soft);
+}
+
+.body-title {
+  margin-top: clamp(34px, 4vw, 52px);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: clamp(22px, 2.2vw, 30px);
+  letter-spacing: -0.03em;
+}
+
+/* Paradas */
+.stops {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  position: relative;
+}
+
+.stop__button {
+  display: grid;
+  grid-template-columns: 34px 18px minmax(0, 1fr);
+  gap: 0 12px;
+  width: 100%;
+  padding: 16px 10px 16px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  transition: background 0.16s ease;
+}
+
+.stop__button:hover,
+.stop.is-active .stop__button {
+  background: color-mix(in srgb, var(--color-card) 80%, transparent);
+}
+
+.stop__no {
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-moss);
+  font-variant-numeric: tabular-nums;
+}
+
+.stop__connector {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.stop__connector::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-moss);
+  border-radius: 999px;
+  background: var(--color-paper);
+  transform: translateX(-50%);
+}
+
+.stop__connector::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  bottom: -22px;
+  left: 50%;
+  width: 1px;
+  background: var(--color-line);
+  transform: translateX(-50%);
+}
+
+.stop:last-child .stop__connector::after {
+  display: none;
+}
+
+.stop.is-active .stop__connector::before {
+  background: var(--color-moss);
+  box-shadow: 0 0 0 4px var(--color-moss-soft);
+}
+
+.stop__body {
+  display: block;
+  min-width: 0;
+}
+
+.stop__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 3px;
+}
+
+.stop__kind {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-amber);
+}
+
+.stop__km {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.stop__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+
+.stop__note {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-ink-mute);
+}
+
+.stop__traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.stop__trait {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-soft);
+}
+
+.stop__trait svg {
+  width: 10px;
+  height: 10px;
+}
+
+.tips {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tips li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.tips li::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--color-amber);
+  border-radius: 999px;
+}
+
+/* ------------------------------------------------------------------
+   Barra lateral
+------------------------------------------------------------------ */
+.side {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 92px;
+}
+
+.side__card {
+  padding: 18px 18px 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-card);
+}
+
+.side__card h2 {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts > div {
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line) 66%, transparent);
+}
+
+.facts > div:last-child {
+  border-bottom: 0;
+}
+
+.facts dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.facts dt svg {
+  width: 10px;
+  height: 10px;
+  color: var(--color-moss);
+}
+
+.facts dd {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-ink-soft);
+}
+
+.side__actions {
+  display: grid;
+  gap: 8px;
+}
+
+.side__actions .btn {
+  width: 100%;
+}
+
+.side__note {
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--color-amber) 30%, var(--color-line));
+  border-radius: 14px;
+  background: var(--color-amber-soft);
+}
+
+.side__note-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-amber) 80%, var(--color-ink));
+}
+
+.side__note p:last-child {
+  margin-top: 5px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+/* ------------------------------------------------------------------
+   Otras rutas
+------------------------------------------------------------------ */
+.more {
+  margin-top: clamp(44px, 6vw, 80px);
+  padding-top: clamp(28px, 4vw, 44px);
+  border-top: 1px solid var(--color-line);
+}
+
+.more__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-moss);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+
+.more__head h2 {
+  margin-top: 10px;
+  font-size: clamp(24px, 2.8vw, 38px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.more__link {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-line-strong);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+
+.more__link:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.more__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.notice {
+  min-height: 18px;
+  margin-top: 26px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--color-moss);
+}
+
+/* ------------------------------------------------------------------
+   404
+------------------------------------------------------------------ */
+.missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(60px, 9vw, 120px) 0;
+}
+
+.missing h1 {
+  font-size: clamp(30px, 4vw, 54px);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+.missing p {
+  max-width: 42ch;
+  font-size: 14px;
+  color: var(--color-ink-mute);
+}
+
+.missing .btn {
+  margin-top: 10px;
+}
+
+/* ------------------------------------------------------------------
+   Responsive
+------------------------------------------------------------------ */
+@media (max-width: 1023px) {
+  .wrap {
+    width: calc(100% - 40px);
+  }
+
+  .rhead {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .quick {
+    max-width: 420px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: static;
+  }
+
+  .more__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+
+  .board {
+    border-radius: 16px;
+  }
+
+  .board__map {
+    height: 340px;
+  }
+
+  .rhead__meta-sep {
+    display: none;
+  }
+
+  .board__profile {
+    padding: 14px 14px 10px;
+  }
+
+  .board__profile-head {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stop__button {
+    grid-template-columns: 28px 16px minmax(0, 1fr);
+    gap: 0 9px;
+    padding: 14px 6px 14px 2px;
+  }
+
+  .stop__name {
+    font-size: 17px;
+  }
+
+  .more__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .more__grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

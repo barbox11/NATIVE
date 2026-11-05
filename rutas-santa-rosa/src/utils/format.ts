@@ -7,9 +7,14 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   extrema: 'Extrema',
 }
 
+/** Decimales con coma, como se escribe en español. */
+export function formatDecimal(value: number, digits = 1): string {
+  return value.toFixed(digits).replace('.', ',')
+}
+
 export function formatKm(km: number): string {
   if (km < 1) return `${Math.round(km * 1000)} m`
-  return `${km.toFixed(1)} km`
+  return `${formatDecimal(km)} km`
 }
 
 export function formatDuration(minutes: number): string {

@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
+
 withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 </script>
 
 <template>
-  <div class="brand" :class="{ 'brand--compact': compact }">
+  <RouterLink to="/" class="brand" :class="{ 'brand--compact': compact }" aria-label="Rutas · inicio">
     <span class="brand__mark" aria-hidden="true">
       <svg viewBox="0 0 32 32" fill="none">
         <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.1" opacity="0.35" />
@@ -21,7 +23,7 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
       <strong>Rutas</strong>
       <small>Santa Rosa de Cabal</small>
     </span>
-  </div>
+  </RouterLink>
 </template>
 
 <style scoped>
@@ -30,6 +32,12 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
   align-items: center;
   gap: 10px;
   min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand:hover .brand__mark {
+  transform: translateY(-1px);
 }
 
 .brand__mark {
@@ -44,6 +52,7 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 8px 18px -10px rgba(20, 38, 28, 0.9);
+  transition: transform 0.18s ease;
 }
 
 .brand__mark svg {

@@ -378,6 +378,57 @@ body::before {
   }
 }
 
+/* Mapa de una ruta: mismo acabado que el mapa general */
+.route-map .maplibregl-canvas {
+  filter: saturate(0.82) contrast(0.97) sepia(0.1) brightness(1.03);
+}
+
+.route-map .maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid var(--color-line) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 22px -12px rgba(20, 38, 28, 0.5) !important;
+  background: var(--color-card) !important;
+}
+
+.route-map .maplibregl-ctrl-group button {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.route-map .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--color-line) !important;
+}
+
+.route-map .maplibregl-ctrl-top-right {
+  margin-top: 10px;
+  margin-right: 10px;
+}
+
+.route-map .maplibregl-ctrl-attrib {
+  border-radius: 10px 0 0 0;
+  background: rgba(244, 241, 232, 0.9) !important;
+  font-size: 9.5px;
+}
+
+.route-map .maplibregl-ctrl-attrib a {
+  color: var(--color-ink-soft) !important;
+}
+
+.route-map .maplibregl-ctrl-scale {
+  border-color: color-mix(in srgb, var(--color-ink) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--color-card) 78%, transparent) !important;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 767px) {
+  .route-map .maplibregl-ctrl-top-right {
+    margin-top: 46px;
+  }
+}
+
 /* ------------------------------------------------------------------
    Transiciones compartidas
 ------------------------------------------------------------------ */
@@ -455,4 +506,153 @@ body::before {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ------------------------------------------------------------------
+   Páginas editoriales: el documento completo hace scroll
+   (Explorar el mapa mantiene el alto fijo de aplicación)
+------------------------------------------------------------------ */
+body.page-scroll {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body.page-scroll #app {
+  height: auto;
+  min-height: 100%;
+}
+
+/* ------------------------------------------------------------------
+   Botones editoriales compartidos
+------------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.btn--primary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.btn--primary:hover {
+  background: var(--color-moss-dark);
+  transform: translateY(-1px);
+}
+
+.btn--ghost {
+  border-color: var(--color-line-strong);
+  background: transparent;
+  color: var(--color-ink-soft);
+}
+
+.btn--ghost:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-card) 70%, transparent);
+}
+
+.btn--light {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.btn--light:hover {
+  background: #fffdf7;
+  transform: translateY(-1px);
+}
+
+.btn--sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------------
+   Pines de las paradas de una ruta (inyectados por MapLibre)
+------------------------------------------------------------------ */
+.trail-pin {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  cursor: pointer;
+}
+
+.trail-pin__dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--pin);
+  border: 2px solid rgba(255, 253, 247, 0.96);
+  box-shadow: 0 7px 16px -6px rgba(20, 38, 28, 0.55);
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.2s ease;
+}
+
+.trail-pin:hover .trail-pin__dot,
+.trail-pin.is-active .trail-pin__dot {
+  transform: scale(1.16);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--pin) 26%, transparent),
+    0 8px 18px -6px rgba(20, 38, 28, 0.55);
+}
+
+.trail-pin.is-active .trail-pin__dot {
+  background: #fffdf7;
+  color: var(--pin);
+  border-color: var(--pin);
+}
+
+/* Etiquetas de inicio y fin */
+.trail-cap {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border: 2px solid rgba(255, 253, 247, 0.92);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 14px -6px rgba(20, 38, 28, 0.6);
 }

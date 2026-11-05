@@ -1,0 +1,205 @@
+<script setup lang="ts">
+import { ArrowUpRight } from '@lucide/vue'
+</script>
+
+<template>
+  <footer class="foot">
+    <svg class="foot__topo" viewBox="0 0 900 420" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="1" stroke-linecap="round">
+        <path d="M-40 68c120-34 168 34 288 20s160-62 296-40 188 52 396 22" opacity="0.5" />
+        <path d="M-40 108c118-30 166 30 286 16s162-56 298-34 186 46 396 18" opacity="0.42" />
+        <path d="M-40 148c116-26 164 26 284 12s164-50 300-28 184 40 396 14" opacity="0.35" />
+        <path d="M-40 188c114-22 162 22 282 8s166-44 302-22 182 34 396 10" opacity="0.28" />
+        <path d="M-40 228c112-18 160 18 280 4s168-38 304-16 180 28 396 6" opacity="0.22" />
+        <path d="M-40 268c110-14 158 14 278 0s170-32 306-10 178 22 396 2" opacity="0.16" />
+        <path d="M-40 308c108-10 156 10 276-4s172-26 308-4 176 16 396-2" opacity="0.12" />
+      </g>
+    </svg>
+
+    <div class="foot__inner">
+      <div class="foot__cta">
+        <p class="foot__eyebrow">Vuelve a la carta</p>
+        <h2>La montaña no se explica: <em>se camina.</em></h2>
+        <RouterLink to="/mapa" class="btn btn--light">
+          Abrir el mapa general
+          <ArrowUpRight aria-hidden="true" />
+        </RouterLink>
+      </div>
+
+      <div class="foot__cols">
+        <div class="foot__col">
+          <h3>Índice</h3>
+          <RouterLink to="/">Todas las rutas</RouterLink>
+          <RouterLink to="/mapa">Mapa general</RouterLink>
+          <RouterLink to="/#como-funciona">Cómo se lee una ruta</RouterLink>
+        </div>
+        <div class="foot__col">
+          <h3>Terreno</h3>
+          <span>Senderos de niebla</span>
+          <span>Ríos y termales</span>
+          <span>Ciclorrutas del café</span>
+          <span>Acampadas de altura</span>
+        </div>
+        <div class="foot__col">
+          <h3>Datos</h3>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+            OpenStreetMap
+          </a>
+          <a href="https://opentopomap.org" target="_blank" rel="noreferrer">OpenTopoMap</a>
+          <span>Datos de muestra</span>
+          <span>CC-BY-SA</span>
+        </div>
+      </div>
+
+      <div class="foot__base">
+        <span>© 2026 Rutas · Santa Rosa de Cabal, Risaralda</span>
+        <span class="foot__base-mark" aria-hidden="true">4°52′N · 75°37′O · 1.710 m</span>
+        <span>Hecho con cuaderno y botas</span>
+      </div>
+    </div>
+  </footer>
+</template>
+
+<style scoped>
+.foot {
+  position: relative;
+  overflow: hidden;
+  color: var(--color-paper);
+  background: linear-gradient(165deg, #182c20 0%, #102019 62%, #0c1a14 100%);
+}
+
+.foot__topo {
+  position: absolute;
+  top: -40px;
+  left: -10%;
+  width: 120%;
+  height: auto;
+  color: #8fc9a4;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.foot__inner {
+  position: relative;
+  width: min(1320px, 100% - 48px);
+  margin: 0 auto;
+  padding: clamp(52px, 7vw, 88px) 0 26px;
+}
+
+.foot__cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: 720px;
+}
+
+.foot__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9fc7ac;
+}
+
+.foot__cta h2 {
+  font-size: clamp(32px, 4.4vw, 58px);
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.foot__cta h2 em {
+  font-style: italic;
+  color: #e8b877;
+}
+
+.foot__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: clamp(44px, 6vw, 72px);
+  padding-top: 28px;
+  border-top: 1px solid rgba(244, 241, 232, 0.16);
+}
+
+.foot__col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.foot__col h3 {
+  margin-bottom: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9fc7ac;
+}
+
+.foot__col a,
+.foot__col span {
+  width: fit-content;
+  font-size: 13.5px;
+  color: rgba(244, 241, 232, 0.78);
+  text-decoration: none;
+}
+
+.foot__col a {
+  border-bottom: 1px solid transparent;
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.foot__col a:hover {
+  color: #fffdf7;
+  border-color: rgba(232, 184, 119, 0.7);
+}
+
+.foot__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: clamp(44px, 6vw, 72px);
+  padding-top: 18px;
+  border-top: 1px solid rgba(244, 241, 232, 0.14);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: rgba(244, 241, 232, 0.5);
+}
+
+.foot__base-mark {
+  color: #e8b877;
+}
+
+@media (max-width: 720px) {
+  .foot__inner {
+    width: calc(100% - 32px);
+  }
+
+  .foot__cols {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+
+  .foot__col:last-child {
+    display: none;
+  }
+
+  .foot__base {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .foot__base-mark {
+    order: -1;
+  }
+}
+</style>
