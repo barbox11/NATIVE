@@ -1,0 +1,102 @@
+<script setup lang="ts">
+withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
+</script>
+
+<template>
+  <div class="brand" :class="{ 'brand--compact': compact }">
+    <span class="brand__mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.1" opacity="0.35" />
+        <circle cx="16" cy="16" r="7.5" stroke="currentColor" stroke-width="1.1" opacity="0.22" />
+        <path
+          d="M6.5 22.5c3.2-1.4 4.2-4.6 6.4-4.6 2.3 0 3 3.2 5.2 3.2 2.1 0 3-2.2 5.4-3.4"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+        />
+        <circle cx="22.6" cy="10.6" r="2.3" fill="currentColor" />
+      </svg>
+    </span>
+    <span class="brand__text">
+      <strong>Rutas</strong>
+      <small>Santa Rosa de Cabal</small>
+    </span>
+  </div>
+</template>
+
+<style scoped>
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  color: var(--color-paper);
+  background: linear-gradient(150deg, #24402e 0%, #14261c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 18px -10px rgba(20, 38, 28, 0.9);
+}
+
+.brand__mark svg {
+  width: 30px;
+  height: 30px;
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brand__text strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.brand__text small {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+  white-space: nowrap;
+}
+
+/* Versión compacta para la barra flotante del móvil */
+.brand--compact {
+  gap: 8px;
+}
+
+.brand--compact .brand__mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+
+.brand--compact .brand__mark svg {
+  width: 24px;
+  height: 24px;
+}
+
+.brand--compact .brand__text strong {
+  font-size: 16px;
+}
+
+.brand--compact .brand__text small {
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+}
+</style>

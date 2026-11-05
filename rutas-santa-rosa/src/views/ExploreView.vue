@@ -1,0 +1,804 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useRoute, useRouter } from 'vue-router'
+import { Compass, LoaderCircle, LocateFixed } from '@lucide/vue'
+import BrandLockup from '@/components/ui/BrandLockup.vue'
+import ToastStack from '@/components/ui/ToastStack.vue'
+import CategoryFilters from '@/components/explore/CategoryFilters.vue'
+import FilterSheet from '@/components/explore/FilterSheet.vue'
+import MapCanvas from '@/components/explore/MapCanvas.vue'
+import PlaceList from '@/components/explore/PlaceList.vue'
+import SearchBar from '@/components/explore/SearchBar.vue'
+import SelectedPlaceCard from '@/components/explore/SelectedPlaceCard.vue'
+import { useGeolocation } from '@/composables/useGeolocation'
+import { useToast } from '@/composables/useToast'
+import { useExploreStore } from '@/stores/explore'
+import type { MapReadout } from '@/types'
+
+const explore = useExploreStore()
+const route = useRoute()
+const router = useRouter()
+const {
+  filtered,
+  selected,
+  selectedId,
+  hoveredId,
+  indexById,
+  query,
+  category,
+  categoryCounts,
+  savedIds,
+  userLocation,
+} = storeToRefs(explore)
+
+const { push } = useToast()
+const { status: geoStatus, error: geoError, request: requestLocation } = useGeolocation()
+
+const filterOpen = ref(false)
+const sheetExpanded = ref(false)
+const isMobile = ref(
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
+)
+const readout = ref<MapReadout>({ lat: 4.868, lng: -75.621, zoom: 12.3 })
+let mobileQuery: MediaQueryList | null = null
+
+const latLabel = computed(() => formatCoord(readout.value.lat, 'lat'))
+const lngLabel = computed(() => formatCoord(readout.value.lng, 'lng'))
+
+function formatCoord(value: number, axis: 'lat' | 'lng'): string {
+  const hemisphere =
+    axis === 'lat' ? (value >= 0 ? 'N' : 'S') : value >= 0 ? 'E' : 'O'
+  const abs = Math.abs(value)
+  const degrees = Math.floor(abs)
+  const minutesFloat = (abs - degrees) * 60
+  const minutes = Math.floor(minutesFloat)
+  const seconds = Math.round((minutesFloat - minutes) * 60)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${degrees}°${pad(minutes)}′${pad(seconds)}″ ${hemisphere}`
+}
+
+async function handleLocate() {
+  if (geoStatus.value === 'loading') return
+
+  const coords = await requestLocation()
+  if (coords) {
+    explore.setUserLocation(coords)
+    push('Ubicación lista: lugares ordenados por cercanía.', 'success')
+  } else {
+    push(geoError.value ?? 'No pudimos obtener tu ubicación.', 'error')
+  }
+}
+
+function handleSave(id: string) {
+  explore.toggleSaved(id)
+  push(
+    explore.savedIds.has(id) ? 'Guardado en tu cuaderno de campo.' : 'Quitado de tus guardados.',
+    explore.savedIds.has(id) ? 'success' : 'info',
+  )
+}
+
+function notifyAuth() {
+  push('El registro llega en el siguiente flujo. Por ahora explora libremente.', 'info')
+}
+
+function notifyPropose() {
+  push('Proponer un lugar llega en el flujo 11 del proyecto.', 'info')
+}
+
+function notifyDetail() {
+  push('La ficha completa del lugar llega en el flujo 3.', 'info')
+}
+
+function notifyShare() {
+  push('Compartir se activa cuando exista la ficha del lugar.', 'info')
+}
+
+let gripStartY = 0
+let gripDragging = false
+let gripMoved = false
+
+function onGripDown(event: PointerEvent) {
+  gripDragging = true
+  gripMoved = false
+  gripStartY = event.clientY
+}
+
+function onGripMove(event: PointerEvent) {
+  if (!gripDragging) return
+  const delta = event.clientY - gripStartY
+  if (Math.abs(delta) > 8) gripMoved = true
+  if (delta < -44) {
+    sheetExpanded.value = true
+    gripDragging = false
+  } else if (delta > 44) {
+    sheetExpanded.value = false
+    gripDragging = false
+  }
+}
+
+function onGripUp() {
+  gripDragging = false
+}
+
+function onGripClick() {
+  if (gripMoved) {
+    gripMoved = false
+    return
+  }
+  sheetExpanded.value = !sheetExpanded.value
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape') return
+  if (filterOpen.value) {
+    filterOpen.value = false
+  } else if (selectedId.value) {
+    explore.select(null)
+  }
+}
+
+watch(filtered, (list) => {
+  if (selectedId.value && !list.some((place) => place.id === selectedId.value)) {
+    explore.select(null)
+  }
+})
+
+/* Enlaces compartibles: /?lugar=termales-santa-rosa */
+watch(selectedId, (id) => {
+  const current = typeof route.query.lugar === 'string' ? route.query.lugar : null
+  if (id === current) return
+
+  const nextQuery = { ...route.query }
+  if (id) nextQuery.lugar = id
+  else delete nextQuery.lugar
+
+  router.replace({ query: nextQuery })
+})
+
+function applyDeepLink() {
+  const id = route.query.lugar
+  if (typeof id === 'string' && explore.places.some((place) => place.id === id)) {
+    explore.select(id)
+  }
+}
+
+onMounted(() => {
+  mobileQuery = window.matchMedia('(max-width: 1023px)')
+  isMobile.value = mobileQuery.matches
+  mobileQuery.addEventListener('change', onViewportChange)
+  window.addEventListener('keydown', onKeydown)
+  applyDeepLink()
+})
+
+onBeforeUnmount(() => {
+  mobileQuery?.removeEventListener('change', onViewportChange)
+  window.removeEventListener('keydown', onKeydown)
+})
+
+function onViewportChange(event: MediaQueryListEvent) {
+  isMobile.value = event.matches
+}
+</script>
+
+<template>
+  <div class="app" :class="{ 'has-selection': !!selected, 'is-expanded': sheetExpanded }">
+    <aside class="panel" :class="{ 'is-expanded': sheetExpanded }">
+      <button
+        type="button"
+        class="panel__grip"
+        aria-label="Mostrar u ocultar la lista de lugares"
+        :aria-expanded="sheetExpanded"
+        @pointerdown="onGripDown"
+        @pointermove="onGripMove"
+        @pointerup="onGripUp"
+        @pointercancel="onGripUp"
+        @click="onGripClick"
+      >
+        <span class="panel__grip-bar" aria-hidden="true" />
+      </button>
+
+      <div id="sheet-selection" class="panel__selection"></div>
+
+      <header class="panel__head">
+        <BrandLockup />
+        <button type="button" class="head__cta" @click="notifyAuth">Entrar</button>
+      </header>
+
+      <div class="panel__intro">
+        <svg class="hero__topo" viewBox="0 0 320 190" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="1" stroke-linecap="round">
+            <path d="M-8 34c46-14 62 18 104 12s56-34 104-26 64 30 128 16" opacity="0.5" />
+            <path d="M-8 52c44-12 60 16 102 10s58-30 106-22 62 26 128 14" opacity="0.44" />
+            <path d="M-8 70c42-10 58 14 100 8s60-26 108-18 60 22 128 12" opacity="0.38" />
+            <path d="M-8 88c40-8 56 12 98 6s62-22 110-14 58 18 128 10" opacity="0.32" />
+            <path d="M-8 106c38-6 54 10 96 4s64-18 112-10 56 14 128 8" opacity="0.26" />
+            <path d="M-8 124c36-4 52 8 94 2s66-14 114-6 54 10 128 6" opacity="0.2" />
+          </g>
+        </svg>
+
+        <p class="eyebrow">Guía de campo · Eje Cafetero</p>
+        <h1>Tu próxima <em>salida</em> empieza aquí</h1>
+        <p class="panel__lede">
+          Senderos, ríos, ciclorrutas y acampadas verificadas en Santa Rosa de Cabal.
+        </p>
+
+        <div class="profile" aria-hidden="true">
+          <span class="profile__mark">2.100 m</span>
+          <svg class="profile__line" viewBox="0 0 300 40" fill="none" preserveAspectRatio="none">
+            <path
+              d="M0 34 22 34 40 18 52 26 68 9 86 24 102 15 120 31 142 31 160 13 180 25 198 17 218 33 244 33 262 21 280 27 296 11 300 15"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="profile__mark">900 m</span>
+        </div>
+      </div>
+
+      <div class="panel__tools">
+        <BrandLockup class="brand-mobile" compact />
+        <SearchBar v-model="query" />
+        <CategoryFilters v-model="category" :counts="categoryCounts" />
+      </div>
+
+      <PlaceList @open-filters="filterOpen = true" @propose="notifyPropose" />
+
+      <footer class="panel__foot">
+        <span class="panel__foot-dot" aria-hidden="true" />
+        <span>OpenStreetMap</span>
+        <span class="panel__foot-sep" aria-hidden="true">·</span>
+        <span>{{ explore.places.length }} lugares de muestra</span>
+      </footer>
+    </aside>
+
+    <main class="map-area">
+      <MapCanvas
+        :places="filtered"
+        :selected-id="selectedId"
+        :hovered-id="hoveredId"
+        :user-location="userLocation"
+        :index-by-id="indexById"
+        @select="explore.select"
+        @deselect="explore.select(null)"
+        @center-change="readout = $event"
+      />
+
+      <div class="map-readout" aria-hidden="true">
+        <Compass class="map-readout__rose" />
+        <span>{{ latLabel }}</span>
+        <span class="map-readout__sep">·</span>
+        <span>{{ lngLabel }}</span>
+        <span class="map-readout__zoom">z{{ readout.zoom.toFixed(1) }}</span>
+      </div>
+
+      <div class="compass" aria-hidden="true">
+        <svg viewBox="0 0 60 60" fill="none">
+          <circle cx="30" cy="30" r="20.5" stroke="currentColor" stroke-opacity="0.22" />
+          <circle
+            cx="30"
+            cy="30"
+            r="13.5"
+            stroke="currentColor"
+            stroke-opacity="0.16"
+            stroke-dasharray="1.5 3"
+          />
+          <path d="M30 11.5 33.4 26.6 30 24.2 26.6 26.6Z" fill="var(--color-clay)" />
+          <path d="M30 48.5 33.4 33.4 30 35.8 26.6 33.4Z" fill="currentColor" opacity="0.3" />
+          <circle cx="30" cy="30" r="2" fill="currentColor" />
+          <path
+            d="M30 3.5v3M30 53.5v3M3.5 30h3M53.5 30h3"
+            stroke="currentColor"
+            stroke-opacity="0.4"
+          />
+        </svg>
+        <span class="compass__n">N</span>
+      </div>
+
+      <button
+        type="button"
+        class="locate"
+        :class="{ 'is-loading': geoStatus === 'loading' }"
+        :disabled="geoStatus === 'loading'"
+        @click="handleLocate"
+      >
+        <LoaderCircle v-if="geoStatus === 'loading'" aria-hidden="true" />
+        <LocateFixed v-else aria-hidden="true" />
+        <span class="locate__label">Cerca de mí</span>
+      </button>
+
+      <Teleport to="#sheet-selection" :disabled="!isMobile" defer>
+        <Transition name="card">
+          <SelectedPlaceCard
+            v-if="selected"
+            class="selection"
+            :place="selected"
+            :index="indexById[selected.id] ?? 0"
+            :saved="savedIds.has(selected.id)"
+            :distance-km="explore.distanceOf(selected)"
+            @close="explore.select(null)"
+            @save="handleSave"
+            @share="notifyShare"
+            @open="notifyDetail"
+          />
+        </Transition>
+      </Teleport>
+
+      <ToastStack />
+    </main>
+
+    <FilterSheet :open="filterOpen" @close="filterOpen = false" />
+  </div>
+</template>
+
+<style scoped>
+.app {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(360px, 30vw) minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-paper);
+}
+
+/* ------------------------------ Panel ------------------------------ */
+.panel {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  min-height: 0;
+  background: linear-gradient(180deg, #fbf8f0 0%, var(--color-paper) 100%);
+  border-right: 1px solid var(--color-line);
+}
+
+.panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -7px;
+  bottom: 0;
+  width: 7px;
+  background: linear-gradient(90deg, rgba(20, 38, 28, 0.05), transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.panel__grip {
+  display: none;
+}
+
+.panel__selection {
+  display: none;
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 10px;
+}
+
+.head__cta {
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.head__cta:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.panel__intro {
+  position: relative;
+  padding: 4px 20px 14px;
+  overflow: hidden;
+}
+
+.hero__topo {
+  position: absolute;
+  top: -18px;
+  right: -46px;
+  width: 300px;
+  height: auto;
+  color: var(--color-moss);
+  opacity: 0.16;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(120% 100% at 70% 20%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(120% 100% at 70% 20%, #000 30%, transparent 78%);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-moss);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+
+.panel__intro h1 {
+  position: relative;
+  margin-top: 10px;
+  font-size: clamp(26px, 2.35vw, 32px);
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.panel__intro h1 em {
+  font-style: italic;
+  color: var(--color-moss);
+}
+
+.panel__lede {
+  position: relative;
+  margin-top: 9px;
+  max-width: 34ch;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-ink-mute);
+}
+
+/* Perfil topográfico decorativo: remate editorial del encabezado */
+.profile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 4px;
+  border-top: 1px dashed color-mix(in srgb, var(--color-line-strong) 80%, transparent);
+}
+
+.profile__mark {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-mute);
+  padding-bottom: 1px;
+}
+
+.profile__line {
+  flex: 1;
+  height: 26px;
+  color: var(--color-moss);
+  opacity: 0.55;
+}
+
+.panel__tools {
+  display: grid;
+  gap: 9px;
+  padding: 0 20px 14px;
+}
+
+.brand-mobile {
+  display: none;
+}
+
+.panel__foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px calc(9px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-paper-2);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-mute);
+}
+
+.panel__foot-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-moss);
+  box-shadow: 0 0 0 3px rgba(31, 111, 67, 0.14);
+}
+
+.panel__foot-sep {
+  opacity: 0.5;
+}
+
+/* ------------------------------ Mapa ------------------------------ */
+.map-area {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-paper-3);
+}
+
+.map-readout {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-card) 86%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 26px -22px rgba(20, 38, 28, 0.9);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-soft);
+}
+
+.map-readout__rose {
+  width: 13px;
+  height: 13px;
+  color: var(--color-moss);
+}
+
+.map-readout__sep {
+  opacity: 0.45;
+}
+
+.map-readout__zoom {
+  margin-left: 3px;
+  padding-left: 8px;
+  border-left: 1px solid var(--color-line);
+  font-weight: 700;
+  color: var(--color-moss);
+}
+
+/* Brújula de instrumento: remate cartográfico de la esquina */
+.compass {
+  position: absolute;
+  right: 16px;
+  bottom: 44px;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-card) 88%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--color-ink-soft);
+  box-shadow: 0 14px 28px -22px rgba(20, 38, 28, 0.95);
+  pointer-events: none;
+}
+
+.compass svg {
+  width: 46px;
+  height: 46px;
+}
+
+.compass__n {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-clay);
+  transform: translateX(-50%);
+}
+
+.locate {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 14;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 15px 0 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow:
+    0 14px 28px -20px rgba(20, 38, 28, 0.9),
+    0 1px 2px rgba(20, 38, 28, 0.06);
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.locate:hover:not(:disabled) {
+  border-color: var(--color-moss);
+  color: var(--color-moss);
+}
+
+.locate:disabled {
+  cursor: progress;
+}
+
+.locate svg {
+  width: 17px;
+  height: 17px;
+  color: var(--color-moss);
+}
+
+.locate.is-loading svg {
+  animation: spin 1s linear infinite;
+}
+
+.selection {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 20;
+  width: min(378px, calc(100% - 32px));
+}
+
+/* --------------------------- Responsive --------------------------- */
+@media (max-width: 1023px) {
+  .app {
+    display: block;
+  }
+
+  .map-area {
+    position: absolute;
+    inset: 0;
+  }
+
+  .panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 58dvh;
+    border: 0;
+    border-top: 1px solid var(--color-line-strong);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -26px 60px -34px rgba(20, 38, 28, 0.75);
+    transition: height 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .panel.is-expanded {
+    height: 88dvh;
+  }
+
+  .panel::after {
+    display: none;
+  }
+
+  .panel__grip {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .panel__grip-bar {
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-line-strong);
+    transition: background 0.15s ease;
+  }
+
+  .panel__grip:hover .panel__grip-bar {
+    background: var(--color-ink-mute);
+  }
+
+  .panel__head,
+  .panel__intro,
+  .panel__foot {
+    display: none;
+  }
+
+  .panel__selection {
+    display: block;
+    min-height: 0;
+    padding: 0 12px;
+  }
+
+  .panel__tools {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    gap: 8px;
+    padding: calc(9px + env(safe-area-inset-top)) 12px 16px;
+    background: linear-gradient(
+      180deg,
+      rgba(244, 241, 232, 0.98) 0%,
+      rgba(244, 241, 232, 0.94) 58%,
+      rgba(244, 241, 232, 0) 100%
+    );
+    transition:
+      opacity 0.22s ease,
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Con la hoja desplegada el buscador estorba: la lista toma la pantalla. */
+  .app.is-expanded .panel__tools {
+    opacity: 0;
+    transform: translateY(-12px);
+    pointer-events: none;
+  }
+
+  .brand-mobile {
+    display: flex;
+  }
+
+  .map-readout {
+    display: none;
+  }
+
+  .locate {
+    top: auto;
+    right: 12px;
+    bottom: calc(58dvh + 14px);
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 15px;
+    box-shadow:
+      0 16px 30px -18px rgba(20, 38, 28, 0.9),
+      0 1px 2px rgba(20, 38, 28, 0.08);
+  }
+
+  .locate__label {
+    display: none;
+  }
+
+  .app.is-expanded .locate {
+    opacity: 0;
+    transform: scale(0.92);
+    pointer-events: none;
+  }
+
+  .selection {
+    position: static;
+    width: 100%;
+  }
+}
+
+@media (min-width: 1600px) {
+  .app {
+    grid-template-columns: minmax(360px, 380px) minmax(0, 1fr);
+  }
+}
+</style>
