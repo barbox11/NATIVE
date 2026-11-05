@@ -56,7 +56,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="chip"
-        :style="{ '--chip': 'var(--color-moss)' }"
+        :style="{ '--chip': 'var(--color-moss)', '--chip-ink': 'var(--color-moss-dark)' }"
         :class="{ 'chip--active': modelValue === 'todos' }"
         :aria-pressed="modelValue === 'todos'"
         @click="pick('todos')"
@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
         :key="id"
         type="button"
         class="chip"
-        :style="{ '--chip': CATEGORY_META[id].color }"
+        :style="{ '--chip': CATEGORY_META[id].color, '--chip-ink': CATEGORY_META[id].ink }"
         :class="{ 'chip--active': modelValue === id }"
         :aria-pressed="modelValue === id"
         @click="pick(id)"
@@ -137,8 +137,8 @@ onBeforeUnmount(() => {
 }
 
 .chip:hover {
-  border-color: var(--chip);
-  color: var(--chip);
+  border-color: var(--chip-ink);
+  color: var(--chip-ink);
 }
 
 .chip:active {
@@ -147,17 +147,17 @@ onBeforeUnmount(() => {
 
 .chip--active,
 .chip--active:hover {
-  background: var(--chip);
-  border-color: var(--chip);
+  background: var(--chip-ink);
+  border-color: var(--chip-ink);
   color: #fff;
-  box-shadow: 0 8px 16px -10px var(--chip);
+  box-shadow: 0 8px 16px -10px var(--chip-ink);
 }
 
 .chip__icon {
   width: 15px;
   height: 15px;
   flex: none;
-  color: var(--chip);
+  color: var(--chip-ink);
   transition: color 0.18s ease;
 }
 

@@ -34,7 +34,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 </script>
 
 <template>
-  <article class="spot" :style="{ '--cat': meta.color }">
+  <article class="spot" :style="{ '--cat': meta.color, '--cat-ink': meta.ink }">
     <div class="spot__scene" :style="{ backgroundImage: meta.scene }">
       <svg class="spot__glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="meta.iconSvg" />
       <div class="spot__scene-top">
@@ -179,7 +179,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   padding: 1px 5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
-  color: var(--cat);
+  color: var(--cat-ink);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0;

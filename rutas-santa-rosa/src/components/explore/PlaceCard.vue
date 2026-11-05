@@ -28,7 +28,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   <article
     class="card"
     :class="{ 'is-selected': selected }"
-    :style="{ '--cat': meta.color }"
+    :style="{ '--cat': meta.color, '--cat-ink': meta.ink }"
     @mouseenter="emit('hover', place.id)"
     @mouseleave="emit('hover', null)"
   >
@@ -237,7 +237,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--cat);
+  color: var(--cat-ink);
 }
 
 .card__no {
@@ -248,7 +248,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   padding: 0 4px;
   border-radius: 4px;
   color: #fff;
-  background: var(--cat);
+  background: var(--cat-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -260,7 +260,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   font-weight: 500;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
-  color: var(--cat);
+  color: var(--cat-ink);
   background: color-mix(in srgb, var(--cat) 11%, transparent);
 }
 

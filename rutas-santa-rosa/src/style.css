@@ -22,12 +22,25 @@
   --color-moss: #1f6f43;
   --color-moss-dark: #145230;
   --color-moss-soft: #dcecdd;
+  --color-moss-light: #9fc7ac;
   --color-river: #0e7490;
   --color-river-soft: #d5ecf1;
+  --color-river-ink: #0b6478;
   --color-amber: #c97b2e;
   --color-amber-soft: #f6e6cf;
+  --color-amber-ink: #8a4b12;
+  --color-amber-light: #e8b877;
   --color-clay: #b4553a;
   --color-clay-soft: #f3ddd5;
+  --color-clay-ink: #9e4630;
+
+  /* Noche de montaña: fondo inmersivo y secciones oscuras */
+  --color-night: #0a1912;
+  --color-night-2: #0f241a;
+  --color-night-3: #163122;
+  --color-night-line: rgba(244, 241, 232, 0.15);
+  --color-night-soft: rgba(244, 241, 232, 0.72);
+  --color-night-mute: rgba(244, 241, 232, 0.52);
 }
 
 @layer base {
@@ -430,6 +443,25 @@ body::before {
 }
 
 /* ------------------------------------------------------------------
+   Revelado al hacer scroll (directiva v-reveal)
+------------------------------------------------------------------ */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0);
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 0.7, 0.24, 1),
+    transform 0.85s cubic-bezier(0.22, 0.7, 0.24, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* ------------------------------------------------------------------
    Transiciones compartidas
 ------------------------------------------------------------------ */
 .fade-enter-active,
@@ -506,6 +538,11 @@ body::before {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -517,6 +554,7 @@ body.page-scroll {
   min-height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
+  scroll-behavior: smooth;
 }
 
 body.page-scroll #app {

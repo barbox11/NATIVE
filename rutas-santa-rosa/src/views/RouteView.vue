@@ -233,7 +233,7 @@ watch(
           <ElevationProfile
             :samples="trail.profile"
             :distance-km="trail.distanceKm"
-            :color="meta.color"
+            :color="meta.ink"
           />
 
           <div class="board__scale" aria-hidden="true">
@@ -244,7 +244,7 @@ watch(
       </section>
 
       <div class="grid">
-        <article class="story">
+        <article class="story" v-reveal>
           <p class="story__lead">{{ trail.intro[0] }}</p>
           <p class="story__text">{{ trail.intro[1] }}</p>
 
@@ -355,7 +355,7 @@ watch(
       </div>
 
       <section class="more">
-        <div class="more__head">
+        <div class="more__head" v-reveal>
           <div>
             <p class="eyebrow">Sigue la huella</p>
             <h2>Otras rutas del índice</h2>
@@ -370,7 +370,7 @@ watch(
             :route="route"
             :index="routeIndex(route)"
             variant="mini"
-            :flip="position === 1"
+            v-reveal="position * 90"
           />
         </div>
       </section>
@@ -452,6 +452,39 @@ watch(
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--color-moss);
+}
+
+.rhead__main,
+.quick {
+  animation: head-rise 0.75s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+}
+
+.quick {
+  animation-delay: 0.08s;
+}
+
+.board {
+  animation: head-fade 0.8s ease 0.16s both;
+}
+
+@keyframes head-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes head-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .rhead__index {

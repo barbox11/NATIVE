@@ -26,7 +26,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   <article
     class="rcard"
     :class="[`rcard--${variant}`, { 'rcard--flip': flip }]"
-    :style="{ '--cat': meta.color }"
+    :style="{ '--cat': meta.color, '--cat-ink': meta.ink }"
   >
     <RouterLink
       :to="`/rutas/${route.slug}`"
@@ -78,7 +78,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
         <ElevationProfile
           :samples="route.profile"
           :distance-km="route.distanceKm"
-          :color="meta.color"
+          :color="meta.ink"
           compact
         />
       </div>
@@ -183,7 +183,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   font-weight: 500;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--cat);
+  color: var(--cat-ink);
 }
 
 .rcard__dot {
@@ -206,7 +206,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   font-weight: 500;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--cat);
+  color: var(--cat-ink);
 }
 
 .rcard__title {
@@ -222,7 +222,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 }
 
 .rcard__title a:hover {
-  color: var(--cat);
+  color: var(--cat-ink);
 }
 
 .rcard__summary {
@@ -281,7 +281,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: var(--cat);
+  color: var(--cat-ink);
   text-decoration: none;
 }
 
