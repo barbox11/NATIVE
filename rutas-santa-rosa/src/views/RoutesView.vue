@@ -75,7 +75,7 @@ function pickCategory(category: CategoryId) {
 }
 
 onMounted(() => {
-  document.title = 'Rutas · Santa Rosa de Cabal'
+  document.title = 'Rutas · NATIVE'
 })
 </script>
 
@@ -1505,7 +1505,7 @@ onMounted(() => {
   }
 
   .hero__meta {
-    max-width: 32ch;
+    max-width: 38ch;
     line-height: 1.7;
   }
 

@@ -5,7 +5,7 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 </script>
 
 <template>
-  <RouterLink to="/" class="brand" :class="{ 'brand--compact': compact }" aria-label="Rutas · inicio">
+  <RouterLink to="/" class="brand" :class="{ 'brand--compact': compact }" aria-label="NATIVE · inicio">
     <span class="brand__mark" aria-hidden="true">
       <svg viewBox="0 0 32 32" fill="none">
         <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.1" opacity="0.35" />
@@ -20,7 +20,7 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
       </svg>
     </span>
     <span class="brand__text">
-      <strong>Rutas</strong>
+      <strong>NATIVE</strong>
       <small>Santa Rosa de Cabal</small>
     </span>
   </RouterLink>
@@ -69,10 +69,10 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 
 .brand__text strong {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.025em;
+  letter-spacing: 0.012em;
 }
 
 .brand__text small {
@@ -101,7 +101,8 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 }
 
 .brand--compact .brand__text strong {
-  font-size: 16px;
+  font-size: 15px;
+  letter-spacing: 0.014em;
 }
 
 .brand--compact .brand__text small {

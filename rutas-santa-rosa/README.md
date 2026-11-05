@@ -1,5 +1,55 @@
-# Vue 3 + TypeScript + Vite
+# NATIVE
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Guía de campo digital de Santa Rosa de Cabal: senderos, ríos, ciclorrutas y
+zonas de acampada, con ficha de elevación y mapa interactivo.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Stack
+
+- Vue 3 + TypeScript + Vite
+- Pinia (estado de exploración)
+- Vue Router
+- MapLibre GL + tiles de OpenTopoMap
+- Tailwind CSS v4 (tokens propios en `src/style.css`)
+
+## Scripts
+
+```bash
+npm install
+npm run dev      # http://127.0.0.1:5173
+npm run build    # vue-tsc + build de producción
+npm run preview
+```
+
+## Estructura
+
+```
+src/
+  components/
+    explore/   mapa, búsqueda, filtros y tarjetas de lugares
+    routes/    portada, arte generado, perfil y ficha de ruta
+    ui/        cabecera, marca, pie, toasts
+  composables/ geolocalización, scroll y notificaciones
+  data/        rutas, lugares y metadatos de categoría
+  directives/  v-reveal (revelado al hacer scroll)
+  lib/         configuración compartida de MapLibre
+  stores/      estado de exploración
+  views/       Rutas, ficha de ruta y mapa
+```
+
+## Identidad
+
+- Papel cálido `#f4f1e8`, tinta `#14261c`, musgo `#1f6f43`, río `#0e7490`,
+  ámbar `#c97b2e` y arcilla `#b4553a`.
+- Las variantes `ink` y `light` de cada categoría existen para garantizar
+  contraste en texto sobre papel y sobre las secciones nocturnas.
+- El arte de las rutas y el paisaje del hero son SVG generados: no dependen de
+  imágenes externas.
+
+## Pendiente antes de publicar
+
+- PWA: manifest, service worker, íconos e instalación.
+- Persistencia de guardados y página de cuaderno.
+- Proveedor de tiles para producción (OpenTopoMap es solo para desarrollo).
+- Metadatos por ruta, sitemap y prerender.
+- Lazy-load del mapa y división del bundle.
+- Tests y lint.

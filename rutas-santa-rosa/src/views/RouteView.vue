@@ -134,7 +134,7 @@ async function share() {
 }
 
 function applyTitle() {
-  document.title = trail.value ? `${trail.value.name} · Rutas` : 'Ruta no encontrada · Rutas'
+  document.title = trail.value ? `${trail.value.name} · NATIVE` : 'Ruta no encontrada · NATIVE'
 }
 
 onMounted(() => {

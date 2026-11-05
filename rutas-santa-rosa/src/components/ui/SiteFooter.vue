@@ -52,7 +52,7 @@ import { ArrowUpRight } from '@lucide/vue'
       </div>
 
       <div class="foot__base">
-        <span>© 2026 Rutas · Santa Rosa de Cabal, Risaralda</span>
+        <span>© 2026 NATIVE · Santa Rosa de Cabal, Risaralda</span>
         <span class="foot__base-mark" aria-hidden="true">4°52′N · 75°37′O · 1.710 m</span>
         <span>Hecho con cuaderno y botas</span>
       </div>
