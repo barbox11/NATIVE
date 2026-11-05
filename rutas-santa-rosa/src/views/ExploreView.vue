@@ -576,7 +576,7 @@ function onViewportChange(event: MediaQueryListEvent) {
 .compass {
   position: absolute;
   right: 16px;
-  bottom: 44px;
+  bottom: 58px;
   z-index: 12;
   display: grid;
   place-items: center;
@@ -763,6 +763,10 @@ function onViewportChange(event: MediaQueryListEvent) {
   }
 
   .map-readout {
+    display: none;
+  }
+
+  .compass {
     display: none;
   }
 

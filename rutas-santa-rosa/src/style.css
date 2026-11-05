@@ -144,6 +144,7 @@ body::before {
 .pin {
   /* MapLibre posiciona el marcador con `position:absolute` + `transform`.
      No sobreescribir ninguno de los dos aquí o los pines se desplazan. */
+  --pin-k: 1;
   display: grid;
   place-items: center;
   width: 48px;
@@ -157,12 +158,13 @@ body::before {
   position: relative;
   width: 48px;
   height: 54px;
+  transform: scale(var(--pin-k));
   transform-origin: 50% 100%;
   transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .pin:hover .pin__inner {
-  transform: translateY(-2px) scale(1.06);
+  transform: translateY(-2px) scale(calc(var(--pin-k) * 1.06));
 }
 
 .pin__halo {
@@ -222,7 +224,7 @@ body::before {
 }
 
 .pin.is-hovered .pin__inner {
-  transform: translateY(-2px) scale(1.09);
+  transform: translateY(-2px) scale(calc(var(--pin-k) * 1.09));
 }
 
 .pin.is-hovered .pin__badge {
@@ -237,7 +239,7 @@ body::before {
 }
 
 .pin.is-selected .pin__inner {
-  transform: scale(1.1);
+  transform: scale(calc(var(--pin-k) * 1.1));
 }
 
 .pin.is-selected .pin__badge {
@@ -269,6 +271,20 @@ body::before {
   }
   100% {
     opacity: 0;
+  }
+}
+
+/* En pantallas pequeñas los pines bajan de escala para no tapar el mapa */
+@media (max-width: 1023px) {
+  .pin {
+    --pin-k: 0.76;
+    width: 38px;
+    height: 44px;
+  }
+
+  .pin__inner {
+    width: 38px;
+    height: 44px;
   }
 }
 
@@ -306,7 +322,7 @@ body::before {
    MapLibre: controles y acabado
 ------------------------------------------------------------------ */
 .map-shell .maplibregl-canvas {
-  filter: saturate(0.86) contrast(0.98) sepia(0.1) brightness(1.03);
+  filter: saturate(0.78) contrast(0.97) sepia(0.12) brightness(1.04);
 }
 
 .map-shell .maplibregl-ctrl-group {
