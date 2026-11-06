@@ -1,0 +1,149 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Compass, Plus, Trophy, Users } from '@lucide/vue'
+import { useSocialStore } from '@/stores/social'
+
+const social = useSocialStore()
+const profileRoute = computed(() => `/perfil/${social.me.handle}`)
+</script>
+
+<template>
+  <nav class="snav" aria-label="Navegación de comunidad">
+    <RouterLink to="/" class="snav__item" exact-active-class="is-active">
+      <Compass aria-hidden="true" />
+      <span>Rutas</span>
+    </RouterLink>
+
+    <RouterLink to="/comunidad" class="snav__item" active-class="is-active">
+      <Users aria-hidden="true" />
+      <span>Comunidad</span>
+    </RouterLink>
+
+    <RouterLink to="/publicar" class="snav__publish" aria-label="Publicar una entrada">
+      <span class="snav__publish-dot">
+        <Plus aria-hidden="true" />
+      </span>
+      <span class="snav__publish-label">Publicar</span>
+    </RouterLink>
+
+    <RouterLink to="/liga" class="snav__item" active-class="is-active">
+      <Trophy aria-hidden="true" />
+      <span>Liga</span>
+    </RouterLink>
+
+    <RouterLink :to="profileRoute" class="snav__item" active-class="is-active">
+      <span class="snav__avatar" aria-hidden="true">
+        {{ social.me.name.slice(0, 1) }}
+      </span>
+      <span>Perfil</span>
+    </RouterLink>
+  </nav>
+</template>
+
+<style scoped>
+.snav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: none;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  padding: 6px max(10px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+  background: color-mix(in srgb, var(--color-card) 94%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 -14px 34px -26px rgba(20, 38, 28, 0.6);
+}
+
+.snav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--color-ink-mute);
+  text-decoration: none;
+}
+
+.snav__item svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+
+.snav__item.is-active {
+  color: var(--color-moss-dark);
+}
+
+.snav__item.is-active svg {
+  stroke-width: 2.1;
+}
+
+.snav__publish {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-moss-dark);
+  text-decoration: none;
+}
+
+.snav__publish-dot {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-top: -20px;
+  border: 3px solid var(--color-card);
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: 0 10px 20px -10px rgba(20, 38, 28, 0.8);
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+
+.snav__publish-dot svg {
+  width: 21px;
+  height: 21px;
+}
+
+.snav__publish-label {
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.snav__publish:hover .snav__publish-dot {
+  background: var(--color-moss-dark);
+  transform: translateY(-2px);
+}
+
+.snav__avatar {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--color-ink-soft);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-paper);
+}
+
+.snav__item.is-active .snav__avatar {
+  background: var(--color-moss-dark);
+}
+
+@media (max-width: 899px) {
+  .snav {
+    display: grid;
+  }
+}
+</style>

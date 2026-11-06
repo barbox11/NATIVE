@@ -1,0 +1,1079 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BadgeCheck,
+  Bookmark,
+  Heart,
+  MapPin,
+  MessageCircle,
+  Mountain,
+  Ruler,
+  Send,
+  Share2,
+  Timer,
+} from '@lucide/vue'
+import RouteArt from '@/components/routes/RouteArt.vue'
+import PostArt from '@/components/social/PostArt.vue'
+import RankBadge from '@/components/social/RankBadge.vue'
+import RankProgress from '@/components/social/RankProgress.vue'
+import SocialShell from '@/components/social/SocialShell.vue'
+import UserAvatar from '@/components/social/UserAvatar.vue'
+import { usePageMeta } from '@/composables/usePageMeta'
+import { CATEGORY_META } from '@/data/categories'
+import { PLACES } from '@/data/places'
+import { rankFor } from '@/data/ranks'
+import { ROUTES } from '@/data/routes'
+import { useSocialStore } from '@/stores/social'
+import { formatDecimal, formatDuration, formatNumber } from '@/utils/format'
+import { timeAgo } from '@/utils/time'
+import type { Post } from '@/types/social'
+
+const route = useRoute()
+const social = useSocialStore()
+const draft = ref('')
+const notice = ref('')
+
+const post = computed<Post | undefined>(() => {
+  const id = route.params.id
+  return typeof id === 'string' ? social.postById(id) : undefined
+})
+const author = computed(() => (post.value ? social.userById(post.value.authorId) : social.me))
+const authorRank = computed(() => (author.value ? rankFor(author.value.huellas) : social.myRank))
+const trail = computed(() =>
+  post.value?.routeId ? ROUTES.find((item) => item.id === post.value?.routeId) : undefined,
+)
+const place = computed(() =>
+  post.value?.placeId ? PLACES.find((item) => item.id === post.value?.placeId) : undefined,
+)
+const category = computed(() =>
+  post.value ? CATEGORY_META[post.value.category] : CATEGORY_META.sendero,
+)
+const bravoed = computed(() => (post.value ? social.isBravo(post.value) : false))
+const saved = computed(() => (post.value ? social.isSaved(post.value) : false))
+const following = computed(() =>
+  author.value ? social.isFollowing(author.value.id) : false,
+)
+const related = computed(() => {
+  if (!post.value) return []
+  return social.state.posts
+    .filter(
+      (item) =>
+        item.id !== post.value?.id &&
+        (item.category === post.value?.category || item.authorId === post.value?.authorId),
+    )
+    .slice(0, 3)
+})
+const typeLabel = computed(
+  () => ({ salida: 'Salida', hallazgo: 'Hallazgo', nota: 'Nota de campo' })[post.value?.type ?? 'nota'],
+)
+const commentLength = computed(() => draft.value.trim().length)
+const canComment = computed(() => commentLength.value >= 2)
+
+usePageMeta(() => {
+  if (!post.value) {
+    return {
+      title: 'Entrada no encontrada',
+      description: 'Esta entrada de la comunidad NATIVE no existe o fue retirada.',
+      noindex: true,
+    }
+  }
+  return {
+    title: post.value.title,
+    description: post.value.body.slice(0, 155),
+    type: 'article' as const,
+  }
+})
+
+function toggleBravo() {
+  if (post.value) social.toggleBravo(post.value.id)
+}
+
+function toggleSave() {
+  if (!post.value) return
+  social.toggleSave(post.value.id)
+  announce(saved.value ? 'Entrada guardada en tu cuaderno.' : 'Entrada quitada del cuaderno.')
+}
+
+function toggleFollow() {
+  if (author.value) social.toggleFollow(author.value.id)
+}
+
+async function share() {
+  if (!post.value) return
+  const url = `${window.location.origin}/comunidad/${post.value.id}`
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: post.value.title, url })
+      return
+    }
+    await navigator.clipboard.writeText(url)
+    announce('Enlace copiado al portapapeles.')
+  } catch {
+    announce('No pudimos copiar el enlace.')
+  }
+}
+
+function announce(message: string) {
+  notice.value = message
+  window.setTimeout(() => {
+    if (notice.value === message) notice.value = ''
+  }, 2800)
+}
+
+function submitComment() {
+  if (!post.value || !canComment.value) return
+  const gained = social.addComment(post.value.id, draft.value)
+  draft.value = ''
+  announce(
+    gained > 0
+      ? `Comentario publicado. +${gained} huellas.`
+      : 'Comentario publicado. Ya no suma huellas esta semana.',
+  )
+}
+</script>
+
+<template>
+  <SocialShell>
+    <RouterLink to="/comunidad" class="back">
+      <ArrowLeft aria-hidden="true" />
+      Volver a la comunidad
+    </RouterLink>
+
+    <div v-if="!post" class="s-empty">
+      <MapPin aria-hidden="true" />
+      <h1>Esta entrada no está en el cuaderno.</h1>
+      <p>Puede que la hayan retirado o que el enlace esté incompleto.</p>
+      <RouterLink to="/comunidad" class="btn btn--primary btn--sm">Ver la comunidad</RouterLink>
+    </div>
+
+    <article v-else class="entry">
+        <header class="entry__head">
+          <div class="entry__author">
+            <RouterLink :to="`/perfil/${author.handle}`" class="entry__avatar">
+              <UserAvatar :user="author" :size="46" />
+            </RouterLink>
+            <div class="entry__who">
+              <p>
+                <RouterLink :to="`/perfil/${author.handle}`">{{ author.name }}</RouterLink>
+                <RankBadge :rank="authorRank" size="md" />
+              </p>
+              <span>
+                @{{ author.handle }} · <time :datetime="post.createdAt">{{ timeAgo(post.createdAt) }}</time>
+              </span>
+            </div>
+            <button
+              v-if="author.id !== social.me.id"
+              type="button"
+              class="follow"
+              :class="{ 'is-on': following }"
+              @click="toggleFollow"
+            >
+              {{ following ? 'Siguiendo' : 'Seguir' }}
+            </button>
+          </div>
+
+          <p class="entry__kicker">
+            <span :style="{ background: category.color }" aria-hidden="true" />
+            {{ typeLabel }} · {{ category.short }}
+            <BadgeCheck v-if="post.verified" aria-label="Verificada por la comunidad" />
+          </p>
+
+          <h1>{{ post.title }}</h1>
+
+          <p class="entry__where">
+            <MapPin aria-hidden="true" />
+            {{ post.location }}
+            <span v-if="post.visibility === 'seguidores'">· Solo seguidores</span>
+          </p>
+
+          <div class="entry__actions">
+            <button
+              type="button"
+              class="act"
+              :class="{ 'is-on': bravoed }"
+              :aria-pressed="bravoed"
+              @click="toggleBravo"
+            >
+              <Heart aria-hidden="true" />
+              {{ post.bravo.length }} bravos
+            </button>
+            <a class="act" :href="`#conversacion`">
+              <MessageCircle aria-hidden="true" />
+              {{ post.comments.length }} comentarios
+            </a>
+            <button type="button" class="act" :class="{ 'is-on': saved }" :aria-pressed="saved" @click="toggleSave">
+              <Bookmark aria-hidden="true" />
+              {{ saved ? 'Guardada' : 'Guardar' }}
+            </button>
+            <button type="button" class="act" @click="share">
+              <Share2 aria-hidden="true" />
+              Compartir
+            </button>
+          </div>
+        </header>
+
+        <div v-if="post.photos.length" class="gallery" :class="{ 'gallery--one': post.photos.length === 1 }">
+          <figure v-for="(photo, index) in post.photos" :key="photo.id" class="gallery__item">
+            <PostArt
+              :seed="photo.seed"
+              :category="post.category"
+              :alt="photo.alt"
+              :src="photo.src"
+              :quiet="post.photos.length > 1"
+            />
+            <figcaption>
+              <span>{{ String(index + 1).padStart(2, '0') }}</span>
+              {{ photo.alt }}
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="entry__body">
+          <p>{{ post.body }}</p>
+
+          <dl v-if="post.stats && post.type === 'salida'" class="entry__stats">
+            <div>
+              <dt><Ruler aria-hidden="true" />Distancia</dt>
+              <dd>{{ formatDecimal(post.stats.distanceKm) }} km</dd>
+            </div>
+            <div>
+              <dt><Mountain aria-hidden="true" />Desnivel</dt>
+              <dd>+{{ formatNumber(post.stats.elevationGainM) }} m</dd>
+            </div>
+            <div>
+              <dt><Timer aria-hidden="true" />Duración</dt>
+              <dd>{{ formatDuration(post.stats.durationMin) }}</dd>
+            </div>
+            <div>
+              <dt>Ruta</dt>
+              <dd class="entry__stats-route">{{ trail?.name ?? post.location }}</dd>
+            </div>
+          </dl>
+
+          <ul v-if="post.tags.length" class="entry__tags">
+            <li v-for="tag in post.tags" :key="tag">#{{ tag }}</li>
+          </ul>
+        </div>
+
+        <section id="conversacion" class="comments" aria-labelledby="comments-title">
+          <header class="comments__head">
+            <h2 id="comments-title">Conversación</h2>
+            <span>{{ post.comments.length }}</span>
+          </header>
+
+          <ul v-if="post.comments.length" class="comments__list">
+            <li v-for="comment in post.comments" :key="comment.id">
+              <UserAvatar :user="social.userById(comment.authorId)" :size="32" />
+              <div>
+                <p class="comments__meta">
+                  <RouterLink :to="`/perfil/${social.userById(comment.authorId).handle}`">
+                    {{ social.userById(comment.authorId).name }}
+                  </RouterLink>
+                  <time :datetime="comment.createdAt">{{ timeAgo(comment.createdAt) }}</time>
+                </p>
+                <p class="comments__body">{{ comment.body }}</p>
+              </div>
+            </li>
+          </ul>
+
+          <p v-else class="comments__empty">Todavía nadie ha comentado. Abre la conversación.</p>
+
+          <form class="comments__form" @submit.prevent="submitComment">
+            <UserAvatar :user="social.me" :size="32" />
+            <div class="comments__field">
+              <label class="sr-only" for="comentario">Escribe un comentario</label>
+              <textarea
+                id="comentario"
+                v-model="draft"
+                class="s-textarea"
+                rows="3"
+                maxlength="500"
+                placeholder="Aporta algo útil: estado del sendero, agua, acceso…"
+              />
+              <div class="comments__foot">
+                <span class="s-hint">
+                  {{ commentLength }}/500 ·
+                  {{ commentLength >= 8 ? 'suma 5 huellas' : 'mínimo 8 letras para sumar' }}
+                </span>
+                <button type="submit" class="btn btn--primary btn--sm" :disabled="!canComment">
+                  <Send aria-hidden="true" />
+                  Comentar
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+    </article>
+
+    <p v-if="notice" class="s-toast" role="status">
+      <BadgeCheck aria-hidden="true" />
+      {{ notice }}
+    </p>
+
+    <template #rail>
+      <template v-if="post">
+        <section class="s-panel author" aria-labelledby="autor-title">
+          <div class="author__head">
+            <UserAvatar :user="author" :size="52" />
+            <div>
+              <h2 id="autor-title">{{ author.name }}</h2>
+              <p>@{{ author.handle }}</p>
+            </div>
+            <RankBadge :rank="authorRank" size="md" />
+          </div>
+          <p class="author__bio">{{ author.bio }}</p>
+          <RankProgress :huellas="author.huellas" :link="false" />
+          <div class="author__stats">
+            <span><strong>{{ author.stats.outings }}</strong> salidas</span>
+            <span><strong>{{ formatNumber(Math.round(author.stats.distanceKm)) }}</strong> km</span>
+            <span><strong>{{ formatNumber(author.stats.elevationGainM) }}</strong> m+</span>
+          </div>
+          <div class="author__actions">
+            <RouterLink :to="`/perfil/${author.handle}`" class="btn btn--ghost btn--sm">
+              Ver perfil
+              <ArrowUpRight aria-hidden="true" />
+            </RouterLink>
+            <button
+              v-if="author.id !== social.me.id"
+              type="button"
+              class="btn btn--primary btn--sm"
+              @click="toggleFollow"
+            >
+              {{ following ? 'Siguiendo' : 'Seguir' }}
+            </button>
+          </div>
+        </section>
+
+        <section v-if="trail" class="s-panel s-panel--flush" aria-labelledby="ruta-title">
+          <div class="s-panel__head">
+            <h2 id="ruta-title" class="s-panel__title">
+              <MapPin aria-hidden="true" />
+              Ruta de la salida
+            </h2>
+            <RouterLink :to="`/rutas/${trail.slug}`" class="s-panel__link">Abrir</RouterLink>
+          </div>
+          <RouterLink :to="`/rutas/${trail.slug}`" class="trail">
+            <span class="trail__art"><RouteArt :route="trail" quiet /></span>
+            <span class="trail__body">
+              <strong>{{ trail.name }}</strong>
+              <small>
+                {{ formatDecimal(trail.distanceKm) }} km · +{{ formatNumber(trail.elevationGainM) }} m ·
+                {{ formatDuration(trail.durationMin) }}
+              </small>
+            </span>
+          </RouterLink>
+        </section>
+
+        <section v-else-if="place" class="s-panel" aria-labelledby="lugar-title">
+          <div class="s-panel__head">
+            <h2 id="lugar-title" class="s-panel__title">
+              <MapPin aria-hidden="true" />
+              Lugar reportado
+            </h2>
+            <RouterLink to="/mapa" class="s-panel__link">Mapa</RouterLink>
+          </div>
+          <p class="place__name">{{ place.name }}</p>
+          <p class="place__desc">{{ place.description }}</p>
+          <dl class="place__stats">
+            <div><dt>Distancia</dt><dd>{{ formatDecimal(place.distanceKm) }} km</dd></div>
+            <div><dt>Desnivel</dt><dd>+{{ formatNumber(place.elevationGainM) }} m</dd></div>
+          </dl>
+        </section>
+
+        <section class="s-panel" aria-labelledby="relacionadas">
+          <div class="s-panel__head">
+            <h2 id="relacionadas" class="s-panel__title">Otras voces</h2>
+          </div>
+          <ul class="related">
+            <li v-for="item in related" :key="item.id">
+              <RouterLink :to="`/comunidad/${item.id}`">
+                <span class="related__art">
+                  <PostArt
+                    :seed="item.photos[0]?.seed ?? 7"
+                    :category="item.category"
+                    :alt="item.photos[0]?.alt ?? item.title"
+                    :src="item.photos[0]?.src"
+                    quiet
+                  />
+                </span>
+                <span class="related__body">
+                  <strong>{{ item.title }}</strong>
+                  <small>{{ social.userById(item.authorId).name }} · {{ timeAgo(item.createdAt) }}</small>
+                </span>
+              </RouterLink>
+            </li>
+          </ul>
+        </section>
+      </template>
+    </template>
+  </SocialShell>
+</template>
+
+<style scoped>
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+  text-decoration: none;
+}
+
+.back svg {
+  width: 14px;
+  height: 14px;
+}
+
+.back:hover {
+  color: var(--color-moss-dark);
+}
+
+.entry {
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-card);
+  box-shadow: 0 22px 54px -46px rgba(20, 38, 28, 0.6);
+}
+
+.entry__head {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.entry__author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.entry__avatar {
+  flex: none;
+  border-radius: 999px;
+}
+
+.entry__who {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry__who p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.entry__who a {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.entry__who a:hover {
+  color: var(--color-moss-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.entry__who > span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--color-ink-mute);
+}
+
+.follow {
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-ink);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-paper);
+}
+
+.follow.is-on {
+  border-color: var(--color-line-strong);
+  background: transparent;
+  color: var(--color-ink-soft);
+}
+
+.follow:hover {
+  background: var(--color-moss-dark);
+}
+
+.follow.is-on:hover {
+  border-color: var(--color-ink);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.entry__kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.entry__kicker > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.entry__kicker svg {
+  width: 14px;
+  height: 14px;
+  color: var(--color-river-ink);
+}
+
+.entry h1 {
+  font-size: clamp(32px, 5vw, 50px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.entry__where {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--color-ink-mute);
+}
+
+.entry__where svg {
+  width: 13px;
+  height: 13px;
+  color: var(--color-clay);
+}
+
+.entry__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 65%, transparent);
+}
+
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-ink-mute);
+  text-decoration: none;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+
+.act svg {
+  width: 15px;
+  height: 15px;
+}
+
+.act:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.act.is-on {
+  background: color-mix(in srgb, var(--color-clay-soft) 55%, transparent);
+  color: var(--color-clay-ink);
+}
+
+.act.is-on svg {
+  fill: currentColor;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.gallery--one {
+  grid-template-columns: 1fr;
+}
+
+.gallery__item {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--color-paper-2);
+}
+
+.gallery--one .gallery__item {
+  border-radius: 16px;
+}
+
+.gallery__item :deep(.post-art) {
+  aspect-ratio: 16 / 10;
+}
+
+.gallery--one .gallery__item :deep(.post-art) {
+  aspect-ratio: 16 / 9;
+}
+
+.gallery__item figcaption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--color-ink-mute);
+}
+
+.gallery__item figcaption span {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-moss-dark);
+}
+
+.entry__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.entry__body > p {
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--color-ink-soft);
+  white-space: pre-line;
+}
+
+.entry__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 13px 0;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.entry__stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 10px;
+}
+
+.entry__stats div + div {
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+.entry__stats dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.entry__stats dt svg {
+  width: 11px;
+  height: 11px;
+}
+
+.entry__stats dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.entry__stats-route {
+  overflow: hidden;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry__tags li {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-river-ink);
+}
+
+.comments {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-line);
+  scroll-margin-top: 90px;
+}
+
+.comments__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.comments__head h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.comments__head span {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-paper-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-ink-mute);
+}
+
+.comments__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.comments__list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.comments__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.comments__meta a {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.comments__meta a:hover {
+  color: var(--color-moss-dark);
+}
+
+.comments__meta time {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-ink-mute);
+}
+
+.comments__body {
+  max-width: 62ch;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.comments__empty {
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--color-ink-mute);
+}
+
+.comments__form {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-line);
+}
+
+.comments__field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.comments__field .s-textarea {
+  min-height: 74px;
+  font-size: 12.5px;
+}
+
+.comments__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.comments__foot .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.author {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.author__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.author__head div {
+  flex: 1;
+  min-width: 0;
+}
+
+.author__head h2 {
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.author__head p {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--color-ink-mute);
+}
+
+.author__bio {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--color-ink-mute);
+}
+
+.author__stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-ink-mute);
+}
+
+.author__stats strong {
+  font-size: 10px;
+  color: var(--color-ink);
+}
+
+.author__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.author__actions .btn {
+  flex: 1;
+  padding: 0 10px;
+}
+
+.trail {
+  display: block;
+  text-decoration: none;
+}
+
+.trail__art {
+  display: block;
+  height: 118px;
+}
+
+.trail__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 14px 14px;
+}
+
+.trail__body strong {
+  font-size: 12.5px;
+  color: var(--color-ink);
+}
+
+.trail__body small {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--color-ink-mute);
+}
+
+.trail:hover strong {
+  color: var(--color-moss-dark);
+}
+
+.place__name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.place__desc {
+  margin-top: 5px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--color-ink-mute);
+}
+
+.place__stats {
+  display: flex;
+  gap: 14px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-line);
+}
+
+.place__stats dt {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.place__stats dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-ink);
+}
+
+.related {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+}
+
+.related__art {
+  display: block;
+  width: 48px;
+  height: 44px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 7px;
+}
+
+.related__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.related__body strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.related__body small {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  color: var(--color-ink-mute);
+}
+
+.related a:hover strong {
+  color: var(--color-moss-dark);
+}
+
+@media (max-width: 640px) {
+  .entry {
+    padding: 17px 14px;
+    border-radius: 16px;
+  }
+
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery__item :deep(.post-art),
+  .gallery--one .gallery__item :deep(.post-art) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .entry__stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 0;
+  }
+
+  .entry__stats div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .comments__form > :deep(.avatar) {
+    display: none;
+  }
+
+  .comments__foot {
+    flex-wrap: wrap;
+  }
+}
+</style>

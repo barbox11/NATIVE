@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { SocialUser } from '@/types/social'
+
+const props = withDefaults(
+  defineProps<{
+    user: SocialUser
+    size?: number
+    /** Anillo de papel para separar del fondo. */
+    ring?: boolean
+  }>(),
+  { size: 40, ring: true },
+)
+
+const initials = computed(() => {
+  const words = props.user.name.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return '?'
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
+  return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase()
+})
+
+const style = computed(() => ({
+  width: `${props.size}px`,
+  height: `${props.size}px`,
+  background: `linear-gradient(150deg, ${props.user.avatarColor} 0%, color-mix(in srgb, ${props.user.avatarColor} 62%, #0a1912) 100%)`,
+  fontSize: `${Math.max(9, Math.round(props.size * 0.34))}px`,
+}))
+</script>
+
+<template>
+  <span class="avatar" :class="{ 'avatar--ring': ring }" :style="style" aria-hidden="true">
+    <span class="avatar__topo" />
+    <span>{{ initials }}</span>
+  </span>
+</template>
+
+<style scoped>
+.avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-paper);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.avatar--ring {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 0 2px var(--color-card),
+    0 0 0 3px color-mix(in srgb, var(--color-line) 75%, transparent);
+}
+
+.avatar__topo {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid rgba(244, 241, 232, 0.28);
+  border-radius: 999px;
+  clip-path: polygon(0 55%, 100% 0, 100% 100%, 0 100%);
+}
+
+.avatar > span:last-child {
+  position: relative;
+  line-height: 1;
+}
+</style>

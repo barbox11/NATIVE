@@ -1,0 +1,113 @@
+import type { CategoryId } from '@/data/categories'
+
+export type PostType = 'salida' | 'hallazgo' | 'nota'
+
+export type FeedFilter = 'parati' | 'siguiendo' | 'salidas'
+
+export interface SocialUser {
+  id: string
+  name: string
+  handle: string
+  bio: string
+  /** Huellas acumuladas: definen el rango. */
+  huellas: number
+  /** Huellas ganadas en la semana en curso: definen la liga. */
+  weeklyHuellas: number
+  avatarColor: string
+  joinedAt: string
+  location: string
+  stats: {
+    outings: number
+    distanceKm: number
+    elevationGainM: number
+  }
+}
+
+export interface PostPhoto {
+  id: string
+  alt: string
+  /** Imagen comprimida en cliente; si no existe se dibuja una escena generada. */
+  src?: string
+  seed: number
+}
+
+export interface PostComment {
+  id: string
+  authorId: string
+  body: string
+  createdAt: string
+}
+
+export interface PostStats {
+  distanceKm: number
+  elevationGainM: number
+  durationMin: number
+}
+
+export interface Post {
+  id: string
+  authorId: string
+  type: PostType
+  title: string
+  body: string
+  category: CategoryId
+  routeId?: string
+  placeId?: string
+  location: string
+  stats?: PostStats
+  photos: PostPhoto[]
+  createdAt: string
+  /** Ids de quienes dieron “bravo”. */
+  bravo: string[]
+  comments: PostComment[]
+  savedBy: string[]
+  tags: string[]
+  verified: boolean
+  visibility: 'publico' | 'seguidores'
+}
+
+export interface Challenge {
+  id: string
+  title: string
+  description: string
+  target: number
+  current: number
+  unit: 'salidas' | 'km' | 'fotos' | 'reportes'
+  rewardPoints: number
+  rewardLabel: string
+  endsAt: string
+  claimed: boolean
+}
+
+export interface SocialNotification {
+  id: string
+  kind: 'bravo' | 'comment' | 'follow' | 'rank' | 'challenge' | 'post'
+  text: string
+  href?: string
+  createdAt: string
+  read: boolean
+}
+
+export interface NewPostInput {
+  type: PostType
+  title: string
+  body: string
+  routeId?: string
+  placeId?: string
+  photos: PostPhoto[]
+  visibility: 'publico' | 'seguidores'
+}
+
+export interface AddPostResult {
+  post: Post
+  gained: number
+  potential: number
+  capped: boolean
+  rankUp: string | null
+}
+
+export interface ProfilePatch {
+  name: string
+  handle: string
+  bio: string
+}

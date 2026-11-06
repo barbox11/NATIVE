@@ -1,0 +1,835 @@
+<script setup lang="ts">
+import { computed, reactive, ref, type Component } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import {
+  ArrowUpRight,
+  Award,
+  Camera,
+  Crown,
+  Footprints,
+  MapPin,
+  Mountain,
+  Pencil,
+  Route as RouteIcon,
+  Sprout,
+} from '@lucide/vue'
+import PostCard from '@/components/social/PostCard.vue'
+import RankBadge from '@/components/social/RankBadge.vue'
+import RankProgress from '@/components/social/RankProgress.vue'
+import SocialShell from '@/components/social/SocialShell.vue'
+import UserAvatar from '@/components/social/UserAvatar.vue'
+import { usePageMeta } from '@/composables/usePageMeta'
+import { ROUTES } from '@/data/routes'
+import { rankFor } from '@/data/ranks'
+import { useSocialStore } from '@/stores/social'
+import { formatNumber } from '@/utils/format'
+import type { SocialUser } from '@/types/social'
+
+const route = useRoute()
+const router = useRouter()
+const social = useSocialStore()
+
+const handleParam = computed(() =>
+  typeof route.params.handle === 'string' ? route.params.handle : social.me.handle,
+)
+const user = computed<SocialUser | undefined>(() => social.userByHandle(handleParam.value))
+const isMe = computed(() => user.value?.id === social.me.id)
+const rank = computed(() => (user.value ? rankFor(user.value.huellas) : social.myRank))
+
+const posts = computed(() => {
+  if (!user.value) return []
+  return social.state.posts
+    .filter((post) => post.authorId === user.value?.id)
+    .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
+})
+
+const weeklyPosition = computed(() => {
+  if (!user.value) return 0
+  return social.leaderboardWeekly.findIndex((item) => item.id === user.value?.id) + 1
+})
+
+const favourites = computed(() => {
+  const ids = new Set(posts.value.map((post) => post.routeId).filter(Boolean))
+  return [...ids]
+    .map((id) => ROUTES.find((item) => item.id === id))
+    .filter((item): item is (typeof ROUTES)[number] => Boolean(item))
+    .slice(0, 3)
+})
+
+const BADGE_ICONS: Record<string, Component> = {
+  sprout: Sprout,
+  footprints: Footprints,
+  route: RouteIcon,
+  camera: Camera,
+  pen: Pencil,
+  mountain: Mountain,
+  crown: Crown,
+}
+
+const badges = computed(() => {
+  if (!user.value) return []
+  if (isMe.value) return social.myBadges
+
+  const own = posts.value
+  const list = [
+    { id: 'miembro', label: 'Miembro NATIVE', detail: 'Perfil de comunidad', icon: 'sprout' },
+  ]
+  if (own.length > 0) {
+    list.push({ id: 'primera', label: 'Primera salida', detail: 'Registró una salida', icon: 'footprints' })
+  }
+  if (own.length >= 3) {
+    list.push({ id: 'tres', label: 'Tres veredas', detail: 'Tres salidas publicadas', icon: 'route' })
+  }
+  if (own.some((post) => post.photos.length > 0)) {
+    list.push({ id: 'foto', label: 'Fotógrafo', detail: 'Compartió fotos de campo', icon: 'camera' })
+  }
+  if (rank.value.index >= 4) {
+    list.push({ id: 'roble', label: rank.value.name, detail: 'Rango alcanzado', icon: 'mountain' })
+  }
+  return list
+})
+
+const editing = ref(false)
+const editError = ref('')
+const notice = ref('')
+const form = reactive({ name: '', handle: '', bio: '' })
+
+usePageMeta(() => {
+  if (!user.value) {
+    return {
+      title: 'Perfil no encontrado',
+      description: 'Este perfil de la comunidad NATIVE no existe.',
+      noindex: true,
+    }
+  }
+  return {
+    title: `${user.value.name} (@${user.value.handle})`,
+    description: user.value.bio,
+  }
+})
+
+function joined(value: string): string {
+  return new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric' }).format(
+    new Date(value),
+  )
+}
+
+function startEdit() {
+  if (!user.value) return
+  form.name = user.value.name
+  form.handle = user.value.handle
+  form.bio = user.value.bio
+  editError.value = ''
+  editing.value = true
+}
+
+function save() {
+  const result = social.updateProfile({ ...form })
+  if (!result.ok) {
+    editError.value = result.error ?? 'No pudimos guardar el perfil.'
+    return
+  }
+  editing.value = false
+  notice.value = 'Perfil actualizado.'
+  void router.replace(`/perfil/${social.me.handle}`)
+}
+
+function toggleFollow() {
+  if (user.value) social.toggleFollow(user.value.id)
+}
+</script>
+
+<template>
+  <SocialShell>
+    <div v-if="!user" class="s-empty">
+      <MapPin aria-hidden="true" />
+      <h1>Este perfil no existe.</h1>
+      <p>El usuario cambió de handle o la dirección está incompleta.</p>
+      <RouterLink to="/comunidad" class="btn btn--primary btn--sm">Volver al feed</RouterLink>
+    </div>
+
+    <template v-else>
+      <section class="cover" aria-labelledby="perfil-nombre">
+        <svg class="cover__topo" viewBox="0 0 900 380" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="1" stroke-linecap="round">
+            <path d="M-40 74c120-34 168 32 290 18s164-56 300-38 190 48 400 22" opacity="0.26" />
+            <path d="M-40 118c118-30 166 28 288 14s166-50 302-32 188 42 400 20" opacity="0.2" />
+            <path d="M-40 162c116-26 164 24 286 10s168-44 304-26 186 36 400 18" opacity="0.15" />
+            <path d="M-40 206c114-22 162 20 284 6s170-38 306-20 184 30 400 16" opacity="0.1" />
+          </g>
+        </svg>
+
+        <div class="cover__main">
+          <UserAvatar :user="user" :size="86" />
+          <div class="cover__id">
+            <p class="cover__kicker">Bitácora de campo · NATIVE</p>
+            <h1 id="perfil-nombre">{{ user.name }}</h1>
+            <p class="cover__meta">
+              <span>@{{ user.handle }}</span>
+              <span aria-hidden="true">·</span>
+              <MapPin aria-hidden="true" />
+              <span>{{ user.location }}</span>
+              <span aria-hidden="true">·</span>
+              <span>desde {{ joined(user.joinedAt) }}</span>
+            </p>
+            <p class="cover__bio">{{ user.bio }}</p>
+          </div>
+
+          <div class="cover__actions">
+            <button v-if="isMe" type="button" class="btn btn--light btn--sm" @click="editing ? (editing = false) : startEdit()">
+              <Pencil aria-hidden="true" />
+              {{ editing ? 'Cerrar edición' : 'Editar perfil' }}
+            </button>
+            <template v-else>
+              <button
+                type="button"
+                class="btn btn--light btn--sm"
+                @click="toggleFollow"
+              >
+                {{ social.isFollowing(user.id) ? 'Siguiendo' : 'Seguir' }}
+              </button>
+              <RouterLink to="/comunidad" class="btn cover__ghost btn--sm">Comunidad</RouterLink>
+            </template>
+          </div>
+        </div>
+
+        <aside class="passport" aria-label="Pasaporte de rango">
+          <p class="passport__top">Pasaporte NATIVE</p>
+          <RankBadge :rank="rank" size="md" />
+          <p class="passport__value">{{ formatNumber(user.huellas) }}</p>
+          <p class="passport__label">huellas acumuladas</p>
+          <p class="passport__rank">Rango {{ String(rank.index).padStart(2, '0') }} · {{ rank.name }}</p>
+        </aside>
+      </section>
+
+      <dl class="stats">
+        <div>
+          <dt>Huellas</dt>
+          <dd>{{ formatNumber(user.huellas) }}</dd>
+        </div>
+        <div>
+          <dt>Salidas</dt>
+          <dd>{{ formatNumber(user.stats.outings) }}</dd>
+        </div>
+        <div>
+          <dt>Kilómetros</dt>
+          <dd>{{ formatNumber(Math.round(user.stats.distanceKm)) }}</dd>
+        </div>
+        <div>
+          <dt>Desnivel</dt>
+          <dd>{{ formatNumber(user.stats.elevationGainM) }}<small>m</small></dd>
+        </div>
+        <div>
+          <dt>Liga semanal</dt>
+          <dd>#{{ weeklyPosition }}<small>de {{ social.leaderboardWeekly.length }}</small></dd>
+        </div>
+      </dl>
+
+      <form v-if="editing && isMe" class="s-panel edit" @submit.prevent="save">
+        <div class="s-panel__head">
+          <h2 class="s-panel__title">
+            <Pencil aria-hidden="true" />
+            Editar perfil
+          </h2>
+          <span class="edit__hint">Se guarda en este dispositivo</span>
+        </div>
+
+        <div class="edit__grid">
+          <div class="s-field">
+            <label for="edit-name">Nombre</label>
+            <input id="edit-name" v-model="form.name" class="s-input" maxlength="40" />
+          </div>
+          <div class="s-field">
+            <label for="edit-handle">Usuario</label>
+            <div class="edit__handle">
+              <span>@</span>
+              <input id="edit-handle" v-model="form.handle" class="s-input" maxlength="24" />
+            </div>
+          </div>
+        </div>
+
+        <div class="s-field">
+          <label for="edit-bio">Bio</label>
+          <textarea id="edit-bio" v-model="form.bio" class="s-textarea" maxlength="160" rows="3" />
+          <p class="s-hint">{{ form.bio.length }}/160 · di cómo lees el territorio</p>
+        </div>
+
+        <p v-if="editError" class="s-error" role="alert">{{ editError }}</p>
+
+        <div class="edit__actions">
+          <button type="button" class="btn btn--ghost btn--sm" @click="editing = false">Cancelar</button>
+          <button type="submit" class="btn btn--primary btn--sm">Guardar cambios</button>
+        </div>
+      </form>
+
+      <section class="bitacora" aria-labelledby="bitacora-title">
+        <header class="bitacora__head">
+          <h2 id="bitacora-title">
+            {{ isMe ? 'Mi bitácora' : 'Su bitácora' }}
+          </h2>
+          <span>{{ posts.length }} {{ posts.length === 1 ? 'entrada' : 'entradas' }}</span>
+        </header>
+
+        <div v-if="posts.length" class="bitacora__list">
+          <PostCard v-for="post in posts" :key="post.id" :post="post" dense />
+        </div>
+
+        <div v-else class="s-empty">
+          <Footprints aria-hidden="true" />
+          <h2>Todavía no hay entradas.</h2>
+          <p v-if="isMe">
+            Tu primera salida abre la bitácora y te acerca al siguiente rango.
+          </p>
+          <p v-else>Cuando publique una salida, aparecerá aquí.</p>
+          <RouterLink v-if="isMe" to="/publicar" class="btn btn--primary btn--sm">
+            Registrar mi primera salida
+          </RouterLink>
+        </div>
+      </section>
+
+      <p v-if="notice" class="s-toast" role="status">
+        <Award aria-hidden="true" />
+        {{ notice }}
+      </p>
+    </template>
+
+    <template #rail>
+      <template v-if="user">
+        <section class="s-panel" aria-labelledby="rango-perfil">
+          <div class="s-panel__head">
+            <h2 id="rango-perfil" class="s-panel__title">
+              <Award aria-hidden="true" />
+              Rango y progreso
+            </h2>
+            <RouterLink to="/rangos" class="s-panel__link">Altímetro</RouterLink>
+          </div>
+          <RankProgress :huellas="user.huellas" />
+          <div class="reward">
+            <span class="reward__kind">{{ rank.reward.kind === 'digital' ? 'Digital' : rank.reward.kind === 'local' ? 'Convenio local' : 'Física' }}</span>
+            <strong>{{ rank.reward.title }}</strong>
+            <p>{{ rank.reward.detail }}</p>
+          </div>
+        </section>
+
+        <section class="s-panel" aria-labelledby="insignias-title">
+          <div class="s-panel__head">
+            <h2 id="insignias-title" class="s-panel__title">Insignias</h2>
+            <span class="rail-count">{{ badges.length }}</span>
+          </div>
+          <ul class="badges">
+            <li v-for="badge in badges" :key="badge.id">
+              <span class="badges__icon">
+                <component :is="BADGE_ICONS[badge.icon] ?? Sprout" aria-hidden="true" />
+              </span>
+              <div>
+                <strong>{{ badge.label }}</strong>
+                <small>{{ badge.detail }}</small>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="favourites.length" class="s-panel" aria-labelledby="frecuentes-title">
+          <div class="s-panel__head">
+            <h2 id="frecuentes-title" class="s-panel__title">
+              <RouteIcon aria-hidden="true" />
+              Rutas frecuentes
+            </h2>
+          </div>
+          <ul class="routes">
+            <li v-for="item in favourites" :key="item.id">
+              <RouterLink :to="`/rutas/${item.slug}`">
+                <span>{{ item.name }}</span>
+                <ArrowUpRight aria-hidden="true" />
+              </RouterLink>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="isMe" class="s-panel rail-cta">
+          <p class="rail-cta__kicker">Tu cuaderno</p>
+          <p class="rail-cta__text">
+            Las rutas y lugares que guardaste siguen aquí, incluso sin señal.
+          </p>
+          <RouterLink to="/cuaderno" class="btn btn--primary btn--sm">Abrir cuaderno</RouterLink>
+        </section>
+      </template>
+    </template>
+  </SocialShell>
+</template>
+
+<style scoped>
+.cover {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px;
+  overflow: hidden;
+  padding: clamp(22px, 4vw, 34px);
+  border-radius: 20px;
+  background:
+    radial-gradient(110% 120% at 92% 0%, rgba(201, 123, 46, 0.22), transparent 54%),
+    linear-gradient(152deg, #1b3124 0%, #10241a 58%, #0a1912 100%);
+  color: var(--color-paper);
+  box-shadow: 0 28px 60px -44px rgba(10, 25, 18, 0.9);
+}
+
+.cover__topo {
+  position: absolute;
+  inset: -10% -4% auto auto;
+  width: 72%;
+  height: 120%;
+  color: #9fc7ac;
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.cover__main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cover__id {
+  flex: 1;
+  min-width: 220px;
+}
+
+.cover__kicker {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 232, 0.52);
+}
+
+.cover h1 {
+  margin-top: 3px;
+  font-size: clamp(30px, 4.4vw, 44px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--color-paper);
+}
+
+.cover__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: rgba(244, 241, 232, 0.6);
+}
+
+.cover__meta svg {
+  width: 11px;
+  height: 11px;
+}
+
+.cover__bio {
+  max-width: 48ch;
+  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(244, 241, 232, 0.7);
+}
+
+.cover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.cover__ghost {
+  border-color: rgba(244, 241, 232, 0.28);
+  background: transparent;
+  color: var(--color-paper);
+}
+
+.cover__ghost:hover {
+  background: rgba(244, 241, 232, 0.08);
+}
+
+.passport {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 172px;
+  padding: 14px 15px;
+  border: 1px solid rgba(216, 207, 186, 0.5);
+  border-radius: 12px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.6);
+  transform: rotate(1.5deg);
+}
+
+.passport::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed color-mix(in srgb, var(--color-line-strong) 70%, transparent);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.passport__top {
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.passport__value {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.passport__label {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.passport__rank {
+  margin-top: 5px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin: 14px 0 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-card);
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 10px;
+}
+
+.stats > div + div {
+  padding-left: 14px;
+  border-left: 1px solid var(--color-line);
+}
+
+.stats dt {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats dd small {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 500;
+  color: var(--color-ink-mute);
+}
+
+.edit {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.edit__hint {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-ink-mute);
+}
+
+.edit__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.edit__handle {
+  position: relative;
+}
+
+.edit__handle span {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-ink-mute);
+  transform: translateY(-50%);
+}
+
+.edit__handle .s-input {
+  padding-left: 26px;
+}
+
+.edit__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.bitacora__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bitacora__head h2 {
+  font-size: 28px;
+  letter-spacing: -0.025em;
+}
+
+.bitacora__head span {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.bitacora__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reward {
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-line);
+}
+
+.reward__kind {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.reward strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.reward p {
+  margin-top: 2px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--color-ink-mute);
+}
+
+.rail-count {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-ink-mute);
+}
+
+.badges {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badges li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badges__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-moss-dark);
+}
+
+.badges__icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.badges li div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.badges strong {
+  font-size: 11px;
+  color: var(--color-ink);
+}
+
+.badges small {
+  font-size: 9.5px;
+  color: var(--color-ink-mute);
+}
+
+.routes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routes a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 4px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.routes a:hover {
+  background: var(--color-paper);
+  color: var(--color-moss-dark);
+}
+
+.routes a svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--color-ink-mute);
+}
+
+.rail-cta {
+  background: var(--color-moss-soft);
+  border-color: color-mix(in srgb, var(--color-moss) 25%, var(--color-line));
+}
+
+.rail-cta__kicker {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+}
+
+.rail-cta__text {
+  margin: 5px 0 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 760px) {
+  .cover {
+    flex-wrap: wrap;
+    padding: 20px 17px;
+    border-radius: 16px;
+  }
+
+  .passport {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    transform: none;
+  }
+
+  .passport__value {
+    margin: 0;
+    font-size: 24px;
+  }
+
+  .passport__rank {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 0;
+  }
+
+  .stats > div:nth-child(3),
+  .stats > div:nth-child(5) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .edit__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .cover__main {
+    gap: 10px;
+  }
+
+  .cover :deep(.avatar) {
+    width: 62px !important;
+    height: 62px !important;
+  }
+}
+</style>

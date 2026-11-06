@@ -1,0 +1,755 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { ArrowUpRight, Compass, Plus, Sparkles, Trophy, Users } from '@lucide/vue'
+import ChallengeCard from '@/components/social/ChallengeCard.vue'
+import LeagueTable from '@/components/social/LeagueTable.vue'
+import PostCard from '@/components/social/PostCard.vue'
+import RankBadge from '@/components/social/RankBadge.vue'
+import RankProgress from '@/components/social/RankProgress.vue'
+import SocialShell from '@/components/social/SocialShell.vue'
+import UserAvatar from '@/components/social/UserAvatar.vue'
+import { usePageMeta } from '@/composables/usePageMeta'
+import { CATEGORY_META } from '@/data/categories'
+import { ROUTES } from '@/data/routes'
+import { FEED_TABS } from '@/data/social'
+import { useSocialStore } from '@/stores/social'
+import { formatDecimal, formatNumber } from '@/utils/format'
+import { timeUntil } from '@/utils/time'
+import type { FeedFilter } from '@/types/social'
+
+const social = useSocialStore()
+
+usePageMeta(() => ({
+  title: 'Comunidad',
+  description:
+    'La bitácora compartida de Santa Rosa de Cabal: salidas, hallazgos y notas de quienes caminan, pedalean y acampan en el territorio. Gana huellas y sube de rango.',
+}))
+
+const stats = computed(() => social.globalStats)
+const reset = computed(() => timeUntil(social.nextReset))
+const activeChallenges = computed(() => social.state.challenges.filter((item) => !item.claimed).slice(0, 2))
+const routes = computed(() => ROUTES.slice(0, 3))
+
+function setFilter(id: FeedFilter) {
+  social.feedFilter = id
+}
+</script>
+
+<template>
+  <SocialShell>
+    <section class="hero" aria-labelledby="comunidad-titulo">
+      <svg class="hero__topo" viewBox="0 0 900 460" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1" stroke-linecap="round">
+          <path d="M-40 88c120-40 172 34 294 18s166-66 304-44 192 56 402 24" opacity="0.28" />
+          <path d="M-40 134c118-36 170 30 292 14s168-60 306-38 190 50 402 22" opacity="0.24" />
+          <path d="M-40 180c116-32 168 26 290 10s170-54 308-32 188 44 402 20" opacity="0.2" />
+          <path d="M-40 226c114-28 166 22 288 6s172-48 310-26 186 38 402 18" opacity="0.15" />
+          <path d="M-40 272c112-24 164 18 286 2s174-42 312-20 184 32 402 16" opacity="0.11" />
+        </g>
+      </svg>
+
+      <div class="hero__body">
+        <p class="s-kicker s-kicker--light">Bitácora compartida · Santa Rosa de Cabal</p>
+        <h1 id="comunidad-titulo">
+          El territorio se cuenta <em>entre todos.</em>
+        </h1>
+        <p class="hero__lede">
+          Cada salida deja una huella. Registra lo que caminaste, reporta lo que cambió y
+          ayuda a que la próxima persona llegue mejor preparada.
+        </p>
+
+        <div class="hero__actions">
+          <RouterLink to="/publicar" class="btn btn--light">
+            <Plus aria-hidden="true" />
+            Registrar una salida
+          </RouterLink>
+          <RouterLink to="/rangos" class="btn hero__ghost">
+            Cómo funcionan los rangos
+            <ArrowUpRight aria-hidden="true" />
+          </RouterLink>
+        </div>
+      </div>
+
+      <div class="hero__side">
+        <dl class="hero__stats">
+          <div>
+            <dt>Exploradores</dt>
+            <dd>{{ formatNumber(stats.members) }}</dd>
+          </div>
+          <div>
+            <dt>Salidas esta semana</dt>
+            <dd>{{ formatNumber(stats.outingsWeek) }}</dd>
+          </div>
+          <div>
+            <dt>Kilómetros</dt>
+            <dd>{{ formatNumber(stats.kmWeek) }}<small>km</small></dd>
+          </div>
+          <div>
+            <dt>Entradas verificadas</dt>
+            <dd>{{ formatNumber(stats.verified) }}</dd>
+          </div>
+        </dl>
+
+        <div class="hero__seal" aria-hidden="true">
+          <span>NATIVE</span>
+          <span>Club de campo</span>
+          <span>2026</span>
+        </div>
+      </div>
+    </section>
+
+    <RouterLink to="/publicar" class="quick">
+      <UserAvatar :user="social.me" :size="42" />
+      <span class="quick__text">
+        <strong>¿Qué traes del monte?</strong>
+        <small>Una salida, un hallazgo o una nota para la próxima persona.</small>
+      </span>
+      <span class="quick__cta">
+        <Plus aria-hidden="true" />
+        Publicar
+      </span>
+    </RouterLink>
+
+    <div id="feed" class="feedbar">
+      <div class="feedbar__tabs" role="tablist" aria-label="Filtrar publicaciones">
+        <button
+          v-for="tab in FEED_TABS"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          :aria-selected="social.feedFilter === tab.id"
+          :class="{ 'is-active': social.feedFilter === tab.id }"
+          @click="setFilter(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+      <span class="feedbar__count">
+        {{ social.feedPosts.length }}
+        {{ social.feedPosts.length === 1 ? 'entrada' : 'entradas' }}
+      </span>
+    </div>
+
+    <TransitionGroup name="card" tag="div" class="feed">
+      <PostCard v-for="post in social.feedPosts" :key="post.id" :post="post" />
+    </TransitionGroup>
+
+    <div v-if="!social.feedPosts.length" class="s-empty">
+      <Compass aria-hidden="true" />
+      <h2>Este filtro está en silencio.</h2>
+      <p>
+        Todavía no hay entradas con este criterio. Cambia la pestaña o registra la primera
+        salida del día.
+      </p>
+      <RouterLink to="/publicar" class="btn btn--primary btn--sm">Publicar ahora</RouterLink>
+    </div>
+
+    <template #rail>
+      <section class="s-panel me" aria-labelledby="mi-bitacora">
+        <div class="me__head">
+          <UserAvatar :user="social.me" :size="46" />
+          <div>
+            <h2 id="mi-bitacora">{{ social.me.name }}</h2>
+            <p>@{{ social.me.handle }}</p>
+          </div>
+          <RankBadge :rank="social.myRank" size="md" />
+        </div>
+
+        <RankProgress :huellas="social.me.huellas" />
+
+        <div class="me__stats">
+          <RouterLink :to="`/perfil/${social.me.handle}`">
+            <strong>{{ social.myPosts.length }}</strong>
+            <span>entradas</span>
+          </RouterLink>
+          <RouterLink to="/cuaderno">
+            <strong>{{ social.savedPosts.length }}</strong>
+            <span>guardadas</span>
+          </RouterLink>
+          <RouterLink to="/liga">
+            <strong>#{{ social.myWeeklyPosition }}</strong>
+            <span>en la liga</span>
+          </RouterLink>
+        </div>
+
+        <RouterLink :to="`/perfil/${social.me.handle}`" class="me__link">
+          Abrir mi bitácora
+          <ArrowUpRight aria-hidden="true" />
+        </RouterLink>
+      </section>
+
+      <section class="s-panel s-panel--flush" aria-labelledby="liga-rail">
+        <div class="s-panel__head">
+          <h2 id="liga-rail" class="s-panel__title">
+            <Trophy aria-hidden="true" />
+            Liga de la semana
+          </h2>
+          <RouterLink to="/liga" class="s-panel__link">Ver tabla</RouterLink>
+        </div>
+        <div class="s-panel__body">
+          <LeagueTable :users="social.leaderboardWeekly" :limit="5" compact />
+          <p class="rail-note">
+            Cierra en <strong>{{ reset }}</strong> · reinicia el lunes a las 00:00.
+          </p>
+        </div>
+      </section>
+
+      <section class="rail-challenges" aria-labelledby="retos-rail">
+        <div class="rail-challenges__head">
+          <h2 id="retos-rail" class="s-panel__title">
+            <Sparkles aria-hidden="true" />
+            Retos activos
+          </h2>
+          <RouterLink to="/liga" class="s-panel__link">Todos</RouterLink>
+        </div>
+        <ChallengeCard
+          v-for="challenge in activeChallenges"
+          :key="challenge.id"
+          :challenge="challenge"
+        />
+      </section>
+
+      <section class="s-panel" aria-labelledby="rutas-rail">
+        <div class="s-panel__head">
+          <h2 id="rutas-rail" class="s-panel__title">
+            <Users aria-hidden="true" />
+            Salir esta semana
+          </h2>
+          <RouterLink to="/" class="s-panel__link">Índice</RouterLink>
+        </div>
+        <ul class="rail-routes">
+          <li v-for="route in routes" :key="route.id">
+            <RouterLink :to="`/rutas/${route.slug}`">
+              <span
+                class="rail-routes__dot"
+                :style="{ background: CATEGORY_META[route.category].color }"
+                aria-hidden="true"
+              />
+              <span class="rail-routes__text">
+                <strong>{{ route.name }}</strong>
+                <small>
+                  {{ formatDecimal(route.distanceKm) }} km · +{{ formatNumber(route.elevationGainM) }} m
+                </small>
+              </span>
+              <ArrowUpRight aria-hidden="true" />
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+    </template>
+  </SocialShell>
+</template>
+
+<style scoped>
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: clamp(24px, 4vw, 54px);
+  overflow: hidden;
+  padding: clamp(26px, 4.4vw, 48px);
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 130% at 88% 4%, rgba(201, 123, 46, 0.24), transparent 52%),
+    linear-gradient(152deg, #1b3124 0%, #10241a 54%, #0a1912 100%);
+  color: var(--color-paper);
+  box-shadow: 0 30px 70px -46px rgba(10, 25, 18, 0.9);
+}
+
+.hero__topo {
+  position: absolute;
+  inset: -10% -6% auto auto;
+  width: 76%;
+  height: 130%;
+  color: #9fc7ac;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.hero__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 640px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5.4vw, 64px);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: #e8b877;
+}
+
+.hero__lede {
+  max-width: 50ch;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: rgba(244, 241, 232, 0.72);
+  text-wrap: pretty;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.hero__ghost {
+  border-color: rgba(244, 241, 232, 0.28);
+  background: transparent;
+  color: var(--color-paper);
+}
+
+.hero__ghost:hover {
+  border-color: rgba(244, 241, 232, 0.6);
+  background: rgba(244, 241, 232, 0.08);
+}
+
+.hero__side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  padding-left: clamp(16px, 2.5vw, 28px);
+  border-left: 1px solid rgba(244, 241, 232, 0.16);
+}
+
+.hero__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 16px;
+  margin: 0;
+}
+
+.hero__stats dt {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 232, 0.5);
+}
+
+.hero__stats dd {
+  margin: 3px 0 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__stats dd small {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 500;
+  color: rgba(244, 241, 232, 0.5);
+}
+
+.hero__seal {
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 92px;
+  height: 92px;
+  border: 1px dashed rgba(232, 184, 119, 0.5);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  line-height: 1.35;
+  letter-spacing: 0.13em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #e8b877;
+  transform: rotate(-9deg);
+}
+
+.hero__seal span {
+  display: block;
+}
+
+.quick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 15px;
+  background: var(--color-card);
+  text-decoration: none;
+  box-shadow: 0 14px 32px -30px rgba(20, 38, 28, 0.6);
+  transition:
+    border-color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.quick:hover {
+  border-color: var(--color-line-strong);
+  transform: translateY(-1px);
+}
+
+.quick__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quick__text strong {
+  font-size: 13.5px;
+  color: var(--color-ink);
+}
+
+.quick__text small {
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--color-ink-mute);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-paper);
+  white-space: nowrap;
+}
+
+.quick__cta svg {
+  width: 14px;
+  height: 14px;
+}
+
+.quick:hover .quick__cta {
+  background: var(--color-moss-dark);
+}
+
+.feedbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 12px;
+}
+
+.feedbar__tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-paper-2);
+}
+
+.feedbar__tabs button {
+  height: 29px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-ink-mute);
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+
+.feedbar__tabs button:hover {
+  color: var(--color-ink);
+}
+
+.feedbar__tabs button.is-active {
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: 0 2px 6px -2px rgba(20, 38, 28, 0.2);
+}
+
+.feedbar__count {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.me {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.me__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.me__head div {
+  flex: 1;
+  min-width: 0;
+}
+
+.me__head h2 {
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.me__head p {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--color-ink-mute);
+}
+
+.me__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding-top: 11px;
+  border-top: 1px dashed color-mix(in srgb, var(--color-line) 80%, transparent);
+}
+
+.me__stats a {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 6px;
+  text-decoration: none;
+  border-left: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
+}
+
+.me__stats a:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.me__stats strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.me__stats span {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.me__stats a:hover strong {
+  color: var(--color-moss-dark);
+}
+
+.me__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--color-line) 80%, transparent);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+  text-decoration: none;
+}
+
+.me__link svg {
+  width: 13px;
+  height: 13px;
+}
+
+.me__link:hover {
+  color: var(--color-ink);
+}
+
+.rail-note {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  line-height: 1.5;
+  color: var(--color-ink-mute);
+}
+
+.rail-note strong {
+  color: var(--color-ink-soft);
+}
+
+.rail-challenges {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rail-challenges__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+.rail-routes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail-routes a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.14s ease;
+}
+
+.rail-routes a:hover {
+  background: var(--color-paper);
+}
+
+.rail-routes__dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 999px;
+}
+
+.rail-routes__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rail-routes__text strong {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-routes__text small {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-ink-mute);
+}
+
+.rail-routes a > svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--color-ink-mute);
+}
+
+@media (max-width: 1023px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-top: 20px;
+    padding-left: 0;
+    border-top: 1px solid rgba(244, 241, 232, 0.16);
+    border-left: 0;
+  }
+
+  .hero__stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    border-radius: 17px;
+    padding: 24px 18px;
+  }
+
+  .hero__stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .hero__seal {
+    display: none;
+  }
+
+  .hero__side {
+    grid-template-columns: 1fr;
+  }
+
+  .quick {
+    align-items: flex-start;
+    padding: 11px 12px;
+  }
+
+  .quick__text small {
+    white-space: normal;
+  }
+
+  .quick__cta {
+    align-self: center;
+    padding: 0 10px;
+  }
+
+  .quick__cta svg {
+    display: none;
+  }
+
+  .feedbar__tabs {
+    overflow-x: auto;
+  }
+
+  .feedbar__tabs button {
+    padding: 0 11px;
+    white-space: nowrap;
+  }
+}
+</style>

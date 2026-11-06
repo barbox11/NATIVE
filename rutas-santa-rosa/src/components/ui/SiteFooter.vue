@@ -31,15 +31,15 @@ import { ArrowUpRight } from '@lucide/vue'
           <h3>Índice</h3>
           <RouterLink to="/">Todas las rutas</RouterLink>
           <RouterLink to="/mapa">Mapa general</RouterLink>
-          <RouterLink to="/cuaderno">Mi cuaderno</RouterLink>
-          <RouterLink to="/#como-funciona">Cómo se lee una ruta</RouterLink>
+          <RouterLink to="/comunidad">Comunidad</RouterLink>
+          <RouterLink to="/liga">Liga semanal</RouterLink>
         </div>
         <div class="foot__col">
-          <h3>Terreno</h3>
-          <span>Senderos de niebla</span>
-          <span>Ríos y termales</span>
-          <span>Ciclorrutas del café</span>
-          <span>Acampadas de altura</span>
+          <h3>Comunidad</h3>
+          <RouterLink to="/publicar">Publicar entrada</RouterLink>
+          <RouterLink to="/rangos">Rangos y recompensas</RouterLink>
+          <RouterLink to="/perfil">Mi perfil</RouterLink>
+          <RouterLink to="/cuaderno">Mi cuaderno</RouterLink>
         </div>
         <div class="foot__col">
           <h3>Datos</h3>
@@ -55,7 +55,7 @@ import { ArrowUpRight } from '@lucide/vue'
       <div class="foot__base">
         <span>© 2026 NATIVE · Santa Rosa de Cabal, Risaralda</span>
         <span class="foot__base-mark" aria-hidden="true">4°52′N · 75°37′O · 1.710 m</span>
-        <span>Hecho con cuaderno y botas</span>
+        <span>Comunidad de campo · Hecho con cuaderno y botas</span>
       </div>
     </div>
   </footer>

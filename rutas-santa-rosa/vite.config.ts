@@ -39,6 +39,10 @@ function nativeSeo(): Plugin {
       const today = new Date().toISOString().slice(0, 10)
       const pages = [
         { path: '/', priority: '1.0', changefreq: 'weekly' },
+        { path: '/comunidad', priority: '0.9', changefreq: 'daily' },
+        { path: '/liga', priority: '0.7', changefreq: 'daily' },
+        { path: '/rangos', priority: '0.6', changefreq: 'monthly' },
+        { path: '/publicar', priority: '0.4', changefreq: 'monthly' },
         { path: '/mapa', priority: '0.8', changefreq: 'weekly' },
         { path: '/cuaderno', priority: '0.5', changefreq: 'monthly' },
         ...slugs.map((slug) => ({
@@ -79,10 +83,10 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'favicon.ico', 'icon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'NATIVE · Rutas de Santa Rosa de Cabal',
+        name: 'NATIVE · Rutas y comunidad de Santa Rosa de Cabal',
         short_name: 'NATIVE',
         description:
-          'Mapa colaborativo de senderos, ríos, ciclorrutas y zonas de acampada de Santa Rosa de Cabal. Perfil de elevación, trazas GPX y cuaderno de campo.',
+          'Guía de senderos, ríos, ciclorrutas y acampadas de Santa Rosa de Cabal, ahora con una comunidad de aventura: publica tus salidas, gana huellas y sube de rango.',
         lang: 'es',
         dir: 'ltr',
         start_url: '/',
@@ -91,7 +95,30 @@ export default defineConfig({
         orientation: 'portrait-primary',
         background_color: '#f4f1e8',
         theme_color: '#f4f1e8',
-        categories: ['travel', 'navigation', 'lifestyle'],
+        categories: ['travel', 'navigation', 'social', 'lifestyle'],
+        shortcuts: [
+          {
+            name: 'Comunidad',
+            short_name: 'Comunidad',
+            description: 'El feed de salidas y hallazgos',
+            url: '/comunidad',
+            icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Publicar entrada',
+            short_name: 'Publicar',
+            description: 'Registra una salida o un hallazgo',
+            url: '/publicar',
+            icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Liga semanal',
+            short_name: 'Liga',
+            description: 'Tabla y retos de la semana',
+            url: '/liga',
+            icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
         icons: [
           { src: '/pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },

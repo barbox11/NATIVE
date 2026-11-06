@@ -29,6 +29,42 @@ const router = createRouter({
       meta: { scrollPage: true },
     },
     {
+      path: '/comunidad',
+      name: 'comunidad',
+      component: () => import('@/views/CommunityView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
+      path: '/comunidad/:id',
+      name: 'publicacion',
+      component: () => import('@/views/PostView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
+      path: '/publicar',
+      name: 'publicar',
+      component: () => import('@/views/ComposeView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
+      path: '/liga',
+      name: 'liga',
+      component: () => import('@/views/LeagueView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
+      path: '/rangos',
+      name: 'rangos',
+      component: () => import('@/views/RanksView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
+      path: '/perfil/:handle?',
+      name: 'perfil',
+      component: () => import('@/views/ProfileView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'no-encontrada',
       component: () => import('@/views/NotFoundView.vue'),

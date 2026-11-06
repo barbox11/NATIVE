@@ -4,17 +4,28 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from '@lucide/vue'
 import ElevationProfile from '@/components/routes/ElevationProfile.vue'
 import HeroLandscape from '@/components/routes/HeroLandscape.vue'
 import RouteArt from '@/components/routes/RouteArt.vue'
+import PostArt from '@/components/social/PostArt.vue'
+import RankBadge from '@/components/social/RankBadge.vue'
+import UserAvatar from '@/components/social/UserAvatar.vue'
 import SiteFooter from '@/components/ui/SiteFooter.vue'
 import SiteHeader from '@/components/ui/SiteHeader.vue'
 import { CATEGORY_META, CATEGORY_ORDER, type CategoryId } from '@/data/categories'
+import { rankFor, RANKS } from '@/data/ranks'
 import { ROUTES, routeIndex, type TrailRoute } from '@/data/routes'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useScrollProgress } from '@/composables/useScrollProgress'
+import { useSocialStore } from '@/stores/social'
 import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatNumber } from '@/utils/format'
+import { timeAgo } from '@/utils/time'
 
 const active = ref<CategoryId | 'todos'>('todos')
 const hero = ref<HTMLElement | null>(null)
 const progress = useScrollProgress(hero)
+const social = useSocialStore()
+
+const featuredPosts = computed(() =>
+  social.state.posts.filter((post) => post.authorId !== social.me.id).slice(0, 3),
+)
 
 const CATEGORY_DESC: Record<CategoryId, string> = {
   sendero: 'Niebla, helechos y filos.',
@@ -293,6 +304,100 @@ usePageMeta(() => ({
           <p v-if="!filteredRoutes.length" class="routes__empty">
             Todavía no hay rutas de ese terreno. Vuelve a “Todas” para ver el índice completo.
           </p>
+        </div>
+      </section>
+
+      <!-- Comunidad: la bitácora compartida -->
+      <section class="community" aria-labelledby="community-title">
+        <div class="wrap">
+          <header class="community__head" v-reveal>
+            <div>
+              <p class="community__kicker">Comunidad · Bitácora compartida</p>
+              <h2 id="community-title">Lo que el territorio <em>contó esta semana.</em></h2>
+            </div>
+            <div class="community__aside">
+              <p>
+                Salidas, hallazgos y notas de quienes caminan Santa Rosa. Cada entrada suma
+                huellas, y las huellas abren rangos y recompensas.
+              </p>
+              <div class="community__actions">
+                <RouterLink to="/comunidad" class="btn btn--primary">
+                  Entrar a la comunidad
+                  <ArrowRight aria-hidden="true" />
+                </RouterLink>
+                <RouterLink to="/publicar" class="btn btn--ghost">Publicar una salida</RouterLink>
+              </div>
+            </div>
+          </header>
+
+          <div class="community__grid">
+            <RouterLink
+              v-for="post in featuredPosts"
+              :key="post.id"
+              :to="`/comunidad/${post.id}`"
+              class="note-card"
+              v-reveal
+            >
+              <span class="note-card__art">
+                <PostArt
+                  :seed="post.photos[0]?.seed ?? 11"
+                  :category="post.category"
+                  :alt="post.photos[0]?.alt ?? post.title"
+                  :src="post.photos[0]?.src"
+                  quiet
+                />
+              </span>
+              <span class="note-card__body">
+                <span class="note-card__meta">
+                  <UserAvatar :user="social.userById(post.authorId)" :size="24" :ring="false" />
+                  <span>{{ social.userById(post.authorId).name }}</span>
+                  <RankBadge :rank="rankFor(social.userById(post.authorId).huellas)" />
+                </span>
+                <strong>{{ post.title }}</strong>
+                <span class="note-card__foot">
+                  <span v-if="post.stats">
+                    {{ formatDecimal(post.stats.distanceKm) }} km · +{{
+                      formatNumber(post.stats.elevationGainM)
+                    }}
+                    m
+                  </span>
+                  <span v-else>{{ CATEGORY_META[post.category].short }}</span>
+                  <span>{{ timeAgo(post.createdAt) }}</span>
+                </span>
+              </span>
+            </RouterLink>
+          </div>
+
+          <div class="community__band" v-reveal>
+            <dl class="community__stats">
+              <div>
+                <dt>Exploradores</dt>
+                <dd>{{ formatNumber(social.globalStats.members) }}</dd>
+              </div>
+              <div>
+                <dt>Salidas esta semana</dt>
+                <dd>{{ formatNumber(social.globalStats.outingsWeek) }}</dd>
+              </div>
+              <div>
+                <dt>Entradas verificadas</dt>
+                <dd>{{ formatNumber(social.globalStats.verified) }}</dd>
+              </div>
+            </dl>
+
+            <div class="community__ranks">
+              <span
+                v-for="rank in RANKS"
+                :key="rank.id"
+                :class="{ 'is-current': rank.id === social.myRank.id }"
+              >
+                {{ rank.name }}
+              </span>
+              <RouterLink to="/rangos" class="community__ranks-link">
+                Subir de rango
+                <ArrowUpRight aria-hidden="true" />
+              </RouterLink>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1123,6 +1228,291 @@ usePageMeta(() => ({
   margin-top: 24px;
   font-size: 13px;
   color: var(--color-night-soft);
+}
+
+/* ------------------------------------------------------------------
+   Comunidad: bitácora compartida
+------------------------------------------------------------------ */
+.community {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(62px, 8vw, 110px) 0;
+  border-top: 1px solid var(--color-line-strong);
+  background:
+    radial-gradient(80% 90% at 12% 0%, rgba(31, 111, 67, 0.07), transparent 58%),
+    radial-gradient(70% 80% at 100% 100%, rgba(201, 123, 46, 0.09), transparent 62%),
+    var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.community__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: end;
+  gap: clamp(20px, 4vw, 52px);
+}
+
+.community__kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+}
+
+.community__kicker::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.community__head h2 {
+  font-size: clamp(34px, 4.6vw, 58px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.community__head h2 em {
+  font-style: italic;
+  color: var(--color-moss-dark);
+}
+
+.community__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.community__aside > p {
+  max-width: 46ch;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--color-ink-soft);
+}
+
+.community__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.community__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.note-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-card);
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.note-card:hover {
+  border-color: var(--color-line-strong);
+  box-shadow: 0 18px 36px -28px rgba(20, 38, 28, 0.55);
+  transform: translateY(-2px);
+}
+
+.note-card__art {
+  display: block;
+  height: 148px;
+  overflow: hidden;
+}
+
+.note-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 13px;
+}
+
+.note-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-ink-mute);
+}
+
+.note-card__meta > span:nth-child(2) {
+  overflow: hidden;
+  max-width: 120px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-card__body > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.note-card:hover .note-card__body > strong {
+  color: var(--color-moss-dark);
+}
+
+.note-card__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed color-mix(in srgb, var(--color-line) 80%, transparent);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-ink-mute);
+}
+
+.community__band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 16px;
+  padding: 13px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-card) 56%, transparent);
+}
+
+.community__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0;
+}
+
+.community__stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-right: 16px;
+}
+
+.community__stats > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--color-line);
+}
+
+.community__stats dt {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.community__stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.community__ranks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.community__ranks > span {
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.community__ranks > span.is-current {
+  background: var(--color-moss);
+  color: var(--color-paper);
+}
+
+.community__ranks-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 5px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-moss) 35%, transparent);
+}
+
+.community__ranks-link svg {
+  width: 11px;
+  height: 11px;
+}
+
+@media (max-width: 900px) {
+  .community__head {
+    grid-template-columns: 1fr;
+  }
+
+  .community__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .note-card:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .community__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .note-card:last-child {
+    display: flex;
+  }
+
+  .community__band {
+    align-items: flex-start;
+  }
+
+  .community__ranks {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------------

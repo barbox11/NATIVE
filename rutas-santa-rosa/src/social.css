@@ -1,0 +1,353 @@
+/* ------------------------------------------------------------------
+   Comunidad NATIVE · piezas compartidas
+   El feed vive en el mismo cuaderno: papel, sellos, mono para datos y
+   titulares editoriales. Estas clases se reutilizan en las seis vistas.
+------------------------------------------------------------------ */
+
+.s-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+}
+
+.s-kicker::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.s-kicker--light {
+  color: #b9d6bf;
+}
+
+.s-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.s-page-head__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+}
+
+.s-page-head h1 {
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.s-page-head h1 em {
+  font-style: italic;
+  color: var(--color-moss-dark);
+}
+
+.s-page-head__lede {
+  max-width: 58ch;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--color-ink-soft);
+  text-wrap: pretty;
+}
+
+.s-page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.s-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0;
+}
+
+.s-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 76px;
+  padding-right: 18px;
+}
+
+.s-metrics > div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--color-line);
+}
+
+.s-metrics dt {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.s-metrics dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.s-metrics dd small {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--color-ink-mute);
+}
+
+.s-panel {
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-card);
+}
+
+.s-panel--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.s-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.s-panel--flush .s-panel__head {
+  margin: 0;
+  padding: 13px 16px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line) 62%, transparent);
+}
+
+.s-panel__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.s-panel__title svg {
+  width: 13px;
+  height: 13px;
+}
+
+.s-panel__link {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-moss) 30%, transparent);
+  white-space: nowrap;
+}
+
+.s-panel__link:hover {
+  border-color: var(--color-moss);
+}
+
+.s-panel__body {
+  padding: 8px 16px 14px;
+}
+
+.s-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.s-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 44px 24px;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-card) 50%, transparent);
+  text-align: center;
+}
+
+.s-empty > svg {
+  width: 26px;
+  height: 26px;
+  color: var(--color-ink-mute);
+}
+
+.s-empty h2 {
+  font-size: 22px;
+}
+
+.s-empty p {
+  max-width: 40ch;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--color-ink-mute);
+}
+
+.s-divider {
+  height: 1px;
+  border: 0;
+  background: var(--color-line);
+}
+
+/* Sello de sección: el detalle que hace que la comunidad se sienta un club. */
+.s-stamp {
+  display: inline-grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border: 1px dashed color-mix(in srgb, var(--color-moss) 52%, transparent);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+  transform: rotate(-8deg);
+}
+
+.s-stamp--clay {
+  border-color: color-mix(in srgb, var(--color-clay) 52%, transparent);
+  color: var(--color-clay-ink);
+}
+
+.s-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.s-field > label,
+.s-field > .s-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.s-input,
+.s-textarea,
+.s-select {
+  width: 100%;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 10px;
+  background: var(--color-card);
+  font-size: 13.5px;
+  color: var(--color-ink);
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.s-input,
+.s-select {
+  height: 42px;
+  padding: 0 12px;
+}
+
+.s-textarea {
+  min-height: 130px;
+  padding: 10px 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.s-input:focus,
+.s-textarea:focus,
+.s-select:focus {
+  border-color: var(--color-moss);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-moss) 14%, transparent);
+  outline: none;
+}
+
+.s-hint {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  line-height: 1.5;
+  color: var(--color-ink-mute);
+}
+
+.s-error {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--color-clay-soft);
+  font-size: 11.5px;
+  color: var(--color-clay-ink);
+}
+
+.s-toast {
+  position: sticky;
+  bottom: 16px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  box-shadow: 0 16px 34px -18px rgba(10, 25, 18, 0.8);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-paper);
+}
+
+.s-toast svg {
+  width: 14px;
+  height: 14px;
+  color: #9fc7ac;
+}
+
+@media (max-width: 560px) {
+  .s-page-head h1 {
+    font-size: clamp(33px, 10vw, 46px);
+  }
+
+  .s-metrics > div {
+    padding-right: 12px;
+  }
+
+  .s-metrics > div + div {
+    padding-left: 12px;
+  }
+
+  .s-metrics dd {
+    font-size: 19px;
+  }
+}

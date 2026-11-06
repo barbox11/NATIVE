@@ -1,31 +1,51 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Map as MapIcon, Menu, X } from '@lucide/vue'
+import { Bell, Check, Menu, Plus, X } from '@lucide/vue'
 import BrandLockup from '@/components/ui/BrandLockup.vue'
+import UserAvatar from '@/components/social/UserAvatar.vue'
 import { useCuadernoStore } from '@/stores/cuaderno'
+import { useSocialStore } from '@/stores/social'
+import { timeAgo } from '@/utils/time'
 
 const props = withDefaults(defineProps<{ overlay?: boolean }>(), { overlay: false })
 
 const route = useRoute()
 const cuaderno = useCuadernoStore()
+const social = useSocialStore()
 const solid = ref(false)
 const menuOpen = ref(false)
+const notifOpen = ref(false)
+const notifEl = ref<HTMLElement | null>(null)
+const profileRoute = computed(() => `/perfil/${social.me.handle}`)
+const notifications = computed(() => social.state.notifications.slice(0, 7))
 let onScroll: (() => void) | null = null
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') menuOpen.value = false
+  if (event.key !== 'Escape') return
+  menuOpen.value = false
+  notifOpen.value = false
+}
+
+function onDocumentClick(event: MouseEvent) {
+  if (!notifOpen.value) return
+  const target = event.target as Node | null
+  if (target && notifEl.value && !notifEl.value.contains(target)) {
+    notifOpen.value = false
+  }
 }
 
 watch(
   () => route.fullPath,
   () => {
     menuOpen.value = false
+    notifOpen.value = false
   },
 )
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  document.addEventListener('click', onDocumentClick)
   if (!props.overlay) return
   onScroll = () => {
     solid.value = window.scrollY > 72
@@ -36,6 +56,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('click', onDocumentClick)
   if (onScroll) window.removeEventListener('scroll', onScroll)
   onScroll = null
 })
@@ -51,18 +72,77 @@ onBeforeUnmount(() => {
 
       <nav class="site-head__nav" aria-label="Navegación principal">
         <RouterLink to="/" class="nav__link" exact-active-class="is-active">Rutas</RouterLink>
-        <RouterLink to="/mapa" class="nav__link" active-class="is-active">Mapa general</RouterLink>
+        <RouterLink to="/mapa" class="nav__link" active-class="is-active">Mapa</RouterLink>
+        <RouterLink to="/comunidad" class="nav__link" active-class="is-active">Comunidad</RouterLink>
+        <RouterLink to="/liga" class="nav__link" active-class="is-active">Liga</RouterLink>
         <RouterLink to="/cuaderno" class="nav__link nav__link--saved" active-class="is-active">
           Cuaderno
           <span v-if="cuaderno.total" class="nav__count">{{ cuaderno.total }}</span>
         </RouterLink>
-        <span class="nav__coords" aria-hidden="true">4°52′N · 75°37′O</span>
       </nav>
 
-      <RouterLink to="/mapa" class="site-head__cta">
-        <MapIcon aria-hidden="true" />
-        <span>Abrir mapa</span>
-      </RouterLink>
+      <div class="site-head__actions">
+        <RouterLink to="/publicar" class="site-head__publish">
+          <Plus aria-hidden="true" />
+          <span>Publicar</span>
+        </RouterLink>
+
+        <div ref="notifEl" class="site-head__notif">
+          <button
+            type="button"
+            class="site-head__icon"
+            aria-controls="panel-notificaciones"
+            :aria-expanded="notifOpen"
+            :aria-label="`Notificaciones${social.unreadCount ? `, ${social.unreadCount} sin leer` : ''}`"
+            @click="notifOpen = !notifOpen"
+          >
+            <Bell aria-hidden="true" />
+            <span v-if="social.unreadCount" class="site-head__badge">
+              {{ social.unreadCount > 9 ? '9+' : social.unreadCount }}
+            </span>
+          </button>
+
+          <Transition name="menu">
+            <div v-if="notifOpen" id="panel-notificaciones" class="notifs">
+              <div class="notifs__head">
+                <h2>Notificaciones</h2>
+                <button
+                  v-if="social.unreadCount"
+                  type="button"
+                  class="notifs__read"
+                  @click="social.markAllNotificationsRead"
+                >
+                  <Check aria-hidden="true" />
+                  Marcar leídas
+                </button>
+              </div>
+
+              <ul class="notifs__list">
+                <li v-for="item in notifications" :key="item.id">
+                  <RouterLink
+                    :to="item.href ?? '/comunidad'"
+                    class="notifs__item"
+                    :class="{ 'is-unread': !item.read }"
+                    @click="social.markNotificationRead(item.id)"
+                  >
+                    <span class="notifs__dot" :class="`notifs__dot--${item.kind}`" aria-hidden="true" />
+                    <span>
+                      <span class="notifs__text">{{ item.text }}</span>
+                      <small>{{ timeAgo(item.createdAt) }}</small>
+                    </span>
+                  </RouterLink>
+                </li>
+              </ul>
+
+              <RouterLink to="/comunidad" class="notifs__all">Abrir la comunidad</RouterLink>
+            </div>
+          </Transition>
+        </div>
+
+        <RouterLink :to="profileRoute" class="site-head__me" :aria-label="`Perfil de ${social.me.name}`">
+          <UserAvatar :user="social.me" :size="32" :ring="false" />
+        </RouterLink>
+      </div>
 
       <button
         type="button"
@@ -80,10 +160,15 @@ onBeforeUnmount(() => {
         <nav v-if="menuOpen" id="menu-movil" class="menu-mobile" aria-label="Navegación principal">
           <RouterLink to="/" exact-active-class="is-active">Rutas</RouterLink>
           <RouterLink to="/mapa" active-class="is-active">Mapa general</RouterLink>
+          <RouterLink to="/comunidad" active-class="is-active">Comunidad</RouterLink>
+          <RouterLink to="/liga" active-class="is-active">Liga semanal</RouterLink>
+          <RouterLink to="/rangos" active-class="is-active">Rangos y recompensas</RouterLink>
           <RouterLink to="/cuaderno" active-class="is-active">
             Cuaderno
             <span v-if="cuaderno.total" class="nav__count">{{ cuaderno.total }}</span>
           </RouterLink>
+          <RouterLink to="/publicar" active-class="is-active">Publicar entrada</RouterLink>
+          <RouterLink :to="profileRoute" active-class="is-active">Mi perfil</RouterLink>
         </nav>
       </Transition>
     </div>
@@ -107,7 +192,7 @@ onBeforeUnmount(() => {
 .site-head__inner {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
   width: min(1320px, 100% - 48px);
   height: 70px;
   margin: 0 auto;
@@ -116,19 +201,20 @@ onBeforeUnmount(() => {
 .site-head__nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 1px;
   margin-left: auto;
 }
 
 .nav__link {
   position: relative;
-  padding: 7px 12px;
+  padding: 7px 10px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-ink-soft);
   text-decoration: none;
+  white-space: nowrap;
   transition:
     background 0.16s ease,
     color 0.16s ease;
@@ -142,17 +228,6 @@ onBeforeUnmount(() => {
 .nav__link.is-active {
   color: var(--color-moss-dark);
   background: var(--color-moss-soft);
-}
-
-.nav__coords {
-  margin-left: 10px;
-  padding-left: 16px;
-  border-left: 1px solid var(--color-line);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-mute);
 }
 
 .nav__link--saved {
@@ -175,6 +250,243 @@ onBeforeUnmount(() => {
   line-height: 1;
   color: var(--color-moss-dark);
   font-variant-numeric: tabular-nums;
+}
+
+.site-head__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 14px;
+  border-left: 1px solid var(--color-line);
+}
+
+.site-head__publish {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-paper);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.16s ease,
+    transform 0.16s ease;
+}
+
+.site-head__publish svg {
+  width: 14px;
+  height: 14px;
+}
+
+.site-head__publish:hover {
+  background: var(--color-moss-dark);
+  transform: translateY(-1px);
+}
+
+.site-head__notif {
+  position: relative;
+}
+
+.site-head__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink-soft);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.site-head__icon:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.site-head__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.site-head__badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border: 2px solid var(--color-paper);
+  border-radius: 999px;
+  background: var(--color-clay);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+}
+
+.site-head__me {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: transform 0.16s ease;
+}
+
+.site-head__me:hover {
+  transform: translateY(-1px);
+}
+
+.notifs {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 340px;
+  max-width: calc(100vw - 28px);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 15px;
+  background: var(--color-card);
+  box-shadow: 0 30px 70px -34px rgba(20, 38, 28, 0.6);
+}
+
+.notifs__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 9px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.notifs__head h2 {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.notifs__read {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.03em;
+  color: var(--color-moss-dark);
+}
+
+.notifs__read svg {
+  width: 11px;
+  height: 11px;
+}
+
+.notifs__list {
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.notifs__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.14s ease;
+}
+
+.notifs__item:hover {
+  background: var(--color-paper);
+}
+
+.notifs__item.is-unread {
+  background: color-mix(in srgb, var(--color-moss-soft) 42%, transparent);
+}
+
+.notifs__dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: var(--color-line-strong);
+}
+
+.notifs__dot--bravo {
+  background: var(--color-clay);
+}
+
+.notifs__dot--rank {
+  background: var(--color-amber);
+}
+
+.notifs__dot--challenge {
+  background: var(--color-river);
+}
+
+.notifs__dot--comment {
+  background: var(--color-moss);
+}
+
+.notifs__dot--post {
+  background: var(--color-ink-mute);
+}
+
+.notifs__item > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notifs__text {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--color-ink-soft);
+}
+
+.notifs__item small {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  color: var(--color-ink-mute);
+}
+
+.notifs__all {
+  display: block;
+  padding: 9px 14px;
+  border-top: 1px solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+  text-decoration: none;
+}
+
+.notifs__all:hover {
+  background: var(--color-paper);
 }
 
 .site-head__menu {
@@ -253,35 +565,6 @@ onBeforeUnmount(() => {
   transform: translateY(-6px);
 }
 
-.site-head__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 37px;
-  padding: 0 15px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--color-ink-soft);
-  text-decoration: none;
-  transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
-}
-
-.site-head__cta svg {
-  width: 15px;
-  height: 15px;
-}
-
-.site-head__cta:hover {
-  border-color: var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
 /* --- Cabecera transparente sobre el hero --- */
 .site-head--overlay {
   position: fixed;
@@ -308,14 +591,30 @@ onBeforeUnmount(() => {
   color: var(--color-paper);
 }
 
-.site-head--overlay .nav__coords {
+.site-head--overlay .site-head__actions {
   border-left-color: rgba(244, 241, 232, 0.2);
-  color: var(--color-night-mute);
 }
 
-.site-head--overlay .site-head__cta {
-  border-color: rgba(244, 241, 232, 0.3);
+.site-head--overlay .site-head__publish {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.site-head--overlay .site-head__publish:hover {
+  background: #fffdf7;
+}
+
+.site-head--overlay .site-head__icon {
   color: var(--color-paper);
+}
+
+.site-head--overlay .site-head__icon:hover {
+  border-color: rgba(244, 241, 232, 0.3);
+  background: rgba(244, 241, 232, 0.1);
+}
+
+.site-head--overlay .site-head__badge {
+  border-color: #14261c;
 }
 
 .site-head--overlay .site-head__menu {
@@ -332,12 +631,6 @@ onBeforeUnmount(() => {
 .site-head--overlay .nav__count {
   background: rgba(244, 241, 232, 0.16);
   color: var(--color-paper);
-}
-
-.site-head--overlay .site-head__cta:hover {
-  border-color: var(--color-paper);
-  background: var(--color-paper);
-  color: var(--color-ink);
 }
 
 .site-head--overlay :deep(.brand__text small) {
@@ -371,14 +664,30 @@ onBeforeUnmount(() => {
   color: var(--color-moss-dark);
 }
 
-.site-head--overlay.is-solid .nav__coords {
+.site-head--overlay.is-solid .site-head__actions {
   border-left-color: var(--color-line);
-  color: var(--color-ink-mute);
 }
 
-.site-head--overlay.is-solid .site-head__cta {
-  border-color: var(--color-line-strong);
+.site-head--overlay.is-solid .site-head__publish {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.site-head--overlay.is-solid .site-head__publish:hover {
+  background: var(--color-moss-dark);
+}
+
+.site-head--overlay.is-solid .site-head__icon {
   color: var(--color-ink-soft);
+}
+
+.site-head--overlay.is-solid .site-head__icon:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-paper-2);
+}
+
+.site-head--overlay.is-solid .site-head__badge {
+  border-color: var(--color-paper);
 }
 
 .site-head--overlay.is-solid .site-head__menu {
@@ -397,12 +706,6 @@ onBeforeUnmount(() => {
   color: var(--color-moss-dark);
 }
 
-.site-head--overlay.is-solid .site-head__cta:hover {
-  border-color: var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
 .site-head--overlay.is-solid :deep(.brand__text small) {
   color: var(--color-ink-mute);
 }
@@ -415,10 +718,25 @@ onBeforeUnmount(() => {
     0 8px 18px -10px rgba(20, 38, 28, 0.9);
 }
 
+@media (max-width: 1100px) {
+  .site-head__inner {
+    gap: 12px;
+  }
+
+  .nav__link {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .site-head__actions {
+    padding-left: 10px;
+  }
+}
+
 @media (max-width: 899px) {
   .site-head__inner {
     width: calc(100% - 28px);
-    gap: 14px;
+    gap: 10px;
     height: 62px;
   }
 
@@ -427,21 +745,17 @@ onBeforeUnmount(() => {
   }
 
   .nav__link {
-    padding: 6px 9px;
-    font-size: 12px;
+    padding: 6px 7px;
+    font-size: 11.5px;
   }
 
-  .nav__coords {
-    display: none;
-  }
-
-  .site-head__cta {
-    width: 37px;
+  .site-head__publish {
+    width: 34px;
     padding: 0;
     justify-content: center;
   }
 
-  .site-head__cta span {
+  .site-head__publish span {
     display: none;
   }
 }
@@ -449,6 +763,12 @@ onBeforeUnmount(() => {
 @media (max-width: 639px) {
   .site-head__nav {
     display: none;
+  }
+
+  .site-head__actions {
+    margin-left: auto;
+    padding-left: 0;
+    border-left: 0;
   }
 
   .site-head__menu {
@@ -459,12 +779,23 @@ onBeforeUnmount(() => {
     display: flex;
   }
 
-  .site-head__cta {
-    margin-left: auto;
-  }
-
   .nav__count {
     background: var(--color-moss-soft);
+  }
+}
+
+@media (max-width: 420px) {
+  .notifs {
+    position: fixed;
+    top: 66px;
+    right: 14px;
+    left: 14px;
+    width: auto;
+    max-width: none;
+  }
+
+  .site-head__me {
+    display: none;
   }
 }
 
