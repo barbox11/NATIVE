@@ -1,14 +1,31 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { Map as MapIcon } from '@lucide/vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { Map as MapIcon, Menu, X } from '@lucide/vue'
 import BrandLockup from '@/components/ui/BrandLockup.vue'
+import { useCuadernoStore } from '@/stores/cuaderno'
 
 const props = withDefaults(defineProps<{ overlay?: boolean }>(), { overlay: false })
 
+const route = useRoute()
+const cuaderno = useCuadernoStore()
 const solid = ref(false)
+const menuOpen = ref(false)
 let onScroll: (() => void) | null = null
 
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') menuOpen.value = false
+}
+
+watch(
+  () => route.fullPath,
+  () => {
+    menuOpen.value = false
+  },
+)
+
 onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
   if (!props.overlay) return
   onScroll = () => {
     solid.value = window.scrollY > 72
@@ -18,6 +35,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
   if (onScroll) window.removeEventListener('scroll', onScroll)
   onScroll = null
 })
@@ -33,7 +51,11 @@ onBeforeUnmount(() => {
 
       <nav class="site-head__nav" aria-label="Navegación principal">
         <RouterLink to="/" class="nav__link" exact-active-class="is-active">Rutas</RouterLink>
-        <RouterLink to="/mapa" class="nav__link">Mapa general</RouterLink>
+        <RouterLink to="/mapa" class="nav__link" active-class="is-active">Mapa general</RouterLink>
+        <RouterLink to="/cuaderno" class="nav__link nav__link--saved" active-class="is-active">
+          Cuaderno
+          <span v-if="cuaderno.total" class="nav__count">{{ cuaderno.total }}</span>
+        </RouterLink>
         <span class="nav__coords" aria-hidden="true">4°52′N · 75°37′O</span>
       </nav>
 
@@ -41,6 +63,29 @@ onBeforeUnmount(() => {
         <MapIcon aria-hidden="true" />
         <span>Abrir mapa</span>
       </RouterLink>
+
+      <button
+        type="button"
+        class="site-head__menu"
+        aria-controls="menu-movil"
+        :aria-expanded="menuOpen"
+        :aria-label="menuOpen ? 'Cerrar menú' : 'Abrir menú'"
+        @click="menuOpen = !menuOpen"
+      >
+        <Menu v-if="!menuOpen" aria-hidden="true" />
+        <X v-else aria-hidden="true" />
+      </button>
+
+      <Transition name="menu">
+        <nav v-if="menuOpen" id="menu-movil" class="menu-mobile" aria-label="Navegación principal">
+          <RouterLink to="/" exact-active-class="is-active">Rutas</RouterLink>
+          <RouterLink to="/mapa" active-class="is-active">Mapa general</RouterLink>
+          <RouterLink to="/cuaderno" active-class="is-active">
+            Cuaderno
+            <span v-if="cuaderno.total" class="nav__count">{{ cuaderno.total }}</span>
+          </RouterLink>
+        </nav>
+      </Transition>
     </div>
   </header>
 </template>
@@ -110,6 +155,104 @@ onBeforeUnmount(() => {
   color: var(--color-ink-mute);
 }
 
+.nav__link--saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-moss-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-moss-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-head__menu {
+  display: none;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink-soft);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.site-head__menu svg {
+  width: 17px;
+  height: 17px;
+}
+
+.site-head__menu:hover {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.menu-mobile {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 14px;
+  right: 14px;
+  display: none;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-card);
+  box-shadow: 0 26px 60px -28px rgba(20, 38, 28, 0.55);
+}
+
+.menu-mobile a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+
+.menu-mobile a + a {
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+  border-radius: 0 0 10px 10px;
+}
+
+.menu-mobile a.is-active {
+  background: var(--color-moss-soft);
+  color: var(--color-moss-dark);
+}
+
+.menu-enter-active,
+.menu-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.menu-enter-from,
+.menu-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
 .site-head__cta {
   display: inline-flex;
   align-items: center;
@@ -175,6 +318,22 @@ onBeforeUnmount(() => {
   color: var(--color-paper);
 }
 
+.site-head--overlay .site-head__menu {
+  border-color: rgba(244, 241, 232, 0.3);
+  color: var(--color-paper);
+}
+
+.site-head--overlay .site-head__menu:hover {
+  border-color: var(--color-paper);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.site-head--overlay .nav__count {
+  background: rgba(244, 241, 232, 0.16);
+  color: var(--color-paper);
+}
+
 .site-head--overlay .site-head__cta:hover {
   border-color: var(--color-paper);
   background: var(--color-paper);
@@ -220,6 +379,22 @@ onBeforeUnmount(() => {
 .site-head--overlay.is-solid .site-head__cta {
   border-color: var(--color-line-strong);
   color: var(--color-ink-soft);
+}
+
+.site-head--overlay.is-solid .site-head__menu {
+  border-color: var(--color-line-strong);
+  color: var(--color-ink-soft);
+}
+
+.site-head--overlay.is-solid .site-head__menu:hover {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.site-head--overlay.is-solid .nav__count {
+  background: var(--color-moss-soft);
+  color: var(--color-moss-dark);
 }
 
 .site-head--overlay.is-solid .site-head__cta:hover {
@@ -276,8 +451,27 @@ onBeforeUnmount(() => {
     display: none;
   }
 
+  .site-head__menu {
+    display: grid;
+  }
+
+  .menu-mobile {
+    display: flex;
+  }
+
   .site-head__cta {
     margin-left: auto;
+  }
+
+  .nav__count {
+    background: var(--color-moss-soft);
+  }
+}
+
+@media (min-width: 640px) {
+  .site-head__menu,
+  .menu-mobile {
+    display: none;
   }
 }
 </style>

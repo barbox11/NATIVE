@@ -31,6 +31,7 @@ import { ArrowUpRight } from '@lucide/vue'
           <h3>Índice</h3>
           <RouterLink to="/">Todas las rutas</RouterLink>
           <RouterLink to="/mapa">Mapa general</RouterLink>
+          <RouterLink to="/cuaderno">Mi cuaderno</RouterLink>
           <RouterLink to="/#como-funciona">Cómo se lee una ruta</RouterLink>
         </div>
         <div class="foot__col">

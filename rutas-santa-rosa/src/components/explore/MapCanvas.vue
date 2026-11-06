@@ -9,7 +9,7 @@ import {
 } from 'maplibre-gl'
 import { MAP_STYLE, SANTA_ROSA } from '@/lib/maplibre'
 import { CATEGORY_META } from '@/data/categories'
-import { CircleAlert } from '@lucide/vue'
+import { CircleAlert, LoaderCircle, TriangleAlert } from '@lucide/vue'
 import type { MapReadout, Place } from '@/types'
 import type { LatLng } from '@/utils/geo'
 
@@ -29,11 +29,14 @@ const emit = defineEmits<{
 
 const container = ref<HTMLDivElement | null>(null)
 const failed = ref(false)
+const loading = ref(true)
+const tilesFailed = ref(false)
 
 let map: MapLibreMap | null = null
 let userMarker: Marker | null = null
 let resizeObserver: ResizeObserver | null = null
 let frame = 0
+let tileErrors = 0
 
 const markers = new Map<string, { marker: Marker; el: HTMLButtonElement }>()
 
@@ -157,8 +160,7 @@ function mapPadding() {
   return { top: 40, bottom: 130, left: 0, right: 0 }
 }
 
-function fitAll() {
-  if (!map) return
+function fitAll() {  if (!map) return
   const bounds = new LngLatBounds()
   for (const place of props.places) bounds.extend([place.lng, place.lat])
   if (bounds.isEmpty()) return
@@ -182,6 +184,10 @@ function emitReadout() {
   })
 }
 
+function reload() {
+  window.location.reload()
+}
+
 onMounted(() => {
   if (!container.value) return
 
@@ -202,6 +208,7 @@ onMounted(() => {
     map = instance
 
     instance.on('load', () => {
+      loading.value = false
       instance.addControl(new NavigationControl({ showCompass: false }), 'top-right')
       instance.addControl(new ScaleControl({ maxWidth: 82, unit: 'metric' }), 'bottom-left')
 
@@ -226,8 +233,27 @@ onMounted(() => {
 
     instance.on('move', emitReadout)
     instance.on('click', () => emit('deselect'))
+
+    // Las teselas pueden fallar aunque el mapa exista (sin red, proxy o
+    // proveedor caído). Tras varios errores avisamos sin tapar la lista.
+    instance.on('error', (event) => {
+      if (failed.value || tilesFailed.value) return
+      const sourceId = 'sourceId' in event ? event.sourceId : undefined
+      const message = String(event.error?.message ?? '')
+      if (sourceId !== 'basemap' && !/tile|fetch|network/i.test(message)) return
+      tileErrors += 1
+      if (tileErrors >= 8) tilesFailed.value = true
+    })
+
+    instance.on('sourcedata', (event) => {
+      if (event.sourceId === 'basemap' && event.isSourceLoaded) {
+        tileErrors = 0
+        tilesFailed.value = false
+      }
+    })
   } catch {
     failed.value = true
+    loading.value = false
   }
 
   resizeObserver = new ResizeObserver(() => map?.resize())
@@ -268,6 +294,17 @@ onBeforeUnmount(() => {
 <template>
   <div class="map-shell">
     <div ref="container" class="map-shell__canvas"></div>
+
+    <p v-if="loading && !failed" class="map-loading" role="status">
+      <LoaderCircle aria-hidden="true" />
+      Cargando el mapa topográfico…
+    </p>
+
+    <div v-if="tilesFailed && !failed" class="map-warning" role="status">
+      <TriangleAlert aria-hidden="true" />
+      <span>Las teselas no cargan. Revisa tu conexión.</span>
+      <button type="button" @click="reload">Reintentar</button>
+    </div>
 
     <div v-if="failed" class="map-fallback">
       <CircleAlert aria-hidden="true" />
@@ -315,5 +352,99 @@ onBeforeUnmount(() => {
   max-width: 34ch;
   font-size: 13px;
   color: var(--color-ink-mute);
+}
+
+.map-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-card) 94%, transparent);
+  box-shadow: 0 18px 40px -26px rgba(20, 38, 28, 0.8);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-soft);
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(8px);
+}
+
+.map-loading svg {
+  width: 14px;
+  height: 14px;
+  color: var(--color-moss);
+  animation: map-spin 0.9s linear infinite;
+}
+
+.map-warning {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 28px);
+  padding: 8px 10px 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-amber) 42%, var(--color-line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-card) 96%, transparent);
+  box-shadow: 0 18px 40px -26px rgba(20, 38, 28, 0.8);
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--color-ink-soft);
+  transform: translateX(-50%);
+  backdrop-filter: blur(8px);
+}
+
+.map-warning svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--color-amber-ink);
+}
+
+.map-warning button {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--color-paper);
+}
+
+.map-warning button:hover {
+  background: var(--color-moss-dark);
+}
+
+@keyframes map-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-loading svg {
+    animation: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .map-warning {
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom) + 190px);
+    width: calc(100% - 28px);
+    justify-content: center;
+    border-radius: 14px;
+  }
 }
 </style>

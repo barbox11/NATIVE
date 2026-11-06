@@ -12,9 +12,16 @@ import PlaceList from '@/components/explore/PlaceList.vue'
 import SearchBar from '@/components/explore/SearchBar.vue'
 import SelectedPlaceCard from '@/components/explore/SelectedPlaceCard.vue'
 import { useGeolocation } from '@/composables/useGeolocation'
+import { usePageMeta } from '@/composables/usePageMeta'
 import { useToast } from '@/composables/useToast'
 import { useExploreStore } from '@/stores/explore'
 import type { MapReadout } from '@/types'
+
+usePageMeta(() => ({
+  title: 'Mapa general',
+  description:
+    'Explora el mapa de Santa Rosa de Cabal: senderos, ríos, ciclorrutas y zonas de acampada con filtros por dificultad, distancia y señal.',
+}))
 
 const explore = useExploreStore()
 const route = useRoute()
@@ -204,6 +211,10 @@ function onViewportChange(event: MediaQueryListEvent) {
         <BrandLockup />
         <div class="head__actions">
           <RouterLink to="/" class="head__link">Rutas</RouterLink>
+          <RouterLink to="/cuaderno" class="head__link head__link--saved">
+            Cuaderno
+            <span v-if="savedIds.size" class="head__count">{{ savedIds.size }}</span>
+          </RouterLink>
           <button type="button" class="head__cta" @click="notifyAuth">Entrar</button>
         </div>
       </header>
@@ -256,7 +267,7 @@ function onViewportChange(event: MediaQueryListEvent) {
       </footer>
     </aside>
 
-    <main class="map-area">
+    <main id="contenido" tabindex="-1" class="map-area">
       <MapCanvas
         :places="filtered"
         :selected-id="selectedId"
@@ -406,6 +417,28 @@ function onViewportChange(event: MediaQueryListEvent) {
 .head__link:hover {
   color: var(--color-ink);
   border-color: var(--color-ink);
+}
+
+.head__link--saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.head__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-moss-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-moss-dark);
+  font-variant-numeric: tabular-nums;
 }
 
 .head__cta {

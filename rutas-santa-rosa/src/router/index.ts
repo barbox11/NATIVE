@@ -1,6 +1,5 @@
+import { nextTick } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
-import ExploreView from '@/views/ExploreView.vue'
-import RouteView from '@/views/RouteView.vue'
 import RoutesView from '@/views/RoutesView.vue'
 
 const router = createRouter({
@@ -10,20 +9,30 @@ const router = createRouter({
       path: '/',
       name: 'rutas',
       component: RoutesView,
+      meta: { scrollPage: true },
     },
     {
       path: '/rutas/:slug',
       name: 'ruta',
-      component: RouteView,
+      component: () => import('@/views/RouteView.vue'),
+      meta: { scrollPage: true },
     },
     {
       path: '/mapa',
       name: 'mapa',
-      component: ExploreView,
+      component: () => import('@/views/ExploreView.vue'),
+    },
+    {
+      path: '/cuaderno',
+      name: 'cuaderno',
+      component: () => import('@/views/CuadernoView.vue'),
+      meta: { scrollPage: true },
     },
     {
       path: '/:pathMatch(.*)*',
-      redirect: '/',
+      name: 'no-encontrada',
+      component: () => import('@/views/NotFoundView.vue'),
+      meta: { scrollPage: true },
     },
   ],
   scrollBehavior(to, _from, savedPosition) {
@@ -31,6 +40,17 @@ const router = createRouter({
     if (to.hash) return { el: to.hash, top: 84, behavior: 'smooth' }
     return { top: 0 }
   },
+})
+
+/**
+ * Tras cada navegación, el foco pasa al contenido principal para que los
+ * lectores de pantalla anuncien la nueva vista sin volver a leer el menú.
+ * En la carga inicial no se mueve el foco: el navegador conserva su sitio.
+ */
+router.afterEach(async (_to, from) => {
+  if (!from.name) return
+  await nextTick()
+  document.getElementById('contenido')?.focus({ preventScroll: true })
 })
 
 export default router

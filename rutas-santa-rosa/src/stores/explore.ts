@@ -4,10 +4,12 @@ import { PLACES } from '@/data/places'
 import type { CategoryId } from '@/data/categories'
 import type { Difficulty, Place } from '@/types'
 import { haversineKm, type LatLng } from '@/utils/geo'
+import { useCuadernoStore } from '@/stores/cuaderno'
 
 export type SortMode = 'relevancia' | 'cercania' | 'rating'
 
 export const useExploreStore = defineStore('explore', () => {
+  const cuaderno = useCuadernoStore()
   const places = ref<Place[]>(PLACES)
   const query = ref('')
   const category = ref<CategoryId | 'todos'>('todos')
@@ -20,7 +22,9 @@ export const useExploreStore = defineStore('explore', () => {
   const selectedId = ref<string | null>(null)
   const hoveredId = ref<string | null>(null)
   const userLocation = ref<LatLng | null>(null)
-  const savedIds = ref<Set<string>>(new Set())
+
+  /** Los guardados viven en el cuaderno persistente y se comparten entre mapa y rutas. */
+  const savedIds = computed(() => new Set(cuaderno.savedPlaceIds))
 
   const activeFilterCount = computed(() => {
     let count = 0
@@ -122,10 +126,7 @@ export const useExploreStore = defineStore('explore', () => {
   }
 
   function toggleSaved(id: string) {
-    const next = new Set(savedIds.value)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    savedIds.value = next
+    cuaderno.togglePlace(id)
   }
 
   function clearFilters() {

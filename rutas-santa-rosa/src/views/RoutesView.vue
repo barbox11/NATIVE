@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ArrowDown, ArrowRight, ArrowUpRight } from '@lucide/vue'
 import ElevationProfile from '@/components/routes/ElevationProfile.vue'
 import HeroLandscape from '@/components/routes/HeroLandscape.vue'
@@ -8,6 +8,7 @@ import SiteFooter from '@/components/ui/SiteFooter.vue'
 import SiteHeader from '@/components/ui/SiteHeader.vue'
 import { CATEGORY_META, CATEGORY_ORDER, type CategoryId } from '@/data/categories'
 import { ROUTES, routeIndex, type TrailRoute } from '@/data/routes'
+import { usePageMeta } from '@/composables/usePageMeta'
 import { useScrollProgress } from '@/composables/useScrollProgress'
 import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatNumber } from '@/utils/format'
 
@@ -74,16 +75,18 @@ function pickCategory(category: CategoryId) {
   document.getElementById('rutas')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-onMounted(() => {
-  document.title = 'Rutas · NATIVE'
-})
+usePageMeta(() => ({
+  title: 'Rutas de Santa Rosa de Cabal',
+  description:
+    'Seis rutas trazadas a mano entre termales, filos de niebla y cafetales de Santa Rosa de Cabal. Perfil de elevación, paradas y traza GPX descargable.',
+}))
 </script>
 
 <template>
   <div class="site">
     <SiteHeader overlay />
 
-    <main>
+    <main id="contenido" tabindex="-1">
       <!-- Portada inmersiva -->
       <section ref="hero" class="hero" :style="{ '--p': progress }">
         <HeroLandscape class="hero__land" :progress="progress" />

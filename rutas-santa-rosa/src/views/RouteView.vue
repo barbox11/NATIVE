@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   ArrowLeft,
@@ -23,6 +23,8 @@ import StarRating from '@/components/ui/StarRating.vue'
 import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
 import { ROUTES, getRoute, routeIndex, routeElevation } from '@/data/routes'
+import { usePageMeta } from '@/composables/usePageMeta'
+import { useCuadernoStore } from '@/stores/cuaderno'
 import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatKm, formatNumber } from '@/utils/format'
 
 const current = useRoute()
@@ -46,7 +48,14 @@ const others = computed(() =>
 const hoveredStop = ref<number | null>(null)
 const mapBlock = ref<HTMLElement | null>(null)
 const mapRef = ref<InstanceType<typeof RouteMap> | null>(null)
-const saved = ref(false)
+const cuaderno = useCuadernoStore()
+const saved = computed(() => (trail.value ? cuaderno.isRouteSaved(trail.value.id) : false))
+const memo = computed({
+  get: () => (trail.value ? cuaderno.noteFor('route', trail.value.id) : ''),
+  set: (value: string) => {
+    if (trail.value) cuaderno.setNote('route', trail.value.id, value)
+  },
+})
 const notice = ref('')
 let noticeTimer = 0
 
@@ -81,8 +90,9 @@ function focusStop(position: number) {
 }
 
 function toggleSave() {
-  saved.value = !saved.value
-  flash(saved.value ? 'Ruta guardada en tu cuaderno.' : 'Ruta quitada de tus guardados.')
+  if (!trail.value) return
+  const nowSaved = cuaderno.toggleRoute(trail.value.id)
+  flash(nowSaved ? 'Ruta guardada en tu cuaderno.' : 'Ruta quitada de tus guardados.')
 }
 
 function downloadGpx() {
@@ -133,13 +143,14 @@ async function share() {
   }
 }
 
-function applyTitle() {
-  document.title = trail.value ? `${trail.value.name} · NATIVE` : 'Ruta no encontrada · NATIVE'
-}
-
-onMounted(() => {
-  applyTitle()
-})
+usePageMeta(() => ({
+  title: trail.value ? trail.value.name : 'Ruta no encontrada',
+  description:
+    trail.value?.summary ??
+    'La ruta que buscas no está en el cuaderno. Vuelve al índice de NATIVE para elegir un recorrido disponible.',
+  type: 'article',
+  noindex: !trail.value,
+}))
 
 onBeforeUnmount(() => {
   window.clearTimeout(noticeTimer)
@@ -149,8 +160,6 @@ watch(
   () => current.params.slug,
   () => {
     hoveredStop.value = null
-    saved.value = false
-    applyTitle()
   },
 )
 </script>
@@ -159,7 +168,7 @@ watch(
   <div class="site">
     <SiteHeader />
 
-    <main v-if="trail && meta" class="wrap page">
+    <main v-if="trail && meta" id="contenido" tabindex="-1" class="wrap page">
       <RouterLink to="/" class="back">
         <ArrowLeft aria-hidden="true" />
         Volver al índice
@@ -351,6 +360,18 @@ watch(
             <span class="side__note-label">Mejor momento</span>
             <p>{{ trail.bestTime }}</p>
           </div>
+
+          <div class="side__memo">
+            <label class="side__note-label" for="route-memo">Nota de campo</label>
+            <textarea
+              id="route-memo"
+              v-model="memo"
+              rows="3"
+              maxlength="600"
+              placeholder="Qué viste, con quién fuiste, qué dejar para la próxima…"
+            />
+            <p class="side__memo-hint">Se guarda solo en este dispositivo.</p>
+          </div>
         </aside>
       </div>
 
@@ -378,7 +399,7 @@ watch(
       <p class="notice" role="status" aria-live="polite">{{ notice }}</p>
     </main>
 
-    <main v-else class="wrap missing">
+    <main v-else id="contenido" tabindex="-1" class="wrap missing">
       <p class="eyebrow">Ruta no encontrada</p>
       <h1>Ese sendero no está en el cuaderno.</h1>
       <p>Vuelve al índice para elegir uno de los recorridos disponibles.</p>
@@ -968,6 +989,46 @@ watch(
   line-height: 1.25;
   letter-spacing: -0.02em;
   color: var(--color-ink);
+}
+
+.side__memo {
+  display: grid;
+  gap: 7px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-card);
+}
+
+.side__memo textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+.side__memo textarea::placeholder {
+  color: var(--color-ink-mute);
+}
+
+.side__memo textarea:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.side__memo-hint {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-mute);
 }
 
 /* ------------------------------------------------------------------
