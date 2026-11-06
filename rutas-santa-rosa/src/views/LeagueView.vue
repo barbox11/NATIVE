@@ -16,33 +16,33 @@ import { timeUntil } from '@/utils/time'
 const social = useSocialStore()
 
 usePageMeta(() => ({
-  title: 'Liga semanal',
+  title: 'Liga mensual',
   description:
-    'La liga de la comunidad NATIVE: huellas ganadas en la semana, retos activos y premios de temporada en Santa Rosa de Cabal.',
+    'La liga de la comunidad NATIVE: huellas ganadas en el mes, retos activos y premios de temporada en Santa Rosa de Cabal.',
 }))
 
-const podium = computed(() => social.leaderboardWeekly.slice(0, 3))
+const podium = computed(() => social.leaderboardMonthly.slice(0, 3))
 const reset = computed(() => timeUntil(social.nextReset))
 const activeChallenges = computed(() => social.state.challenges)
-const myWeekly = computed(() => social.me.weeklyHuellas)
+const myMonthly = computed(() => social.me.monthlyHuellas)
 const gapToNext = computed(() => {
-  const position = social.myWeeklyPosition
+  const position = social.myMonthlyPosition
   if (position <= 1) return 0
-  const above = social.leaderboardWeekly[position - 2]
-  return above ? Math.max(0, above.weeklyHuellas - myWeekly.value) : 0
+  const above = social.leaderboardMonthly[position - 2]
+  return above ? Math.max(0, above.monthlyHuellas - myMonthly.value) : 0
 })
 
 const rules = [
   {
-    title: 'Cuenta la semana, no el histórico',
-    text: 'La liga mide las huellas ganadas desde el lunes. Tu rango total nunca baja por inactividad.',
+    title: 'Cuenta el mes, no el histórico',
+    text: 'La liga mide las huellas ganadas desde el primer día del mes. Tu rango total nunca baja por inactividad.',
   },
   {
-    title: 'Grupos de treinta por cercanía',
-    text: 'Cada grupo reúne exploradores de la misma zona. El top tres asciende al grupo siguiente.',
+    title: 'Tu rango se queda contigo',
+    text: 'El ranking mensual se reinicia para que quienes llegan puedan competir. Las huellas acumuladas y el rango son permanentes.',
   },
   {
-    title: 'La temporada dura ocho semanas',
+    title: 'La temporada cierra cada mes',
     text: 'Al cerrar, las tres primeras posiciones reciben insignia, mención y recompensas de aliados.',
   },
 ]
@@ -51,23 +51,23 @@ const rules = [
 <template>
   <SocialShell>
     <header class="s-page-head">
-      <p class="s-kicker">Temporada 2026 · Liga semanal</p>
+      <p class="s-kicker">Temporada 2026 · Liga mensual</p>
       <div class="s-page-head__row">
         <h1>La montaña también <em>se juega.</em></h1>
         <div class="countdown">
           <span>Cierra en</span>
           <strong>{{ reset }}</strong>
-          <small>lunes · 00:00</small>
+          <small>primer día del mes · 00:00</small>
         </div>
       </div>
       <p class="s-page-head__lede">
-        Aquí no gana quien más publica, sino quien más camina y mejor reporta. Cada semana
-        las huellas vuelven a cero en la liga; tu rango, en cambio, se queda contigo.
+        Aquí no gana quien más publica, sino quien más camina y mejor reporta. Cada mes
+        las huellas de la liga vuelven a cero; tu rango, en cambio, se queda contigo.
       </p>
     </header>
 
     <section class="podium" aria-labelledby="podio-title">
-      <h2 id="podio-title" class="sr-only">Podio de la semana</h2>
+      <h2 id="podio-title" class="sr-only">Podio del mes</h2>
 
       <div
         v-for="(user, index) in podium"
@@ -82,7 +82,7 @@ const rules = [
           </span>
           <strong>{{ user.name }}</strong>
           <RankBadge :rank="rankFor(user.huellas)" />
-          <span class="podium__score">{{ formatNumber(user.weeklyHuellas) }} huellas</span>
+          <span class="podium__score">{{ formatNumber(user.monthlyHuellas) }} huellas</span>
         </div>
         <div class="podium__base">
           <span>{{ index + 1 }}°</span>
@@ -95,19 +95,19 @@ const rules = [
       <div class="s-panel__head">
         <h2 id="tabla-title" class="s-panel__title">
           <Trophy aria-hidden="true" />
-          Tabla de la semana
+          Tabla del mes
         </h2>
-        <span class="league__hint">Huellas ganadas desde el lunes</span>
+        <span class="league__hint">Huellas ganadas este mes</span>
       </div>
       <div class="s-panel__body">
-        <LeagueTable :users="social.leaderboardWeekly" :limit="20" label="Clasificación semanal" />
+        <LeagueTable :users="social.leaderboardMonthly" :limit="20" label="Clasificación mensual" />
       </div>
     </section>
 
     <section class="challenges" aria-labelledby="retos-title">
       <div class="challenges__head">
-        <h2 id="retos-title">Retos de la semana</h2>
-        <span>Tres activos · uno se puede reclamar al completarlo</span>
+        <h2 id="retos-title">Retos del mes</h2>
+        <span>Se pueden reclamar al completarlos</span>
       </div>
       <div class="challenges__grid">
         <ChallengeCard v-for="challenge in activeChallenges" :key="challenge.id" :challenge="challenge" />
@@ -119,7 +119,7 @@ const rules = [
         <p class="s-kicker">Cómo se lee la liga</p>
         <h2 id="reglas-title">Competir sin <em>romper el bosque.</em></h2>
         <p>
-          Las reacciones no dan huellas y las salidas duplicadas restan. La liga premia el
+          Los “Útil” de otras personas sí suman, con un tope por entrada. La liga premia el
           recorrido real y el reporte que ayuda a otras personas.
         </p>
         <RouterLink to="/rangos" class="rules__link">
@@ -140,13 +140,13 @@ const rules = [
     </section>
 
     <template #rail>
-      <section class="s-panel myweek" aria-labelledby="misemana-title">
+      <section class="s-panel myweek" aria-labelledby="mimes-title">
         <div class="s-panel__head">
-          <h2 id="misemana-title" class="s-panel__title">
+          <h2 id="mimes-title" class="s-panel__title">
             <Sparkles aria-hidden="true" />
-            Tu semana
+            Tu mes
           </h2>
-          <span class="myweek__pos">#{{ social.myWeeklyPosition }}</span>
+          <span class="myweek__pos">#{{ social.myMonthlyPosition }}</span>
         </div>
 
         <div class="myweek__who">
@@ -159,14 +159,14 @@ const rules = [
         </div>
 
         <p class="myweek__score">
-          <strong>{{ formatNumber(myWeekly) }}</strong>
-          <span>huellas esta semana</span>
+          <strong>{{ formatNumber(myMonthly) }}</strong>
+          <span>huellas este mes</span>
         </p>
 
         <p v-if="gapToNext > 0" class="myweek__gap">
           A {{ formatNumber(gapToNext) }} huellas de la persona que tienes arriba.
         </p>
-        <p v-else class="myweek__gap">Estás liderando tu grupo esta semana.</p>
+        <p v-else class="myweek__gap">Estás liderando la liga este mes.</p>
 
         <RankProgress :huellas="social.me.huellas" />
 
@@ -215,7 +215,7 @@ const rules = [
       <section class="s-panel rail-cta">
         <p class="rail-cta__kicker">Una salida más</p>
         <p class="rail-cta__text">
-          Registra lo que caminaste esta semana y mueve tu posición en la tabla.
+          Registra lo que caminaste este mes y mueve tu posición en la tabla.
         </p>
         <RouterLink to="/publicar" class="btn btn--primary btn--sm">Publicar salida</RouterLink>
       </section>

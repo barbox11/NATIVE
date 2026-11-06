@@ -47,13 +47,14 @@ function pinElement(place: Place): HTMLButtonElement {
   el.type = 'button'
   el.className = 'pin'
   el.style.setProperty('--pin', meta.color)
+  el.dataset.pattern = meta.pattern
   el.setAttribute('aria-label', `${num}. ${place.name} · ${meta.short}`)
   el.title = `${num} · ${place.name}`
   el.innerHTML = `
     <span class="pin__inner">
       <span class="pin__halo"></span>
       <span class="pin__stem"></span>
-      <span class="pin__badge"><span class="pin__num">${num}</span></span>
+      <span class="pin__badge"><span class="pin__pattern"></span><span class="pin__num">${num}</span></span>
     </span>
   `
   el.addEventListener('click', (event) => {

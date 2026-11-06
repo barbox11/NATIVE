@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
           <RouterLink to="/" exact-active-class="is-active">Rutas</RouterLink>
           <RouterLink to="/mapa" active-class="is-active">Mapa general</RouterLink>
           <RouterLink to="/comunidad" active-class="is-active">Comunidad</RouterLink>
-          <RouterLink to="/liga" active-class="is-active">Liga semanal</RouterLink>
+          <RouterLink to="/liga" active-class="is-active">Liga del mes</RouterLink>
           <RouterLink to="/rangos" active-class="is-active">Rangos y recompensas</RouterLink>
           <RouterLink to="/cuaderno" active-class="is-active">
             Cuaderno
@@ -434,8 +434,8 @@ onBeforeUnmount(() => {
   background: var(--color-line-strong);
 }
 
-.notifs__dot--bravo {
-  background: var(--color-clay);
+.notifs__dot--useful {
+  background: var(--color-reward-ink);
 }
 
 .notifs__dot--rank {

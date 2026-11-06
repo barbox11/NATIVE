@@ -10,18 +10,18 @@ import type { SocialUser } from '@/types/social'
 const props = withDefaults(
   defineProps<{
     users: SocialUser[]
-    metric?: 'weekly' | 'all'
+    metric?: 'monthly' | 'all'
     limit?: number
     label?: string
     /** Oculta el encabezado de columna de rango en espacios estrechos. */
     compact?: boolean
   }>(),
-  { metric: 'weekly', limit: 8, label: 'Tabla de la liga', compact: false },
+  { metric: 'monthly', limit: 8, label: 'Tabla de la liga', compact: false },
 )
 
 const rows = computed(() => props.users.slice(0, props.limit))
 const scoreOf = (user: SocialUser) =>
-  props.metric === 'weekly' ? user.weeklyHuellas : user.huellas
+  props.metric === 'monthly' ? user.monthlyHuellas : user.huellas
 </script>
 
 <template>
@@ -34,7 +34,7 @@ const scoreOf = (user: SocialUser) =>
           <th scope="col">Explorador</th>
           <th v-if="!compact" scope="col" class="lt__rank">Rango</th>
           <th scope="col" class="lt__score">
-            {{ metric === 'weekly' ? 'Semana' : 'Total' }}
+            {{ metric === 'monthly' ? 'Mes' : 'Total' }}
           </th>
         </tr>
       </thead>

@@ -63,8 +63,8 @@ Navegación móvil (solo secciones sociales): Inicio · Comunidad · Publicar (c
 | --- | --- | --- |
 | `/comunidad` | Feed | Publicaciones, filtros, compositor rápido, rango y liga lateral |
 | `/comunidad/:id` | Ficha de publicación | Fotos, comentarios completos, ruta asociada |
-| `/publicar` | Nueva entrada | Salida, hallazgo o nota; fotos, ruta, privacidad |
-| `/liga` | Liga semanal | Podio, tabla, retos activos y premios |
+| `/publicar` | Nueva entrada | Salida, hallazgo, reporte, pregunta o nota; fotos, ruta, privacidad |
+| `/liga` | Liga mensual | Podio, tabla, retos activos y premios |
 | `/rangos` | Altímetro de rangos | Los 7 rangos, requisitos, recompensas y estado |
 | `/perfil/:handle` | Perfil | Portada, estadísticas, rango, publicaciones e insignias |
 
@@ -81,7 +81,7 @@ Navegación móvil (solo secciones sociales): Inicio · Comunidad · Publicar (c
 ### 4.2 Registrar una salida
 
 1. Toca **Publicar**.
-2. Elige tipo: salida, hallazgo o nota.
+2. Elige tipo: salida, hallazgo, reporte, pregunta o nota.
 3. Selecciona ruta del catálogo (o lugar para un hallazgo).
 4. La app precarga distancia, desnivel, duración y dificultad.
 5. Añade título, relato, hasta 3 fotos (6 desde Roble) y visibilidad.
@@ -90,7 +90,7 @@ Navegación móvil (solo secciones sociales): Inicio · Comunidad · Publicar (c
 
 ### 4.3 Interacción
 
-- **Bravo:** reacción principal, una por usuario y publicación.
+- **Útil:** reacción principal, una por usuario y publicación. Da 2 huellas al autor, con tope de 20 por entrada; no aplica a la propia entrada.
 - **Guardar:** añade la publicación a la bitácora local.
 - **Comentar:** conversación de una nivel, con respuestas.
 - **Seguir:** filtra el feed “Siguiendo”.
@@ -113,10 +113,10 @@ Navegación móvil (solo secciones sociales): Inicio · Comunidad · Publicar (c
 
 ### 4.6 Retos y liga
 
-- **Liga semanal:** reinicia lunes a las 00:00 (America/Bogota).
-- **Retos:** 3 activos por semana; progreso automático según publicaciones.
+- **Liga mensual:** reinicia el primer día del mes a las 00:00 (America/Bogota). Los rangos son permanentes.
+- **Retos:** 3 o 4 activos por mes; progreso automático según publicaciones.
 - **Recompensa:** huellas extra, insignias y una mención en el perfil.
-- **Podio:** top 3 de la semana con corona de laurel dibujada.
+- **Podio:** top 3 del mes con corona de laurel dibujada.
 
 ### 4.7 Moderación
 
@@ -148,9 +148,10 @@ se canjean por dinero.** Solo se ganan con actividad verificada.
 | Relato de más de 120 caracteres | +10 | 1 por salida |
 | Foto adjunta | +5 | 3 por salida |
 | Comentario útil | +5 | 20 por semana |
-| Reporte de peligro verificado | +25 | 3 por semana |
+| Reporte de estado | +25 | 2 al día |
+| Recibir un “Útil” | +2 | 20 por entrada |
 | Reseña de lugar | +15 | 5 por semana |
-| Reto semanal completado | +50 | 3 por semana |
+| Reto del mes completado | +50 | según el reto |
 | Invitación que publica | +100 | 1 por invitado |
 
 ### 5.2 Acciones que restan
@@ -164,11 +165,11 @@ se canjean por dinero.** Solo se ganan con actividad verificada.
 
 ### 5.3 Reglas anti-abuso
 
-- Solo cuentan las 2 primeras salidas del día.
+- Solo cuentan las 2 primeras entradas del día.
 - Una misma ruta suma como “nueva” una vez cada 30 días.
 - Distancias imposibles para la ruta se marcan para revisión.
-- Las reacciones recibidas no generan huellas directas; evitan granjas de likes.
-- Los ascensos se recalculan al cerrar la semana; nunca bajan por inactividad.
+- Recibir un “Útil” suma 2 huellas al autor, con tope de 20 por entrada; quitar el “Útil” no las devuelve.
+- El rango se calcula al instante con las huellas acumuladas y nunca baja por inactividad.
 - El saldo y el historial son auditables por el propio usuario.
 
 ## 6. Rangos
@@ -202,7 +203,7 @@ Siete niveles con nombres de ecosistema y altitud. Los umbrales son acumulados.
 
 ## 7. Retos y ligas
 
-### Retos semanales (ejemplos)
+### Retos mensuales (ejemplos)
 
 | Reto | Meta | Recompensa |
 | --- | --- | --- |
@@ -214,31 +215,30 @@ Siete niveles con nombres de ecosistema y altitud. Los umbrales son acumulados.
 
 ### Liga
 
-- Semanal, por huellas ganadas en la semana (no por total).
-- Grupos de 30 personas por cercanía; el top 3 asciende de grupo.
-- El total histórico alimenta el rango; la liga alimenta la temporada.
-- Temporadas de 8 semanas con insignia y portada especial.
+- Mensual, por huellas ganadas en el mes (no por total).
+- El total histórico alimenta el rango permanente; la liga alimenta la temporada.
+- Al cerrar el mes, el top 3 recibe insignia y mención; la liga vuelve a cero.
+- Los grupos por cercanía quedan como evolución futura, no en la primera versión.
 
 ## 8. Modelo de datos (frontend y objetivo backend)
 
-### Frontend local (`localStorage` `native.social.v1`)
+### Frontend local (`localStorage` `native.social.v2`)
 
 ```ts
 SocialState {
-  version: 1
-  users: SocialUser[]        // 'me' + comunidad simulada
+  version: 2
+  leagueMonth: string       // 'YYYY-MM'; reinicia la liga al cambiar
+  users: SocialUser[]       // 'me' + comunidad simulada
   posts: Post[]
   following: string[]
   challenges: Challenge[]
   notifications: SocialNotification[]
   claimedRewards: string[]
-  drafts: DraftPost[]
-  reports: Report[]
 }
 ```
 
-Entidades principales: `SocialUser`, `Post`, `PostPhoto`, `Comment`, `Challenge`,
-`Rank`, `PointRule`, `Notification`, `Report`.
+Entidades principales: `SocialUser`, `Post`, `PostReport`, `PostPhoto`, `Comment`,
+`Challenge`, `Rank`, `PointRule`, `Notification`.
 
 ### Backend objetivo (Supabase)
 

@@ -35,6 +35,22 @@
   --color-clay-soft: #f3ddd5;
   --color-clay-ink: #9e4630;
 
+  /* Semántica del territorio: tierra para acampada, alerta solo para peligro
+     y premio solo como relleno. El texto usa siempre las variantes *-ink. */
+  --color-earth: #7a4b2a;
+  --color-earth-soft: #eadccd;
+  --color-earth-ink: #5f381d;
+  --color-earth-light: #cba884;
+  --color-alert: #c8432b;
+  --color-alert-soft: #f7ddd6;
+  --color-alert-ink: #9e2f1c;
+  --color-alert-light: #ee9f8e;
+  --color-reward: #f2b134;
+  --color-reward-soft: #fbeccd;
+  --color-reward-ink: #7a4b12;
+  --color-reward-light: #f7d58a;
+  --color-mist: #f3f6f1;
+
   /* Noche de montaña: fondo inmersivo y secciones oscuras */
   --color-night: #0a1912;
   --color-night-2: #0f241a;
@@ -262,6 +278,33 @@ main:focus {
   line-height: 1;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
+}
+
+/* Patrón de categoría: segunda pista visual además del color y el ícono. */
+.pin__pattern {
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.pin[data-pattern='dash'] .pin__pattern {
+  border: 1.5px dashed rgba(255, 253, 247, 0.82);
+}
+
+.pin[data-pattern='dot'] .pin__pattern {
+  border: 1.5px dotted rgba(255, 253, 247, 0.92);
+}
+
+.pin[data-pattern='wave'] .pin__pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3c1.5-2 3-2 4.5 0S7.5 5 9 3s3-2 4.5 0' fill='none' stroke='%23fffdf7' stroke-opacity='.82' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 12px 6px;
+  background-repeat: repeat;
+  opacity: 0.9;
+}
+
+.pin[data-pattern='solid'] .pin__pattern {
+  border: 1.5px solid rgba(255, 253, 247, 0.4);
 }
 
 .pin.is-hovered .pin__inner {

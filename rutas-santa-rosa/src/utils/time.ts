@@ -57,6 +57,31 @@ export function nextMonday(now = new Date()): Date {
   return date
 }
 
+/** Clave local del mes en formato `YYYY-MM`. */
+export function monthKey(input: string | Date = new Date()): string {
+  const date = typeof input === 'string' ? new Date(input) : input
+  if (Number.isNaN(date.getTime())) return ''
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+}
+
+/** Primer día del mes siguiente a las 00:00, hora local. */
+export function nextMonthStart(now = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0)
+}
+
+/** Nombre legible de un mes: “noviembre 2026”. */
+export function monthLabel(key: string): string {
+  const [year, month] = key.split('-').map(Number)
+  if (!year || !month) return ''
+  return new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric' })
+    .format(new Date(year, month - 1, 1))
+    .replace(' de ', ' ')
+}
+
+export function isThisMonth(iso: string, now = Date.now()): boolean {
+  return monthKey(iso) === monthKey(new Date(now))
+}
+
 export function timeUntil(iso: string, now = Date.now()): string {
   const diff = new Date(iso).getTime() - now
   if (!Number.isFinite(diff) || diff <= 0) return 'cerrada'

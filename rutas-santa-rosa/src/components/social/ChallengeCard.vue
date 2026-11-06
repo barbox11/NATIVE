@@ -43,7 +43,7 @@ function claim() {
     <header class="ch__head">
       <span class="ch__tag">
         <Sparkles aria-hidden="true" />
-        Reto semanal
+        Reto del mes
       </span>
       <span class="ch__time">
         <Clock aria-hidden="true" />

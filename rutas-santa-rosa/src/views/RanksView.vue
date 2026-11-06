@@ -53,7 +53,7 @@ const REWARD_STATUS: Record<Rank['reward']['status'], string> = {
   proximamente: 'Próximamente',
 }
 
-const points = computed(() => POINT_RULES.slice(0, 6))
+const points = computed(() => POINT_RULES)
 
 function stateOf(rank: Rank): 'current' | 'reached' | 'locked' {
   if (social.me.huellas < rank.min) return 'locked'
@@ -279,7 +279,8 @@ function claim(rank: Rank) {
           </li>
         </ul>
         <p class="points__note">
-          Solo cuentan las dos primeras entradas del día. Una ruta nueva suma cada 30 días.
+          Solo cuentan las dos primeras entradas del día. Los “Útil” tienen un tope de 20
+          huellas por entrada. La liga se reinicia cada mes; los rangos no.
         </p>
       </section>
 

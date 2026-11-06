@@ -43,9 +43,9 @@ const posts = computed(() => {
     .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
 })
 
-const weeklyPosition = computed(() => {
+const monthlyPosition = computed(() => {
   if (!user.value) return 0
-  return social.leaderboardWeekly.findIndex((item) => item.id === user.value?.id) + 1
+  return social.leaderboardMonthly.findIndex((item) => item.id === user.value?.id) + 1
 })
 
 const favourites = computed(() => {
@@ -220,8 +220,8 @@ function toggleFollow() {
           <dd>{{ formatNumber(user.stats.elevationGainM) }}<small>m</small></dd>
         </div>
         <div>
-          <dt>Liga semanal</dt>
-          <dd>#{{ weeklyPosition }}<small>de {{ social.leaderboardWeekly.length }}</small></dd>
+          <dt>Liga mensual</dt>
+          <dd>#{{ monthlyPosition }}<small>de {{ social.leaderboardMonthly.length }}</small></dd>
         </div>
       </dl>
 

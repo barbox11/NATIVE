@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import {
   Camera,
   Check,
+  CircleQuestionMark,
   Footprints,
   Globe,
   Info,
@@ -12,6 +13,7 @@ import {
   Pencil,
   Send,
   Sparkles,
+  TriangleAlert,
   X,
 } from '@lucide/vue'
 import RankProgress from '@/components/social/RankProgress.vue'
@@ -21,12 +23,13 @@ import { usePageMeta } from '@/composables/usePageMeta'
 import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
 import { rankFor } from '@/data/ranks'
+import { REPORT_SEVERITY_LABEL, REPORT_STATUSES, reportStatusById } from '@/data/reports'
 import { ROUTES } from '@/data/routes'
 import { scorePost } from '@/lib/points'
 import { useSocialStore } from '@/stores/social'
 import { formatDecimal, formatNumber } from '@/utils/format'
 import { compressImage, randomSeed } from '@/utils/image'
-import type { PostPhoto, PostType } from '@/types/social'
+import type { PostPhoto, PostType, ReportStatusId } from '@/types/social'
 
 const social = useSocialStore()
 const router = useRouter()
@@ -40,7 +43,8 @@ usePageMeta(() => ({
 const type = ref<PostType>('salida')
 const routeId = ref(ROUTES[0]?.id ?? '')
 const placeId = ref(PLACES[0]?.id ?? '')
-const notaTarget = ref<'ninguno' | 'ruta' | 'lugar'>('ninguno')
+const linkTarget = ref<'ninguno' | 'ruta' | 'lugar'>('ninguno')
+const reportStatus = ref<ReportStatusId>('crecido')
 const title = ref('')
 const body = ref('')
 const visibility = ref<'publico' | 'seguidores'>('publico')
@@ -59,8 +63,20 @@ const TYPES: Array<{ id: PostType; label: string; desc: string; icon: typeof Foo
   {
     id: 'hallazgo',
     label: 'Hallazgo',
-    desc: 'Un cambio, un peligro o un lugar.',
+    desc: 'Un cambio, un lugar o un arreglo.',
     icon: MapPin,
+  },
+  {
+    id: 'reporte',
+    label: 'Reporte',
+    desc: 'El estado del camino, con fecha.',
+    icon: TriangleAlert,
+  },
+  {
+    id: 'pregunta',
+    label: 'Pregunta',
+    desc: 'Algo que la comunidad puede responder.',
+    icon: CircleQuestionMark,
   },
   {
     id: 'nota',
@@ -74,13 +90,20 @@ const maxPhotos = computed(() =>
   social.myRank.index >= 4 ? 6 : social.myRank.index >= 2 ? 3 : 1,
 )
 const selectedRoute = computed(() => {
-  if (type.value === 'salida' || (type.value === 'nota' && notaTarget.value === 'ruta')) {
+  if (
+    type.value === 'salida' ||
+    ((type.value === 'nota' || type.value === 'pregunta') && linkTarget.value === 'ruta')
+  ) {
     return ROUTES.find((item) => item.id === routeId.value)
   }
   return undefined
 })
 const selectedPlace = computed(() => {
-  if (type.value === 'hallazgo' || (type.value === 'nota' && notaTarget.value === 'lugar')) {
+  if (
+    type.value === 'hallazgo' ||
+    type.value === 'reporte' ||
+    ((type.value === 'nota' || type.value === 'pregunta') && linkTarget.value === 'lugar')
+  ) {
     return PLACES.find((item) => item.id === placeId.value)
   }
   return undefined
@@ -89,6 +112,9 @@ const linkedCategory = computed(() => {
   const category = selectedRoute.value?.category ?? selectedPlace.value?.category
   return category ? CATEGORY_META[category] : undefined
 })
+const reportMeta = computed(() =>
+  type.value === 'reporte' ? reportStatusById(reportStatus.value) : undefined,
+)
 
 const isNewRoute = computed(
   () =>
@@ -119,6 +145,7 @@ const canSubmit = computed(
     body.value.trim().length >= 20 &&
     (type.value !== 'salida' || Boolean(selectedRoute.value)) &&
     (type.value !== 'hallazgo' || Boolean(selectedPlace.value)) &&
+    (type.value !== 'reporte' || Boolean(selectedPlace.value) || Boolean(selectedRoute.value)) &&
     !uploading.value,
 )
 
@@ -174,7 +201,7 @@ function removePhoto(index: number) {
 function submit() {
   error.value = ''
   if (!canSubmit.value) {
-    error.value = 'Completa el título, el relato y la ruta o el lugar antes de publicar.'
+    error.value = 'Completa el titular, el relato y el lugar o la ruta antes de publicar.'
     return
   }
 
@@ -186,6 +213,7 @@ function submit() {
     placeId: selectedPlace.value?.id,
     photos: photos.value,
     visibility: visibility.value,
+    reportStatus: type.value === 'reporte' ? reportStatus.value : undefined,
   })
 
   router.push(`/comunidad/${result.post.id}`)
@@ -240,49 +268,87 @@ function submit() {
             </p>
           </div>
 
-          <div v-else-if="type === 'hallazgo'" class="s-field">
-            <label for="lugar">Lugar del hallazgo</label>
+          <div v-else-if="type === 'hallazgo' || type === 'reporte'" class="s-field">
+            <label for="lugar">
+              {{ type === 'reporte' ? '¿Dónde está el problema?' : 'Lugar del hallazgo' }}
+            </label>
             <select id="lugar" v-model="placeId" class="s-select">
               <option v-for="place in PLACES" :key="place.id" :value="place.id">
                 {{ place.name }}
               </option>
             </select>
             <p class="s-hint">
-              Cuenta qué cambió: un paso reparado, un derrumbe, una fuente seca.
+              {{
+                type === 'reporte'
+                  ? 'Un reporte vale por la fecha y el lugar exacto. La comunidad puede confirmarlo.'
+                  : 'Cuenta qué cambió: un paso reparado, una fuente seca, un lugar nuevo.'
+              }}
             </p>
           </div>
 
-          <div v-else class="s-field">
-            <span class="s-label">¿Quieres atar la nota a un lugar?</span>
-            <div class="segmented" role="group" aria-label="Lugar de la nota">
+          <fieldset v-if="type === 'reporte'" class="s-field report-picker">
+            <legend class="s-label">Estado del camino</legend>
+            <div class="report-picker__grid" role="group" aria-label="Estado del camino">
+              <button
+                v-for="status in REPORT_STATUSES"
+                :key="status.id"
+                type="button"
+                class="report-picker__option"
+                :class="{ 'is-active': reportStatus === status.id }"
+                :style="{ '--rep': status.color }"
+                :aria-pressed="reportStatus === status.id"
+                @click="reportStatus = status.id"
+              >
+                <span class="report-picker__dot" aria-hidden="true" />
+                <span>
+                  <strong>{{ status.label }}</strong>
+                  <small>{{ REPORT_SEVERITY_LABEL[status.severity] }}</small>
+                </span>
+              </button>
+            </div>
+            <p v-if="reportMeta" class="s-hint report-picker__advice">
+              <TriangleAlert v-if="reportMeta.severity !== 'info'" aria-hidden="true" />
+              {{ reportMeta.advice }}
+            </p>
+          </fieldset>
+
+          <div v-else-if="type === 'nota' || type === 'pregunta'" class="s-field">
+            <span class="s-label">
+              {{
+                type === 'pregunta'
+                  ? '¿Quieres atar la pregunta a un lugar?'
+                  : '¿Quieres atar la nota a un lugar?'
+              }}
+            </span>
+            <div class="segmented" role="group" aria-label="Lugar de la entrada">
               <button
                 type="button"
-                :class="{ 'is-active': notaTarget === 'ninguno' }"
-                @click="notaTarget = 'ninguno'"
+                :class="{ 'is-active': linkTarget === 'ninguno' }"
+                @click="linkTarget = 'ninguno'"
               >
                 Sin lugar
               </button>
               <button
                 type="button"
-                :class="{ 'is-active': notaTarget === 'ruta' }"
-                @click="notaTarget = 'ruta'"
+                :class="{ 'is-active': linkTarget === 'ruta' }"
+                @click="linkTarget = 'ruta'"
               >
                 Una ruta
               </button>
               <button
                 type="button"
-                :class="{ 'is-active': notaTarget === 'lugar' }"
-                @click="notaTarget = 'lugar'"
+                :class="{ 'is-active': linkTarget === 'lugar' }"
+                @click="linkTarget = 'lugar'"
               >
                 Un lugar
               </button>
             </div>
-            <select v-if="notaTarget === 'ruta'" v-model="routeId" class="s-select" aria-label="Ruta de la nota">
+            <select v-if="linkTarget === 'ruta'" v-model="routeId" class="s-select" aria-label="Ruta de la entrada">
               <option v-for="route in ROUTES" :key="route.id" :value="route.id">
                 {{ route.name }}
               </option>
             </select>
-            <select v-if="notaTarget === 'lugar'" v-model="placeId" class="s-select" aria-label="Lugar de la nota">
+            <select v-if="linkTarget === 'lugar'" v-model="placeId" class="s-select" aria-label="Lugar de la entrada">
               <option v-for="place in PLACES" :key="place.id" :value="place.id">
                 {{ place.name }}
               </option>
@@ -305,6 +371,15 @@ function submit() {
               m
             </template>
             <span v-if="isNewRoute" class="context__new">Ruta nueva para ti · +30</span>
+          </p>
+
+          <p
+            v-if="reportMeta"
+            class="context context--report"
+            :style="{ '--rep': reportMeta.color }"
+          >
+            <span :style="{ background: reportMeta.color }" aria-hidden="true" />
+            {{ reportMeta.label }} · {{ REPORT_SEVERITY_LABEL[reportMeta.severity] }}
           </p>
 
           <div class="s-field">
@@ -457,7 +532,7 @@ function submit() {
               <h2 id="checklist-title" class="s-panel__title">Antes de publicar</h2>
             </div>
             <ul class="checklist">
-              <li :class="{ 'is-done': Boolean(selectedRoute || selectedPlace) }">
+              <li :class="{ 'is-done': type === 'pregunta' || Boolean(selectedRoute || selectedPlace) }">
                 <Check aria-hidden="true" />
                 Ruta o lugar identificado
               </li>
@@ -473,13 +548,18 @@ function submit() {
                 <Check aria-hidden="true" />
                 Al menos una foto (opcional, suma)
               </li>
+              <li v-if="type === 'reporte'" :class="{ 'is-done': true }">
+                <Check aria-hidden="true" />
+                Estado del camino marcado
+              </li>
             </ul>
           </section>
 
           <section class="compose__note">
             <p>
-              <strong>La comunidad verifica.</strong> Si reportas un peligro, desde Cóndor
-              otras personas pueden confirmarlo. Los reportes falsos restan huellas.
+              <strong>La comunidad verifica.</strong> Los reportes de estado muestran su fecha
+              y las confirmaciones de otras personas. Un reporte falso resta confianza y puede
+              retirarse. NATIVE no es un servicio de emergencia.
             </p>
           </section>
         </aside>
@@ -497,7 +577,7 @@ function submit() {
 
 .compose__types {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -634,6 +714,82 @@ function submit() {
   font-size: 7.5px;
   font-weight: 600;
   color: var(--color-moss-dark);
+}
+
+.context--report {
+  background: color-mix(in srgb, var(--rep) 8%, var(--color-paper));
+  color: color-mix(in srgb, var(--rep) 80%, #14261c);
+}
+
+.report-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.report-picker__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 9px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-card);
+  text-align: left;
+}
+
+.report-picker__option:hover {
+  border-color: var(--color-line-strong);
+}
+
+.report-picker__option.is-active {
+  border-color: var(--rep);
+  background: color-mix(in srgb, var(--rep) 8%, var(--color-card));
+  box-shadow: 0 0 0 1px var(--rep) inset;
+}
+
+.report-picker__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--rep);
+}
+
+.report-picker__option span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.report-picker__option strong {
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+.report-picker__option small {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.report-picker__advice {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--rep) 76%, var(--color-ink));
+}
+
+.report-picker__advice svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  margin-top: 1px;
 }
 
 .photos {
@@ -1006,6 +1162,10 @@ function submit() {
   .compose__grid {
     grid-template-columns: minmax(0, 1fr) 280px;
   }
+
+  .compose__types {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 899px) {
@@ -1025,7 +1185,11 @@ function submit() {
 
 @media (max-width: 640px) {
   .compose__types {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .report-picker__grid {
+    grid-template-columns: 1fr 1fr;
   }
 
   .type small {

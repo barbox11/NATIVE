@@ -32,7 +32,7 @@ import { ArrowUpRight } from '@lucide/vue'
           <RouterLink to="/">Todas las rutas</RouterLink>
           <RouterLink to="/mapa">Mapa general</RouterLink>
           <RouterLink to="/comunidad">Comunidad</RouterLink>
-          <RouterLink to="/liga">Liga semanal</RouterLink>
+          <RouterLink to="/liga">Liga mensual</RouterLink>
         </div>
         <div class="foot__col">
           <h3>Comunidad</h3>

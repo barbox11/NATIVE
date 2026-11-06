@@ -6,7 +6,8 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Bookmark,
-  Heart,
+  CircleCheck,
+  Lightbulb,
   MapPin,
   MessageCircle,
   Mountain,
@@ -14,6 +15,7 @@ import {
   Send,
   Share2,
   Timer,
+  TriangleAlert,
 } from '@lucide/vue'
 import RouteArt from '@/components/routes/RouteArt.vue'
 import PostArt from '@/components/social/PostArt.vue'
@@ -25,6 +27,7 @@ import { usePageMeta } from '@/composables/usePageMeta'
 import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
 import { rankFor } from '@/data/ranks'
+import { reportStatusById } from '@/data/reports'
 import { ROUTES } from '@/data/routes'
 import { useSocialStore } from '@/stores/social'
 import { formatDecimal, formatDuration, formatNumber } from '@/utils/format'
@@ -51,8 +54,14 @@ const place = computed(() =>
 const category = computed(() =>
   post.value ? CATEGORY_META[post.value.category] : CATEGORY_META.sendero,
 )
-const bravoed = computed(() => (post.value ? social.isBravo(post.value) : false))
+const usefuled = computed(() => (post.value ? social.isUseful(post.value) : false))
 const saved = computed(() => (post.value ? social.isSaved(post.value) : false))
+const reportMeta = computed(() =>
+  post.value?.report ? reportStatusById(post.value.report.status) : undefined,
+)
+const reportConfirmed = computed(() =>
+  Boolean(post.value?.report?.confirmations.includes(social.me.id)),
+)
 const following = computed(() =>
   author.value ? social.isFollowing(author.value.id) : false,
 )
@@ -67,7 +76,14 @@ const related = computed(() => {
     .slice(0, 3)
 })
 const typeLabel = computed(
-  () => ({ salida: 'Salida', hallazgo: 'Hallazgo', nota: 'Nota de campo' })[post.value?.type ?? 'nota'],
+  () =>
+    ({
+      salida: 'Salida',
+      hallazgo: 'Hallazgo',
+      reporte: 'Reporte',
+      pregunta: 'Pregunta',
+      nota: 'Nota de campo',
+    })[post.value?.type ?? 'nota'],
 )
 const commentLength = computed(() => draft.value.trim().length)
 const canComment = computed(() => commentLength.value >= 2)
@@ -87,8 +103,31 @@ usePageMeta(() => {
   }
 })
 
-function toggleBravo() {
-  if (post.value) social.toggleBravo(post.value.id)
+function toggleUseful() {
+  if (!post.value) return
+  const result = social.toggleUseful(post.value.id)
+  if (!result.active) {
+    announce('Quitaste tu “Útil”.')
+    return
+  }
+  announce(
+    result.awarded > 0
+      ? 'Marcado como útil. +2 huellas para quien lo escribió.'
+      : result.capped
+        ? 'Marcado como útil. Esta entrada ya llegó al tope de huellas.'
+        : 'Marcado como útil.',
+  )
+}
+
+function toggleReport() {
+  if (!post.value) return
+  const result = social.toggleReportConfirmation(post.value.id)
+  if (!result.ok) return
+  announce(
+    result.active
+      ? `Confirmado: sigue igual. ${result.count} personas lo respaldan.`
+      : 'Retiraste tu confirmación.',
+  )
 }
 
 function toggleSave() {
@@ -176,7 +215,9 @@ function submitComment() {
           </div>
 
           <p class="entry__kicker">
-            <span :style="{ background: category.color }" aria-hidden="true" />
+            <span class="entry__cat-icon" :style="{ color: category.color }">
+              <svg viewBox="0 0 24 24" aria-hidden="true" v-html="category.iconSvg" />
+            </span>
             {{ typeLabel }} · {{ category.short }}
             <BadgeCheck v-if="post.verified" aria-label="Verificada por la comunidad" />
           </p>
@@ -189,16 +230,56 @@ function submitComment() {
             <span v-if="post.visibility === 'seguidores'">· Solo seguidores</span>
           </p>
 
+          <section
+            v-if="post.report && reportMeta"
+            class="report"
+            :class="`report--${post.report.severity}`"
+            :style="{ '--rep': reportMeta.color }"
+            :aria-label="`Reporte: ${reportMeta.label}`"
+          >
+            <div class="report__head">
+              <span class="report__seal">
+                <CircleCheck v-if="post.report.severity === 'info'" aria-hidden="true" />
+                <TriangleAlert v-else aria-hidden="true" />
+                {{ reportMeta.label }}
+              </span>
+              <time :datetime="post.report.updatedAt">
+                Actualizado {{ timeAgo(post.report.updatedAt) }}
+              </time>
+            </div>
+            <p class="report__advice">{{ reportMeta.advice }}</p>
+            <div class="report__foot">
+              <span>{{ post.report.confirmations.length }} confirmaciones de la comunidad</span>
+              <button
+                type="button"
+                class="report__confirm"
+                :class="{ 'is-on': reportConfirmed }"
+                :aria-pressed="reportConfirmed"
+                :disabled="post.authorId === social.me.id"
+                :title="
+                  post.authorId === social.me.id
+                    ? 'No puedes confirmar tu propio reporte'
+                    : 'Confirma que el reporte sigue vigente'
+                "
+                @click="toggleReport"
+              >
+                {{ reportConfirmed ? 'Ya no lo confirmo' : 'Sigue igual' }}
+              </button>
+            </div>
+          </section>
+
           <div class="entry__actions">
             <button
               type="button"
-              class="act"
-              :class="{ 'is-on': bravoed }"
-              :aria-pressed="bravoed"
-              @click="toggleBravo"
+              class="act act--useful"
+              :class="{ 'is-on': usefuled }"
+              :aria-pressed="usefuled"
+              :disabled="post.authorId === social.me.id"
+              :title="post.authorId === social.me.id ? 'No puedes marcar tu propia entrada' : 'Aporta algo útil'"
+              @click="toggleUseful"
             >
-              <Heart aria-hidden="true" />
-              {{ post.bravo.length }} bravos
+              <Lightbulb aria-hidden="true" />
+              {{ post.useful.length }} útiles
             </button>
             <a class="act" :href="`#conversacion`">
               <MessageCircle aria-hidden="true" />
@@ -531,15 +612,18 @@ function submitComment() {
 }
 
 .entry__kicker > span {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
 }
 
-.entry__kicker svg {
+.entry__cat-icon svg {
   width: 14px;
   height: 14px;
-  color: var(--color-river-ink);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .entry h1 {
@@ -561,6 +645,98 @@ function submitComment() {
   width: 13px;
   height: 13px;
   color: var(--color-clay);
+}
+
+/* Reporte de estado: misma lectura que en el feed, con más aire. */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 1px solid color-mix(in srgb, var(--rep) 34%, transparent);
+  border-left: 4px solid var(--rep);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--rep) 7%, var(--color-card));
+}
+
+.report__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.report__seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rep) 82%, #14261c);
+}
+
+.report__seal svg {
+  width: 15px;
+  height: 15px;
+}
+
+.report__head time {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.report__advice {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+
+.report__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed color-mix(in srgb, var(--rep) 26%, transparent);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--color-ink-mute);
+}
+
+.report__confirm {
+  height: 27px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--rep) 40%, transparent);
+  border-radius: 999px;
+  background: var(--color-card);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--rep) 86%, #14261c);
+}
+
+.report__confirm:hover {
+  background: color-mix(in srgb, var(--rep) 10%, var(--color-card));
+}
+
+.report__confirm.is-on {
+  background: var(--rep);
+  color: #fffdf7;
+}
+
+.report__confirm:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.report__confirm:disabled:hover {
+  background: var(--color-card);
 }
 
 .entry__actions {
@@ -603,6 +779,21 @@ function submitComment() {
 .act.is-on {
   background: color-mix(in srgb, var(--color-clay-soft) 55%, transparent);
   color: var(--color-clay-ink);
+}
+
+.act--useful.is-on {
+  background: var(--color-reward-soft);
+  color: var(--color-reward-ink);
+}
+
+.act:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.act:disabled:hover {
+  background: transparent;
+  color: var(--color-ink-mute);
 }
 
 .act.is-on svg {

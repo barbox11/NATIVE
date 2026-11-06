@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { PLACES } from '@/data/places'
 import { ROUTES } from '@/data/routes'
 import { rankFor, rankProgress, rankById, type Rank } from '@/data/ranks'
+import { REPORT_STATUS } from '@/data/reports'
 import {
   CURRENT_USER_ID,
   SEED_CHALLENGES,
@@ -11,7 +12,13 @@ import {
   SEED_USERS,
 } from '@/data/social'
 import { scorePost } from '@/lib/points'
-import { isToday, isWithinDays, nextMonday } from '@/utils/time'
+import {
+  isToday,
+  isWithinDays,
+  monthKey,
+  monthLabel,
+  nextMonthStart,
+} from '@/utils/time'
 import type {
   AddPostResult,
   Challenge,
@@ -23,12 +30,16 @@ import type {
   SocialUser,
 } from '@/types/social'
 
-const STORAGE_KEY = 'native.social.v1'
+const STORAGE_KEY = 'native.social.v2'
+const LEGACY_KEY = 'native.social.v1'
 const SAVE_DELAY = 240
 const DEFAULT_FOLLOWING = ['u-valentina', 'u-mariana', 'u-lachagra']
+const USEFUL_PER_POST = 20
 
 interface SocialState {
-  version: 1
+  version: 2
+  /** Mes de la liga en curso (`YYYY-MM`). */
+  leagueMonth: string
   users: SocialUser[]
   posts: Post[]
   following: string[]
@@ -37,13 +48,20 @@ interface SocialState {
   claimedRewards: string[]
 }
 
+export interface UsefulResult {
+  active: boolean
+  awarded: number
+  capped: boolean
+}
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
 }
 
 function emptyState(): SocialState {
   return {
-    version: 1,
+    version: 2,
+    leagueMonth: monthKey(),
     users: clone(SEED_USERS),
     posts: clone(SEED_POSTS),
     following: [...DEFAULT_FOLLOWING],
@@ -53,30 +71,139 @@ function emptyState(): SocialState {
   }
 }
 
+function normalizeUsers(raw: unknown): SocialUser[] {
+  if (!Array.isArray(raw)) return clone(SEED_USERS)
+
+  const users = raw.map((item) => {
+    const user = item as SocialUser & { weeklyHuellas?: number }
+    return {
+      ...user,
+      monthlyHuellas:
+        typeof user.monthlyHuellas === 'number'
+          ? user.monthlyHuellas
+          : (user.weeklyHuellas ?? 0),
+      stats: user.stats ?? { outings: 0, distanceKm: 0, elevationGainM: 0 },
+    } as SocialUser
+  })
+
+  for (const seed of SEED_USERS) {
+    if (!users.some((user) => user.id === seed.id)) users.push(clone(seed))
+  }
+  return users
+}
+
+function normalizePosts(raw: unknown): Post[] {
+  if (!Array.isArray(raw)) return clone(SEED_POSTS)
+
+  return raw.map((item) => {
+    const post = item as Post & { bravo?: string[] }
+    const useful = Array.isArray(post.useful)
+      ? post.useful
+      : Array.isArray(post.bravo)
+        ? post.bravo
+        : []
+
+    return {
+      ...post,
+      useful,
+      usefulPoints:
+        typeof post.usefulPoints === 'number'
+          ? post.usefulPoints
+          : Math.min(USEFUL_PER_POST, useful.length * 2),
+      usefulAwarded: Array.isArray(post.usefulAwarded) ? post.usefulAwarded : [...useful],
+      photos: Array.isArray(post.photos) ? post.photos : [],
+      comments: Array.isArray(post.comments) ? post.comments : [],
+      savedBy: Array.isArray(post.savedBy) ? post.savedBy : [],
+      tags: Array.isArray(post.tags) ? post.tags : [],
+      verified: Boolean(post.verified),
+      visibility: post.visibility === 'seguidores' ? 'seguidores' : 'publico',
+    } as Post
+  })
+}
+
+function mergeSeedPosts(posts: Post[]): Post[] {
+  const ids = new Set(posts.map((post) => post.id))
+  const merged = [...posts]
+  for (const seed of SEED_POSTS) {
+    if (!ids.has(seed.id)) merged.push(clone(seed))
+  }
+  return merged
+}
+
+function normalizeNotifications(raw: unknown): SocialNotification[] {
+  if (!Array.isArray(raw)) return clone(SEED_NOTIFICATIONS)
+
+  return raw.map((item) => {
+    const notification = item as unknown as Record<string, unknown> & { kind?: string }
+    return {
+      ...notification,
+      kind:
+        notification.kind === 'bravo'
+          ? 'useful'
+          : (notification.kind ?? 'post'),
+    } as unknown as SocialNotification
+  })
+}
+
+/** Reinicia la liga si cambió el mes, sin tocar las huellas acumuladas del rango. */
+function ensureMonth(target: SocialState, now = new Date()): SocialState {
+  const current = monthKey(now)
+  if (target.leagueMonth === current) return target
+
+  target.leagueMonth = current
+  for (const user of target.users) user.monthlyHuellas = 0
+  const endsAt = nextMonthStart(now).toISOString()
+  for (const challenge of target.challenges) {
+    challenge.current = 0
+    challenge.claimed = false
+    challenge.endsAt = endsAt
+  }
+  return target
+}
+
+function migrateLegacy(parsed: Partial<SocialState> & Record<string, unknown>): SocialState {
+  return ensureMonth({
+    version: 2,
+    leagueMonth: typeof parsed.leagueMonth === 'string' ? parsed.leagueMonth : monthKey(),
+    users: normalizeUsers(parsed.users),
+    posts: mergeSeedPosts(normalizePosts(parsed.posts)),
+    following: Array.isArray(parsed.following) ? parsed.following : [...DEFAULT_FOLLOWING],
+    challenges: Array.isArray(parsed.challenges)
+      ? (parsed.challenges as Challenge[])
+      : clone(SEED_CHALLENGES),
+    notifications: normalizeNotifications(parsed.notifications),
+    claimedRewards: Array.isArray(parsed.claimedRewards)
+      ? (parsed.claimedRewards as string[])
+      : [],
+  })
+}
+
 function readStorage(): SocialState {
   if (typeof window === 'undefined') return emptyState()
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_KEY)
     if (!raw) return emptyState()
-    const parsed = JSON.parse(raw) as Partial<SocialState>
-    if (parsed.version !== 1) return emptyState()
 
-    const users =
-      Array.isArray(parsed.users) && parsed.users.some((user) => user.id === CURRENT_USER_ID)
-        ? parsed.users
-        : clone(SEED_USERS)
+    const parsed = JSON.parse(raw) as Partial<SocialState> & Record<string, unknown>
 
-    return {
-      version: 1,
-      users,
-      posts: Array.isArray(parsed.posts) ? parsed.posts : clone(SEED_POSTS),
+    if (parsed.version !== 2) return migrateLegacy(parsed)
+
+    return ensureMonth({
+      version: 2,
+      leagueMonth:
+        typeof parsed.leagueMonth === 'string' ? parsed.leagueMonth : monthKey(),
+      users: normalizeUsers(parsed.users),
+      posts: mergeSeedPosts(normalizePosts(parsed.posts)),
       following: Array.isArray(parsed.following) ? parsed.following : [...DEFAULT_FOLLOWING],
-      challenges: Array.isArray(parsed.challenges) ? parsed.challenges : clone(SEED_CHALLENGES),
-      notifications: Array.isArray(parsed.notifications)
-        ? parsed.notifications
-        : clone(SEED_NOTIFICATIONS),
-      claimedRewards: Array.isArray(parsed.claimedRewards) ? parsed.claimedRewards : [],
-    }
+      challenges: Array.isArray(parsed.challenges)
+        ? (parsed.challenges as Challenge[])
+        : clone(SEED_CHALLENGES),
+      notifications: normalizeNotifications(parsed.notifications),
+      claimedRewards: Array.isArray(parsed.claimedRewards)
+        ? (parsed.claimedRewards as string[])
+        : [],
+    })
   } catch {
     return emptyState()
   }
@@ -126,6 +253,10 @@ export const useSocialStore = defineStore('social', () => {
     { deep: true },
   )
 
+  function syncMonth() {
+    if (state.value.leagueMonth !== monthKey()) ensureMonth(state.value)
+  }
+
   const me = computed<SocialUser>(
     () =>
       state.value.users.find((user) => user.id === CURRENT_USER_ID) ?? state.value.users[0],
@@ -133,6 +264,7 @@ export const useSocialStore = defineStore('social', () => {
 
   const myRank = computed<Rank>(() => rankFor(me.value.huellas))
   const myProgress = computed(() => rankProgress(me.value.huellas))
+  const leagueLabel = computed(() => monthLabel(state.value.leagueMonth))
 
   const sortedByRecent = (posts: Post[]) =>
     [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
@@ -146,6 +278,8 @@ export const useSocialStore = defineStore('social', () => {
       )
     } else if (feedFilter.value === 'salidas') {
       list = list.filter((post) => post.type === 'salida')
+    } else if (feedFilter.value === 'reportes') {
+      list = list.filter((post) => post.type === 'reporte')
     }
     return sortedByRecent(list)
   })
@@ -160,16 +294,16 @@ export const useSocialStore = defineStore('social', () => {
     ),
   )
 
-  const leaderboardWeekly = computed<SocialUser[]>(() =>
-    [...state.value.users].sort((a, b) => b.weeklyHuellas - a.weeklyHuellas),
+  const leaderboardMonthly = computed<SocialUser[]>(() =>
+    [...state.value.users].sort((a, b) => b.monthlyHuellas - a.monthlyHuellas),
   )
 
   const leaderboardAll = computed<SocialUser[]>(() =>
     [...state.value.users].sort((a, b) => b.huellas - a.huellas),
   )
 
-  const myWeeklyPosition = computed(
-    () => leaderboardWeekly.value.findIndex((user) => user.id === CURRENT_USER_ID) + 1,
+  const myMonthlyPosition = computed(
+    () => leaderboardMonthly.value.findIndex((user) => user.id === CURRENT_USER_ID) + 1,
   )
 
   const followingUsers = computed<SocialUser[]>(() =>
@@ -198,20 +332,28 @@ export const useSocialStore = defineStore('social', () => {
   )
 
   const globalStats = computed(() => {
-    const weekly = state.value.posts.filter(
-      (post) => post.type === 'salida' && isWithinDays(post.createdAt, 7),
+    const outings = state.value.posts.filter(
+      (post) =>
+        post.type === 'salida' &&
+        monthKey(post.createdAt) === state.value.leagueMonth,
+    )
+    const reports = state.value.posts.filter(
+      (post) =>
+        post.type === 'reporte' &&
+        monthKey(post.createdAt) === state.value.leagueMonth,
     )
     return {
       members: state.value.users.length,
-      outingsWeek: weekly.length,
-      kmWeek: Math.round(
-        weekly.reduce((sum, post) => sum + (post.stats?.distanceKm ?? 0), 0),
+      outingsMonth: outings.length,
+      kmMonth: Math.round(
+        outings.reduce((sum, post) => sum + (post.stats?.distanceKm ?? 0), 0),
       ),
+      reportsMonth: reports.length,
       verified: state.value.posts.filter((post) => post.verified).length,
     }
   })
 
-  const nextReset = computed(() => nextMonday().toISOString())
+  const nextReset = computed(() => nextMonthStart().toISOString())
 
   const myBadges = computed(() => {
     const posts = myPosts.value
@@ -248,6 +390,14 @@ export const useSocialStore = defineStore('social', () => {
         label: 'Narrador',
         detail: 'Escribiste un relato completo',
         icon: 'pen',
+      })
+    }
+    if (posts.some((post) => post.type === 'reporte')) {
+      badges.push({
+        id: 'reporte',
+        label: 'Ojo de baquiano',
+        detail: 'Reportaste un cambio en el camino',
+        icon: 'mountain',
       })
     }
     if (myRank.value.index >= 4) {
@@ -292,16 +442,64 @@ export const useSocialStore = defineStore('social', () => {
     else state.value.following.unshift(id)
   }
 
-  function isBravo(post: Post): boolean {
-    return post.bravo.includes(CURRENT_USER_ID)
+  function isUseful(post: Post): boolean {
+    return post.useful.includes(CURRENT_USER_ID)
   }
 
-  function toggleBravo(postId: string) {
+  /**
+   * Marca o desmarca una entrada como útil. El autor recibe 2 huellas por persona,
+   * con un tope de 20 por entrada. Quitar el “Útil” no devuelve las huellas.
+   */
+  function toggleUseful(postId: string): UsefulResult {
     const post = postById(postId)
-    if (!post) return
-    const index = post.bravo.indexOf(CURRENT_USER_ID)
-    if (index >= 0) post.bravo.splice(index, 1)
-    else post.bravo.unshift(CURRENT_USER_ID)
+    if (!post || post.authorId === CURRENT_USER_ID) {
+      return { active: false, awarded: 0, capped: false }
+    }
+
+    const index = post.useful.indexOf(CURRENT_USER_ID)
+    if (index >= 0) {
+      post.useful.splice(index, 1)
+      return { active: false, awarded: 0, capped: post.usefulPoints >= USEFUL_PER_POST }
+    }
+
+    post.useful.unshift(CURRENT_USER_ID)
+    let awarded = 0
+
+    if (!post.usefulAwarded.includes(CURRENT_USER_ID)) {
+      post.usefulAwarded.push(CURRENT_USER_ID)
+      awarded = Math.min(2, Math.max(0, USEFUL_PER_POST - post.usefulPoints))
+      if (awarded > 0) {
+        post.usefulPoints += awarded
+        const author = userById(post.authorId)
+        author.huellas += awarded
+        author.monthlyHuellas += awarded
+      }
+    }
+
+    return {
+      active: true,
+      awarded,
+      capped: post.usefulPoints >= USEFUL_PER_POST,
+    }
+  }
+
+  /** Confirma que un reporte sigue vigente, o retira la confirmación. */
+  function toggleReportConfirmation(postId: string): { ok: boolean; active: boolean; count: number } {
+    const post = postById(postId)
+    if (!post?.report || post.authorId === CURRENT_USER_ID) {
+      return { ok: false, active: false, count: post?.report?.confirmations.length ?? 0 }
+    }
+
+    const index = post.report.confirmations.indexOf(CURRENT_USER_ID)
+    if (index >= 0) post.report.confirmations.splice(index, 1)
+    else post.report.confirmations.unshift(CURRENT_USER_ID)
+    post.report.updatedAt = new Date().toISOString()
+
+    return {
+      ok: true,
+      active: index < 0,
+      count: post.report.confirmations.length,
+    }
   }
 
   function isSaved(post: Post): boolean {
@@ -332,9 +530,10 @@ export const useSocialStore = defineStore('social', () => {
 
   function addPoints(points: number): Rank | null {
     if (points <= 0) return null
+    syncMonth()
     const before = rankFor(me.value.huellas)
     me.value.huellas += points
-    me.value.weeklyHuellas += points
+    me.value.monthlyHuellas += points
     const after = rankFor(me.value.huellas)
     if (after.id !== before.id) {
       rankUpNotice.value = after
@@ -377,6 +576,7 @@ export const useSocialStore = defineStore('social', () => {
   }
 
   function addPost(input: NewPostInput): AddPostResult {
+    syncMonth()
     const route = input.routeId ? ROUTES.find((item) => item.id === input.routeId) : undefined
     const place = input.placeId ? PLACES.find((item) => item.id === input.placeId) : undefined
     const category = route?.category ?? place?.category ?? 'sendero'
@@ -410,6 +610,7 @@ export const useSocialStore = defineStore('social', () => {
       dailyCount,
     })
 
+    const status = input.reportStatus ? REPORT_STATUS[input.reportStatus] : undefined
     const post: Post = {
       id: uid('p'),
       authorId: CURRENT_USER_ID,
@@ -423,12 +624,23 @@ export const useSocialStore = defineStore('social', () => {
       stats,
       photos: input.photos.slice(0, 6),
       createdAt: new Date().toISOString(),
-      bravo: [],
+      useful: [],
+      usefulPoints: 0,
+      usefulAwarded: [],
       comments: [],
       savedBy: [],
       tags: [],
       verified: false,
       visibility: input.visibility,
+    }
+
+    if (input.type === 'reporte' && status) {
+      post.report = {
+        status: status.id,
+        severity: status.severity,
+        confirmations: [],
+        updatedAt: post.createdAt,
+      }
     }
 
     state.value.posts.unshift(post)
@@ -446,7 +658,7 @@ export const useSocialStore = defineStore('social', () => {
         challenge.current += stats?.distanceKm ?? 0
       }
       if (challenge.unit === 'fotos' && post.photos.length > 0) challenge.current += 1
-      if (challenge.unit === 'reportes' && post.type === 'hallazgo') challenge.current += 1
+      if (challenge.unit === 'reportes' && post.type === 'reporte') challenge.current += 1
       challenge.current = Math.min(challenge.current, challenge.target)
     }
 
@@ -550,15 +762,16 @@ export const useSocialStore = defineStore('social', () => {
     state,
     feedFilter,
     rankUpNotice,
+    leagueLabel,
     me,
     myRank,
     myProgress,
     feedPosts,
     myPosts,
     savedPosts,
-    leaderboardWeekly,
+    leaderboardMonthly,
     leaderboardAll,
-    myWeeklyPosition,
+    myMonthlyPosition,
     followingUsers,
     commentsThisWeek,
     dailyPosts,
@@ -571,8 +784,9 @@ export const useSocialStore = defineStore('social', () => {
     userByHandle,
     isFollowing,
     toggleFollow,
-    isBravo,
-    toggleBravo,
+    isUseful,
+    toggleUseful,
+    toggleReportConfirmation,
     isSaved,
     toggleSave,
     addComment,
@@ -583,6 +797,7 @@ export const useSocialStore = defineStore('social', () => {
     markNotificationRead,
     markAllNotificationsRead,
     dismissRankUp,
+    syncMonth,
     resetDemo,
   }
 })

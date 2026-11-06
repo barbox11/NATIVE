@@ -54,8 +54,8 @@ function setFilter(id: FeedFilter) {
           El territorio se cuenta <em>entre todos.</em>
         </h1>
         <p class="hero__lede">
-          Cada salida deja una huella. Registra lo que caminaste, reporta lo que cambió y
-          ayuda a que la próxima persona llegue mejor preparada.
+          Cada salida deja una huella. Registra lo que caminaste, reporta cómo está el camino
+          y ayuda a que la próxima persona llegue mejor preparada.
         </p>
 
         <div class="hero__actions">
@@ -77,16 +77,16 @@ function setFilter(id: FeedFilter) {
             <dd>{{ formatNumber(stats.members) }}</dd>
           </div>
           <div>
-            <dt>Salidas esta semana</dt>
-            <dd>{{ formatNumber(stats.outingsWeek) }}</dd>
+            <dt>Salidas este mes</dt>
+            <dd>{{ formatNumber(stats.outingsMonth) }}</dd>
           </div>
           <div>
-            <dt>Kilómetros</dt>
-            <dd>{{ formatNumber(stats.kmWeek) }}<small>km</small></dd>
+            <dt>Kilómetros del mes</dt>
+            <dd>{{ formatNumber(stats.kmMonth) }}<small>km</small></dd>
           </div>
           <div>
-            <dt>Entradas verificadas</dt>
-            <dd>{{ formatNumber(stats.verified) }}</dd>
+            <dt>Reportes del mes</dt>
+            <dd>{{ formatNumber(stats.reportsMonth) }}</dd>
           </div>
         </dl>
 
@@ -102,7 +102,7 @@ function setFilter(id: FeedFilter) {
       <UserAvatar :user="social.me" :size="42" />
       <span class="quick__text">
         <strong>¿Qué traes del monte?</strong>
-        <small>Una salida, un hallazgo o una nota para la próxima persona.</small>
+        <small>Una salida, un reporte del camino, una pregunta o una nota.</small>
       </span>
       <span class="quick__cta">
         <Plus aria-hidden="true" />
@@ -167,7 +167,7 @@ function setFilter(id: FeedFilter) {
             <span>guardadas</span>
           </RouterLink>
           <RouterLink to="/liga">
-            <strong>#{{ social.myWeeklyPosition }}</strong>
+            <strong>#{{ social.myMonthlyPosition }}</strong>
             <span>en la liga</span>
           </RouterLink>
         </div>
@@ -182,14 +182,14 @@ function setFilter(id: FeedFilter) {
         <div class="s-panel__head">
           <h2 id="liga-rail" class="s-panel__title">
             <Trophy aria-hidden="true" />
-            Liga de la semana
+            Liga del mes
           </h2>
           <RouterLink to="/liga" class="s-panel__link">Ver tabla</RouterLink>
         </div>
         <div class="s-panel__body">
-          <LeagueTable :users="social.leaderboardWeekly" :limit="5" compact />
+          <LeagueTable :users="social.leaderboardMonthly" :limit="5" compact />
           <p class="rail-note">
-            Cierra en <strong>{{ reset }}</strong> · reinicia el lunes a las 00:00.
+            Cierra en <strong>{{ reset }}</strong> · reinicia el primer día del mes a las 00:00.
           </p>
         </div>
       </section>
@@ -213,7 +213,7 @@ function setFilter(id: FeedFilter) {
         <div class="s-panel__head">
           <h2 id="rutas-rail" class="s-panel__title">
             <Users aria-hidden="true" />
-            Salir esta semana
+            Salir este mes
           </h2>
           <RouterLink to="/" class="s-panel__link">Índice</RouterLink>
         </div>

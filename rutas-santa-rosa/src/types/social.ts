@@ -1,8 +1,26 @@
 import type { CategoryId } from '@/data/categories'
 
-export type PostType = 'salida' | 'hallazgo' | 'nota'
+export type PostType = 'salida' | 'hallazgo' | 'reporte' | 'pregunta' | 'nota'
 
-export type FeedFilter = 'parati' | 'siguiendo' | 'salidas'
+export type FeedFilter = 'parati' | 'siguiendo' | 'salidas' | 'reportes'
+
+export type ReportStatusId =
+  | 'crecido'
+  | 'arbol'
+  | 'derrumbe'
+  | 'cerrado'
+  | 'resbaloso'
+  | 'despejado'
+
+export type ReportSeverity = 'info' | 'precaucion' | 'peligro'
+
+export interface PostReport {
+  status: ReportStatusId
+  severity: ReportSeverity
+  /** Ids de quienes confirmaron que el reporte sigue vigente. */
+  confirmations: string[]
+  updatedAt: string
+}
 
 export interface SocialUser {
   id: string
@@ -11,8 +29,8 @@ export interface SocialUser {
   bio: string
   /** Huellas acumuladas: definen el rango. */
   huellas: number
-  /** Huellas ganadas en la semana en curso: definen la liga. */
-  weeklyHuellas: number
+  /** Huellas ganadas en el mes en curso: definen la liga mensual. */
+  monthlyHuellas: number
   avatarColor: string
   joinedAt: string
   location: string
@@ -57,8 +75,14 @@ export interface Post {
   stats?: PostStats
   photos: PostPhoto[]
   createdAt: string
-  /** Ids de quienes dieron “bravo”. */
-  bravo: string[]
+  /** Ids de quienes marcaron la entrada como útil. */
+  useful: string[]
+  /** Huellas ya entregadas al autor por los “útil” de esta entrada. */
+  usefulPoints: number
+  /** Ids que ya generaron huellas; evita farmear quitando y repitiendo. */
+  usefulAwarded: string[]
+  /** Presente solo en publicaciones de tipo `reporte`. */
+  report?: PostReport
   comments: PostComment[]
   savedBy: string[]
   tags: string[]
@@ -81,7 +105,7 @@ export interface Challenge {
 
 export interface SocialNotification {
   id: string
-  kind: 'bravo' | 'comment' | 'follow' | 'rank' | 'challenge' | 'post'
+  kind: 'useful' | 'comment' | 'follow' | 'rank' | 'challenge' | 'post'
   text: string
   href?: string
   createdAt: string
@@ -96,6 +120,7 @@ export interface NewPostInput {
   placeId?: string
   photos: PostPhoto[]
   visibility: 'publico' | 'seguidores'
+  reportStatus?: ReportStatusId
 }
 
 export interface AddPostResult {

@@ -61,17 +61,24 @@ export const POINT_RULES: PointRule[] = [
   },
   {
     id: 'reporte',
-    label: 'Reporte verificado',
-    detail: 'Peligro o cambio confirmado.',
+    label: 'Reporte de estado',
+    detail: 'Creciente, árbol caído o paso cerrado.',
     points: 25,
-    cap: '3 por semana',
+    cap: '2 al día',
+  },
+  {
+    id: 'util',
+    label: 'Recibir un “Útil”',
+    detail: 'Alguien marca tu entrada como aporte.',
+    points: 2,
+    cap: '20 por entrada',
   },
   {
     id: 'reto',
-    label: 'Reto semanal',
-    detail: 'Al completar la meta.',
+    label: 'Reto del mes',
+    detail: 'Al completar la meta mensual.',
     points: 50,
-    cap: '3 por semana',
+    cap: 'según el reto',
   },
 ]
 
@@ -102,6 +109,8 @@ export interface ScorePostResult {
 const BASE: Record<PostType, number> = {
   salida: 40,
   hallazgo: 25,
+  reporte: 25,
+  pregunta: 20,
   nota: 15,
 }
 

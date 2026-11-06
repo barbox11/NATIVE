@@ -3,19 +3,22 @@ import { computed, ref } from 'vue'
 import {
   BadgeCheck,
   Bookmark,
-  Heart,
+  CircleCheck,
+  Lightbulb,
   MapPin,
   MessageCircle,
   Mountain,
   Ruler,
   Share2,
   Timer,
+  TriangleAlert,
 } from '@lucide/vue'
 import PostArt from '@/components/social/PostArt.vue'
 import RankBadge from '@/components/social/RankBadge.vue'
 import UserAvatar from '@/components/social/UserAvatar.vue'
 import { CATEGORY_META } from '@/data/categories'
 import { rankFor } from '@/data/ranks'
+import { reportStatusById } from '@/data/reports'
 import { ROUTES } from '@/data/routes'
 import { useSocialStore } from '@/stores/social'
 import { formatDecimal, formatDuration, formatNumber } from '@/utils/format'
@@ -26,7 +29,7 @@ const props = withDefaults(defineProps<{ post: Post; dense?: boolean }>(), { den
 
 const social = useSocialStore()
 const notice = ref('')
-const justBravo = ref(false)
+const justUseful = ref(false)
 let noticeTimer = 0
 
 const author = computed(() => social.userById(props.post.authorId))
@@ -37,10 +40,22 @@ const route = computed(() =>
 )
 const category = computed(() => CATEGORY_META[props.post.category])
 const saved = computed(() => social.isSaved(props.post))
-const bravoed = computed(() => social.isBravo(props.post))
+const usefuled = computed(() => social.isUseful(props.post))
+const reportMeta = computed(() =>
+  props.post.report ? reportStatusById(props.post.report.status) : undefined,
+)
+const reportConfirmed = computed(() =>
+  Boolean(props.post.report?.confirmations.includes(social.me.id)),
+)
 const typeLabel = computed(
   () =>
-    ({ salida: 'Salida', hallazgo: 'Hallazgo', nota: 'Nota de campo' })[props.post.type],
+    ({
+      salida: 'Salida',
+      hallazgo: 'Hallazgo',
+      reporte: 'Reporte',
+      pregunta: 'Pregunta',
+      nota: 'Nota de campo',
+    })[props.post.type],
 )
 const previewComments = computed(() => props.post.comments.slice(-2))
 const hasLongBody = computed(() => props.post.body.length > 240)
@@ -53,12 +68,31 @@ function announce(message: string) {
   }, 2600)
 }
 
-function toggleBravo() {
-  social.toggleBravo(props.post.id)
-  if (!bravoed.value) {
-    justBravo.value = true
-    window.setTimeout(() => (justBravo.value = false), 420)
+function toggleUseful() {
+  const result = social.toggleUseful(props.post.id)
+  if (!result.active) {
+    announce('Quitaste tu “Útil”.')
+    return
   }
+  justUseful.value = true
+  window.setTimeout(() => (justUseful.value = false), 420)
+  announce(
+    result.awarded > 0
+      ? 'Marcado como útil. +2 huellas para quien lo escribió.'
+      : result.capped
+        ? 'Marcado como útil. Esta entrada ya llegó al tope de huellas.'
+        : 'Marcado como útil.',
+  )
+}
+
+function toggleReport() {
+  const result = social.toggleReportConfirmation(props.post.id)
+  if (!result.ok) return
+  announce(
+    result.active
+      ? `Confirmado: sigue igual. ${result.count} personas lo respaldan.`
+      : 'Retiraste tu confirmación.',
+  )
 }
 
 function toggleSave() {
@@ -104,7 +138,12 @@ async function share() {
       </div>
 
       <RouterLink :to="href" class="post__open" :aria-label="`Abrir ${post.title}`">
-        <span class="post__cat" :style="{ '--cat': category.color }">
+        <span
+          class="post__cat"
+          :class="`post__cat--${category.pattern}`"
+          :style="{ '--cat': category.color }"
+        >
+          <svg class="post__cat-icon" viewBox="0 0 24 24" aria-hidden="true" v-html="category.iconSvg" />
           {{ category.short }}
         </span>
       </RouterLink>
@@ -127,6 +166,42 @@ async function share() {
       <span v-else>{{ post.location }}</span>
       <span v-if="post.visibility === 'seguidores'" class="post__private">Solo seguidores</span>
     </p>
+
+    <section
+      v-if="post.report && reportMeta"
+      class="report"
+      :class="`report--${post.report.severity}`"
+      :style="{ '--rep': reportMeta.color }"
+      :aria-label="`Reporte: ${reportMeta.label}`"
+    >
+      <div class="report__head">
+        <span class="report__seal">
+          <CircleCheck v-if="post.report.severity === 'info'" aria-hidden="true" />
+          <TriangleAlert v-else aria-hidden="true" />
+          {{ reportMeta.label }}
+        </span>
+        <time :datetime="post.report.updatedAt">Actualizado {{ timeAgo(post.report.updatedAt) }}</time>
+      </div>
+      <p class="report__advice">{{ reportMeta.advice }}</p>
+      <div class="report__foot">
+        <span>{{ post.report.confirmations.length }} confirmaciones</span>
+        <button
+          type="button"
+          class="report__confirm"
+          :class="{ 'is-on': reportConfirmed }"
+          :aria-pressed="reportConfirmed"
+          :disabled="post.authorId === social.me.id"
+          :title="
+            post.authorId === social.me.id
+              ? 'No puedes confirmar tu propio reporte'
+              : 'Confirma que el reporte sigue vigente'
+          "
+          @click="toggleReport"
+        >
+          {{ reportConfirmed ? 'Ya no lo confirmo' : 'Sigue igual' }}
+        </button>
+      </div>
+    </section>
 
     <RouterLink
       v-if="post.photos.length"
@@ -174,13 +249,15 @@ async function share() {
     <div class="post__actions">
       <button
         type="button"
-        class="act"
-        :class="{ 'is-on': bravoed, 'is-pop': justBravo }"
-        :aria-pressed="bravoed"
-        @click="toggleBravo"
+        class="act act--useful"
+        :class="{ 'is-on': usefuled, 'is-pop': justUseful }"
+        :aria-pressed="usefuled"
+        :disabled="post.authorId === social.me.id"
+        :title="post.authorId === social.me.id ? 'No puedes marcar tu propia entrada' : 'Aporta algo útil'"
+        @click="toggleUseful"
       >
-        <Heart aria-hidden="true" />
-        <span>{{ post.bravo.length || 'Bravo' }}</span>
+        <Lightbulb aria-hidden="true" />
+        <span>{{ post.useful.length || 'Útil' }}</span>
       </button>
 
       <RouterLink :to="href" class="act">
@@ -305,7 +382,9 @@ async function share() {
 }
 
 .post__cat {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 8px;
   border: 1px solid color-mix(in srgb, var(--cat) 26%, transparent);
   border-radius: 999px;
@@ -316,6 +395,31 @@ async function share() {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--cat) 82%, #14261c);
+}
+
+.post__cat-icon {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.post__cat--dash {
+  border-style: dashed;
+}
+
+.post__cat--dot {
+  border-style: dotted;
+}
+
+.post__cat--wave {
+  border-style: double;
+  border-width: 3px;
+  padding: 2px 6px;
 }
 
 .post__title {
@@ -381,6 +485,98 @@ async function share() {
   font-size: 7.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* Reporte de estado: fecha, vigencia y confirmaciones de la comunidad. */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  border: 1px solid color-mix(in srgb, var(--rep) 34%, transparent);
+  border-left: 3px solid var(--rep);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--rep) 7%, var(--color-card));
+}
+
+.report__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.report__seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rep) 82%, #14261c);
+}
+
+.report__seal svg {
+  width: 13px;
+  height: 13px;
+}
+
+.report__head time {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  color: var(--color-ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.report__advice {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--color-ink-soft);
+}
+
+.report__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed color-mix(in srgb, var(--rep) 26%, transparent);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-ink-mute);
+}
+
+.report__confirm {
+  height: 25px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--rep) 40%, transparent);
+  border-radius: 999px;
+  background: var(--color-card);
+  font-size: 9px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--rep) 86%, #14261c);
+}
+
+.report__confirm:hover {
+  background: color-mix(in srgb, var(--rep) 10%, var(--color-card));
+}
+
+.report__confirm.is-on {
+  background: var(--rep);
+  color: #fffdf7;
+}
+
+.report__confirm:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.report__confirm:disabled:hover {
+  background: var(--color-card);
 }
 
 .post__media {
@@ -558,12 +754,27 @@ async function share() {
   background: color-mix(in srgb, var(--color-clay-soft) 55%, transparent);
 }
 
+.act--useful.is-on {
+  color: var(--color-reward-ink);
+  background: var(--color-reward-soft);
+}
+
+.act:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.act:disabled:hover {
+  background: transparent;
+  color: var(--color-ink-mute);
+}
+
 .act.is-on svg {
   fill: currentColor;
 }
 
 .act.is-pop svg {
-  animation: bravo-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: useful-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
 .act--share {
@@ -608,7 +819,7 @@ async function share() {
   color: var(--color-moss-dark);
 }
 
-@keyframes bravo-pop {
+@keyframes useful-pop {
   0% {
     transform: scale(1);
   }

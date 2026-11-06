@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { isToday, isWithinDays, nextMonday, timeAgo, timeUntil } from './time'
+import {
+  isThisMonth,
+  isToday,
+  isWithinDays,
+  monthKey,
+  monthLabel,
+  nextMonday,
+  nextMonthStart,
+  timeAgo,
+  timeUntil,
+} from './time'
 
 const NOW = new Date('2026-11-06T12:00:00').getTime()
 const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString()
@@ -36,5 +46,22 @@ describe('tiempo relativo', () => {
     expect(monday.getHours()).toBe(0)
     expect(monday.getMinutes()).toBe(0)
     expect(monday.getTime()).toBeGreaterThan(new Date('2026-11-06T12:00:00').getTime())
+  })
+
+  it('identifica el mes local y su nombre legible', () => {
+    expect(monthKey('2026-11-06T12:00:00')).toBe('2026-11')
+    expect(monthLabel('2026-11')).toBe('noviembre 2026')
+    expect(isThisMonth('2026-11-01T08:00:00', NOW)).toBe(true)
+    expect(isThisMonth('2026-10-31T23:59:00', NOW)).toBe(false)
+  })
+
+  it('el próximo mes empieza el día 1 a las 00:00', () => {
+    const first = nextMonthStart(new Date('2026-11-06T12:00:00'))
+
+    expect(first.getFullYear()).toBe(2026)
+    expect(first.getMonth()).toBe(11)
+    expect(first.getDate()).toBe(1)
+    expect(first.getHours()).toBe(0)
+    expect(first.getMinutes()).toBe(0)
   })
 })

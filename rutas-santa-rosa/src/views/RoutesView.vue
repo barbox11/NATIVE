@@ -313,7 +313,7 @@ usePageMeta(() => ({
           <header class="community__head" v-reveal>
             <div>
               <p class="community__kicker">Comunidad · Bitácora compartida</p>
-              <h2 id="community-title">Lo que el territorio <em>contó esta semana.</em></h2>
+              <h2 id="community-title">Lo que el territorio <em>contó este mes.</em></h2>
             </div>
             <div class="community__aside">
               <p>
@@ -375,8 +375,8 @@ usePageMeta(() => ({
                 <dd>{{ formatNumber(social.globalStats.members) }}</dd>
               </div>
               <div>
-                <dt>Salidas esta semana</dt>
-                <dd>{{ formatNumber(social.globalStats.outingsWeek) }}</dd>
+                <dt>Salidas este mes</dt>
+                <dd>{{ formatNumber(social.globalStats.outingsMonth) }}</dd>
               </div>
               <div>
                 <dt>Entradas verificadas</dt>

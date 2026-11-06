@@ -1,17 +1,17 @@
 import type { Challenge, Post, SocialNotification, SocialUser } from '@/types/social'
+import { nextMonthStart } from '@/utils/time'
 
 export const CURRENT_USER_ID = 'me'
 
 const now = Date.now()
 const HOUR = 60 * 60 * 1000
-const DAY = 24 * HOUR
 
 function hoursAgo(hours: number): string {
   return new Date(now - hours * HOUR).toISOString()
 }
 
-function daysFromNow(days: number): string {
-  return new Date(now + days * DAY).toISOString()
+function monthEnd(): string {
+  return nextMonthStart(new Date(now)).toISOString()
 }
 
 export const SEED_USERS: SocialUser[] = [
@@ -21,7 +21,7 @@ export const SEED_USERS: SocialUser[] = [
     handle: 'explorador',
     bio: 'Camino despacio, miro mucho y vuelvo con una nota. Santa Rosa de Cabal.',
     huellas: 860,
-    weeklyHuellas: 145,
+    monthlyHuellas: 145,
     avatarColor: '#1f6f43',
     joinedAt: '2025-03-12T10:00:00.000Z',
     location: 'Santa Rosa de Cabal',
@@ -33,7 +33,7 @@ export const SEED_USERS: SocialUser[] = [
     handle: 'vale.niebla',
     bio: 'Biología, niebla y cámaras viejas. Reporto lo que el bosque me cuenta.',
     huellas: 2480,
-    weeklyHuellas: 320,
+    monthlyHuellas: 320,
     avatarColor: '#3f5a6b',
     joinedAt: '2024-08-02T10:00:00.000Z',
     location: 'Vereda Termales',
@@ -45,8 +45,8 @@ export const SEED_USERS: SocialUser[] = [
     handle: 'camilo.pedal',
     bio: 'Café antes que kilómetros. Ciclorrutas del Eje y destapado sin miedo.',
     huellas: 1510,
-    weeklyHuellas: 390,
-    avatarColor: '#c97b2e',
+    monthlyHuellas: 390,
+    avatarColor: '#d96a1f',
     joinedAt: '2024-11-18T10:00:00.000Z',
     location: 'Santa Rosa de Cabal',
     stats: { outings: 33, distanceKm: 1860, elevationGainM: 19700 },
@@ -57,7 +57,7 @@ export const SEED_USERS: SocialUser[] = [
     handle: 'andres.filo',
     bio: 'Filos, viento del sur y termo de tinto. Guía ocasional de amigos.',
     huellas: 1320,
-    weeklyHuellas: 260,
+    monthlyHuellas: 260,
     avatarColor: '#145230',
     joinedAt: '2024-06-21T10:00:00.000Z',
     location: 'Pereira',
@@ -69,7 +69,7 @@ export const SEED_USERS: SocialUser[] = [
     handle: 'mariana.agua',
     bio: 'Ríos, pozos y pasarelas. Siempre llevo bolsa para recoger basura ajena.',
     huellas: 980,
-    weeklyHuellas: 210,
+    monthlyHuellas: 210,
     avatarColor: '#0e7490',
     joinedAt: '2025-01-09T10:00:00.000Z',
     location: 'Vereda La Florida',
@@ -81,8 +81,8 @@ export const SEED_USERS: SocialUser[] = [
     handle: 'lachagra',
     bio: 'Colectivo de acampada y soberanía alimentaria en el filo. Fogón lento.',
     huellas: 3760,
-    weeklyHuellas: 180,
-    avatarColor: '#b4553a',
+    monthlyHuellas: 180,
+    avatarColor: '#7a4b2a',
     joinedAt: '2024-02-14T10:00:00.000Z',
     location: 'Vereda San Juan',
     stats: { outings: 57, distanceKm: 690.5, elevationGainM: 36200 },
@@ -93,7 +93,7 @@ export const SEED_USERS: SocialUser[] = [
     handle: 'nico.quebrada',
     bio: 'Arreglo senderos cuando nadie mira. Si ves una tabla nueva, fui yo.',
     huellas: 660,
-    weeklyHuellas: 120,
+    monthlyHuellas: 120,
     avatarColor: '#2f4654',
     joinedAt: '2025-04-03T10:00:00.000Z',
     location: 'Vereda El Español',
@@ -105,7 +105,7 @@ export const SEED_USERS: SocialUser[] = [
     handle: 'julian.pajaro',
     bio: 'Pajareo, niños y caminatas cortas. La montaña también es para ir despacio.',
     huellas: 310,
-    weeklyHuellas: 95,
+    monthlyHuellas: 95,
     avatarColor: '#8a4b12',
     joinedAt: '2025-06-17T10:00:00.000Z',
     location: 'Santa Rosa de Cabal',
@@ -117,7 +117,7 @@ export const SEED_USERS: SocialUser[] = [
     handle: 'sofia.musgo',
     bio: 'Aprendiendo a leer el mapa. Primera temporada de salidas sola.',
     huellas: 120,
-    weeklyHuellas: 40,
+    monthlyHuellas: 40,
     avatarColor: '#6b7a6d',
     joinedAt: '2026-09-28T10:00:00.000Z',
     location: 'Santa Rosa de Cabal',
@@ -141,7 +141,9 @@ export const SEED_POSTS: Post[] = [
       { id: 'ph02', alt: 'Cascada La Chorrera con caudal alto', seed: 47 },
     ],
     createdAt: hoursAgo(5),
-    bravo: ['u-andres', 'u-mariana', 'u-camilo', CURRENT_USER_ID, 'u-julian'],
+    useful: ['u-andres', 'u-mariana', 'u-camilo', CURRENT_USER_ID, 'u-julian'],
+    usefulPoints: 10,
+    usefulAwarded: ['u-andres', 'u-mariana', 'u-camilo', CURRENT_USER_ID, 'u-julian'],
     comments: [
       {
         id: 'c01',
@@ -173,7 +175,9 @@ export const SEED_POSTS: Post[] = [
     stats: { distanceKm: 30.8, elevationGainM: 640, durationMin: 205 },
     photos: [{ id: 'ph03', alt: 'Camino destapado entre cafetales', seed: 83 }],
     createdAt: hoursAgo(9),
-    bravo: ['u-andres', 'u-nicolas', 'u-lachagra', 'u-mariana'],
+    useful: ['u-andres', 'u-nicolas', 'u-lachagra', 'u-mariana'],
+    usefulPoints: 8,
+    usefulAwarded: ['u-andres', 'u-nicolas', 'u-lachagra', 'u-mariana'],
     comments: [
       {
         id: 'c03',
@@ -198,7 +202,9 @@ export const SEED_POSTS: Post[] = [
     location: 'Cascada La Chorrera',
     photos: [{ id: 'ph04', alt: 'Pasarela de madera reparada junto a la cascada', seed: 26 }],
     createdAt: hoursAgo(13),
-    bravo: ['u-valentina', 'u-sofia', 'u-julian', CURRENT_USER_ID],
+    useful: ['u-valentina', 'u-sofia', 'u-julian', CURRENT_USER_ID],
+    usefulPoints: 8,
+    usefulAwarded: ['u-valentina', 'u-sofia', 'u-julian', CURRENT_USER_ID],
     comments: [
       {
         id: 'c04',
@@ -227,7 +233,9 @@ export const SEED_POSTS: Post[] = [
       { id: 'ph06', alt: 'Refugio de lona entre los árboles', seed: 92 },
     ],
     createdAt: hoursAgo(28),
-    bravo: ['u-valentina', 'u-mariana', 'u-camilo', 'u-andres', 'u-nicolas', CURRENT_USER_ID],
+    useful: ['u-valentina', 'u-mariana', 'u-camilo', 'u-andres', 'u-nicolas', CURRENT_USER_ID],
+    usefulPoints: 12,
+    usefulAwarded: ['u-valentina', 'u-mariana', 'u-camilo', 'u-andres', 'u-nicolas', CURRENT_USER_ID],
     comments: [
       {
         id: 'c05',
@@ -259,7 +267,9 @@ export const SEED_POSTS: Post[] = [
     stats: { distanceKm: 15.4, elevationGainM: 880, durationMin: 360 },
     photos: [{ id: 'ph07', alt: 'Filo de montaña con nubes bajas', seed: 8 }],
     createdAt: hoursAgo(34),
-    bravo: ['u-valentina', 'u-camilo', 'u-lachagra', 'u-mariana'],
+    useful: ['u-valentina', 'u-camilo', 'u-lachagra', 'u-mariana'],
+    usefulPoints: 8,
+    usefulAwarded: ['u-valentina', 'u-camilo', 'u-lachagra', 'u-mariana'],
     comments: [],
     savedBy: [],
     tags: ['Sendero', 'Viento', 'Difícil'],
@@ -277,7 +287,9 @@ export const SEED_POSTS: Post[] = [
     location: 'Termales de Santa Rosa',
     photos: [{ id: 'ph08', alt: 'Niños junto a una poza termal', seed: 33 }],
     createdAt: hoursAgo(51),
-    bravo: ['u-sofia', 'u-mariana', 'u-valentina', CURRENT_USER_ID],
+    useful: ['u-sofia', 'u-mariana', 'u-valentina', CURRENT_USER_ID],
+    usefulPoints: 8,
+    usefulAwarded: ['u-sofia', 'u-mariana', 'u-valentina', CURRENT_USER_ID],
     comments: [
       {
         id: 'c07',
@@ -303,7 +315,9 @@ export const SEED_POSTS: Post[] = [
     stats: { distanceKm: 7.1, elevationGainM: 280, durationMin: 150 },
     photos: [{ id: 'ph09', alt: 'Río entre piedras y vegetación', seed: 18 }],
     createdAt: hoursAgo(58),
-    bravo: ['u-valentina', 'u-mariana', 'u-lachagra', 'u-andres', CURRENT_USER_ID],
+    useful: ['u-valentina', 'u-mariana', 'u-lachagra', 'u-andres', CURRENT_USER_ID],
+    usefulPoints: 10,
+    usefulAwarded: ['u-valentina', 'u-mariana', 'u-lachagra', 'u-andres', CURRENT_USER_ID],
     comments: [
       {
         id: 'c08',
@@ -334,7 +348,9 @@ export const SEED_POSTS: Post[] = [
     location: 'Mirador Alto de la Cruz',
     photos: [{ id: 'ph10', alt: 'Escalón de madera en un sendero de montaña', seed: 71 }],
     createdAt: hoursAgo(76),
-    bravo: ['u-andres', 'u-valentina', 'u-julian', 'u-camilo'],
+    useful: ['u-andres', 'u-valentina', 'u-julian', 'u-camilo'],
+    usefulPoints: 8,
+    usefulAwarded: ['u-andres', 'u-valentina', 'u-julian', 'u-camilo'],
     comments: [
       {
         id: 'c10',
@@ -360,7 +376,9 @@ export const SEED_POSTS: Post[] = [
     stats: { distanceKm: 9.2, elevationGainM: 380, durationMin: 195 },
     photos: [{ id: 'ph11', alt: 'Río Otún después de la lluvia', seed: 54 }],
     createdAt: hoursAgo(96),
-    bravo: ['u-valentina', 'u-mariana', 'u-sofia'],
+    useful: ['u-valentina', 'u-mariana', 'u-sofia'],
+    usefulPoints: 6,
+    usefulAwarded: ['u-valentina', 'u-mariana', 'u-sofia'],
     comments: [
       {
         id: 'c11',
@@ -385,10 +403,72 @@ export const SEED_POSTS: Post[] = [
     location: 'Sendero Bosque de Niebla',
     photos: [],
     createdAt: hoursAgo(140),
-    bravo: ['u-julian', 'u-sofia'],
+    useful: ['u-julian', 'u-sofia'],
+    usefulPoints: 4,
+    usefulAwarded: ['u-julian', 'u-sofia'],
     comments: [],
     savedBy: [],
     tags: ['Nota', 'Basura', 'Familia'],
+    verified: false,
+    visibility: 'publico',
+  },
+  {
+    id: 'p11',
+    authorId: 'u-valentina',
+    type: 'reporte',
+    title: 'El río subió y tapó el paso de piedras',
+    body: 'Con la lluvia de anoche, La Chorrera viene con más caudal del normal. El paso de piedras que cruza hacia el pozo alto quedó bajo el agua y la corriente empuja. Hoy no lo pasé: preferí devolverme. Si alguien va con niños, mejor quedarse en la pasarela baja.',
+    category: 'rio',
+    placeId: 'cascada-la-chorrera',
+    location: 'Cascada La Chorrera',
+    photos: [{ id: 'ph12', alt: 'Río crecido en el paso de piedras', seed: 101 }],
+    createdAt: hoursAgo(2),
+    useful: ['u-mariana', 'u-andres', 'u-lachagra'],
+    usefulPoints: 6,
+    usefulAwarded: ['u-mariana', 'u-andres', 'u-lachagra'],
+    report: {
+      status: 'crecido',
+      severity: 'peligro',
+      confirmations: ['u-mariana', 'u-andres', 'u-lachagra'],
+      updatedAt: hoursAgo(1),
+    },
+    comments: [
+      {
+        id: 'c12',
+        authorId: 'u-mariana',
+        body: 'Confirmo. Pasé a las 7:00 y el agua llegaba a la rodilla en el paso.',
+        createdAt: hoursAgo(1),
+      },
+    ],
+    savedBy: [CURRENT_USER_ID],
+    tags: ['Río', 'Creciente', 'Precaución'],
+    verified: true,
+    visibility: 'publico',
+  },
+  {
+    id: 'p12',
+    authorId: 'u-sofia',
+    type: 'pregunta',
+    title: '¿Se puede subir a La Florida sin 4x4?',
+    body: 'Quiero ir el sábado con una amiga, pero no tenemos camioneta. ¿La última parte de la carretera está muy fea? ¿Se puede dejar el carro abajo y caminar? Cualquier dato de quien haya subido este mes me sirve.',
+    category: 'acampada',
+    placeId: 'acampada-la-florida',
+    location: 'Zona de Acampada La Florida',
+    photos: [],
+    createdAt: hoursAgo(6),
+    useful: ['u-lachagra', 'u-mariana'],
+    usefulPoints: 4,
+    usefulAwarded: ['u-lachagra', 'u-mariana'],
+    comments: [
+      {
+        id: 'c13',
+        authorId: 'u-lachagra',
+        body: 'Subimos la semana pasada en un carro alto. La última curva está buena, pero si llueve se pone complicada. Deja el carro en la escuela y camina 25 minutos.',
+        createdAt: hoursAgo(4),
+      },
+    ],
+    savedBy: [CURRENT_USER_ID],
+    tags: ['Acampada', 'Acceso', 'Pregunta'],
     verified: false,
     visibility: 'publico',
   },
@@ -398,25 +478,25 @@ export const SEED_CHALLENGES: Challenge[] = [
   {
     id: 'ch1',
     title: 'Tres salidas, tres veredas',
-    description: 'Registra tres salidas en veredas distintas esta semana.',
+    description: 'Registra tres salidas en veredas distintas este mes.',
     target: 3,
     current: 1,
     unit: 'salidas',
     rewardPoints: 50,
     rewardLabel: '+50 huellas y sello de temporada',
-    endsAt: daysFromNow(3),
+    endsAt: monthEnd(),
     claimed: false,
   },
   {
     id: 'ch2',
     title: 'Cien kilómetros',
-    description: 'Suma 100 km entre todas tus salidas de la semana.',
+    description: 'Suma 100 km entre todas tus salidas del mes.',
     target: 100,
     current: 42,
     unit: 'km',
     rewardPoints: 50,
     rewardLabel: '+50 huellas',
-    endsAt: daysFromNow(3),
+    endsAt: monthEnd(),
     claimed: false,
   },
   {
@@ -428,19 +508,19 @@ export const SEED_CHALLENGES: Challenge[] = [
     unit: 'fotos',
     rewardPoints: 30,
     rewardLabel: '+30 huellas',
-    endsAt: daysFromNow(3),
+    endsAt: monthEnd(),
     claimed: false,
   },
   {
     id: 'ch4',
     title: 'Ojo de baquiano',
-    description: 'Reporta un peligro o un cambio de sendero verificado.',
+    description: 'Reporta un cambio de sendero o un peligro real.',
     target: 1,
-    current: 1,
+    current: 0,
     unit: 'reportes',
     rewardPoints: 40,
     rewardLabel: '+40 huellas y mención',
-    endsAt: daysFromNow(3),
+    endsAt: monthEnd(),
     claimed: false,
   },
 ]
@@ -448,8 +528,8 @@ export const SEED_CHALLENGES: Challenge[] = [
 export const SEED_NOTIFICATIONS: SocialNotification[] = [
   {
     id: 'n01',
-    kind: 'bravo',
-    text: 'Valentina Restrepo y 3 personas más dieron bravo a tu salida del Otún.',
+    kind: 'useful',
+    text: 'Valentina Restrepo y 3 personas más marcaron como útil tu salida del Otún.',
     href: '/comunidad/p09',
     createdAt: hoursAgo(2),
     read: false,
@@ -478,10 +558,19 @@ export const SEED_NOTIFICATIONS: SocialNotification[] = [
     createdAt: hoursAgo(18),
     read: true,
   },
+  {
+    id: 'n05',
+    kind: 'post',
+    text: 'Valentina reportó una creciente en La Chorrera. Tres personas ya lo confirmaron.',
+    href: '/comunidad/p11',
+    createdAt: hoursAgo(1),
+    read: false,
+  },
 ]
 
 export const FEED_TABS = [
   { id: 'parati', label: 'Para ti' },
   { id: 'siguiendo', label: 'Siguiendo' },
   { id: 'salidas', label: 'Salidas' },
+  { id: 'reportes', label: 'Reportes' },
 ] as const

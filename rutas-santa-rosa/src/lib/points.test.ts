@@ -79,4 +79,24 @@ describe('scorePost', () => {
 
     expect(nota.total).toBe(15)
   })
+
+  it('un reporte de estado y una pregunta usan sus bases propias', () => {
+    const reporte = scorePost({
+      type: 'reporte',
+      body: '',
+      photos: 0,
+      isNewRoute: false,
+      dailyCount: 0,
+    })
+    const pregunta = scorePost({
+      type: 'pregunta',
+      body: '',
+      photos: 0,
+      isNewRoute: false,
+      dailyCount: 0,
+    })
+
+    expect(reporte.total).toBe(25)
+    expect(pregunta.total).toBe(20)
+  })
 })
