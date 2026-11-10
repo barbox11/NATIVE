@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import { Bird, Crown, Leaf, MountainSnow, Sprout, TreeDeciduous, Trees } from '@lucide/vue'
+import {
+  BadgeCheck,
+  Compass,
+  Crown,
+  Footprints,
+  Mountain,
+  PawPrint,
+  Sprout,
+  Trees,
+} from '@lucide/vue'
 import type { Rank, RankIcon } from '@/data/ranks'
 
 withDefaults(
@@ -14,11 +23,12 @@ withDefaults(
 
 const ICONS: Record<RankIcon, Component> = {
   sprout: Sprout,
-  leaf: Leaf,
+  footprints: Footprints,
+  compass: Compass,
+  paw: PawPrint,
+  mountain: Mountain,
   trees: Trees,
-  roble: TreeDeciduous,
-  bird: Bird,
-  paramo: MountainSnow,
+  badge: BadgeCheck,
   crown: Crown,
 }
 </script>

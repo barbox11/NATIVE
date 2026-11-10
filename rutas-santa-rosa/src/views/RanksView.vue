@@ -2,15 +2,16 @@
 import { computed, ref, type Component } from 'vue'
 import {
   Award,
-  Bird,
+  BadgeCheck,
   Check,
+  Compass,
   Crown,
+  Footprints,
   Gift,
-  Leaf,
-  MountainSnow,
+  Mountain,
+  PawPrint,
   Sparkles,
   Sprout,
-  TreeDeciduous,
   Trees,
 } from '@lucide/vue'
 import RankBadge from '@/components/social/RankBadge.vue'
@@ -28,16 +29,17 @@ const notice = ref('')
 usePageMeta(() => ({
   title: 'Rangos y recompensas',
   description:
-    'Los siete rangos de NATIVE: musgo, helecho, guadual, roble, cóndor, páramo y cumbre. Capacidades, umbrales de huellas y recompensas de cada nivel.',
+    'Los ocho rangos de NATIVE: Semilla, Caminante, Explorador, Rastreador, Guía de Montaña, Guardián del Bosque, Baquiano y Leyenda de Santa Rosa. Capacidades, umbrales de huellas y recompensas de cada nivel.',
 }))
 
 const ICONS: Record<RankIcon, Component> = {
   sprout: Sprout,
-  leaf: Leaf,
+  footprints: Footprints,
+  compass: Compass,
+  paw: PawPrint,
+  mountain: Mountain,
   trees: Trees,
-  roble: TreeDeciduous,
-  bird: Bird,
-  paramo: MountainSnow,
+  badge: BadgeCheck,
   crown: Crown,
 }
 
@@ -86,7 +88,7 @@ function claim(rank: Rank) {
   <SocialShell>
     <section class="hero">
       <div class="hero__copy">
-        <p class="s-kicker">El altímetro · Siete ecosistemas</p>
+        <p class="s-kicker">El altímetro · Ocho niveles</p>
         <h1>Sube de rango sin <em>inventar el camino.</em></h1>
         <p class="hero__lede">
           Las huellas se ganan caminando, reportando y contando lo que viste. No se compran
@@ -123,7 +125,7 @@ function claim(rank: Rank) {
             Faltan <strong>{{ formatNumber(social.myProgress.remaining) }}</strong> huellas para
             {{ social.myProgress.next.name }}
           </template>
-          <template v-else>Estás en la cima del sistema.</template>
+          <template v-else>Estás en el rango más alto.</template>
         </p>
         <div v-if="social.myProgress.next" class="altitude__next">
           <span>Próxima recompensa</span>
@@ -132,12 +134,12 @@ function claim(rank: Rank) {
         </div>
         <div v-else class="altitude__next">
           <span>Rango máximo</span>
-          <strong>Ya estás en la cumbre.</strong>
+          <strong>Eres {{ social.myRank.name }}.</strong>
         </div>
       </aside>
     </section>
 
-    <nav class="strip" aria-label="Los siete rangos">
+    <nav class="strip" aria-label="Los ocho rangos">
       <RouterLink
         v-for="rank in RANKS"
         :key="rank.id"
@@ -159,7 +161,7 @@ function claim(rank: Rank) {
 
     <section class="list" aria-labelledby="rangos-title">
       <header class="list__head">
-        <h2 id="rangos-title">Los siete rangos</h2>
+        <h2 id="rangos-title">Los ocho rangos</h2>
         <p>Los umbrales son acumulados y nunca bajan por inactividad.</p>
       </header>
 
@@ -472,7 +474,7 @@ function claim(rank: Rank) {
 
 .strip {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 2px;
   margin: 20px 0 30px;
   padding: 0;
@@ -527,10 +529,14 @@ function claim(rank: Rank) {
 }
 
 .strip__name {
+  display: block;
+  min-height: 2.3em;
   font-size: 10px;
   font-weight: 600;
+  text-align: center;
+  line-height: 1.15;
+  text-wrap: balance;
   color: var(--color-ink-soft);
-  white-space: nowrap;
 }
 
 .strip__step.is-current .strip__name {

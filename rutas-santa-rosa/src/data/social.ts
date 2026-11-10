@@ -1,10 +1,13 @@
 import type { Challenge, Post, SocialNotification, SocialUser } from '@/types/social'
+import { nextRankFor } from '@/data/ranks'
 import { nextMonthStart } from '@/utils/time'
 
 export const CURRENT_USER_ID = 'me'
 
 const now = Date.now()
 const HOUR = 60 * 60 * 1000
+const SEED_HUELLAS = 860
+const seedNextRank = nextRankFor(SEED_HUELLAS)
 
 function hoursAgo(hours: number): string {
   return new Date(now - hours * HOUR).toISOString()
@@ -20,7 +23,7 @@ export const SEED_USERS: SocialUser[] = [
     name: 'Explorador NATIVE',
     handle: 'explorador',
     bio: 'Camino despacio, miro mucho y vuelvo con una nota. Santa Rosa de Cabal.',
-    huellas: 860,
+    huellas: SEED_HUELLAS,
     monthlyHuellas: 145,
     avatarColor: '#1f6f43',
     joinedAt: '2025-03-12T10:00:00.000Z',
@@ -545,7 +548,9 @@ export const SEED_NOTIFICATIONS: SocialNotification[] = [
   {
     id: 'n03',
     kind: 'rank',
-    text: 'Estás a 40 huellas de subir a Roble. Una salida más y lo logras.',
+    text: seedNextRank
+      ? `Estás a ${seedNextRank.min - SEED_HUELLAS} huellas de subir a ${seedNextRank.name}. Cada salida cuenta.`
+      : 'Estás en el rango más alto de la comunidad.',
     href: '/rangos',
     createdAt: hoursAgo(9),
     read: false,

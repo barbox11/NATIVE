@@ -4,7 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowUpRight,
   Award,
+  BadgeCheck,
   Camera,
+  Compass,
   Crown,
   Footprints,
   MapPin,
@@ -63,6 +65,8 @@ const BADGE_ICONS: Record<string, Component> = {
   camera: Camera,
   pen: Pencil,
   mountain: Mountain,
+  compass: Compass,
+  badge: BadgeCheck,
   crown: Crown,
 }
 
@@ -83,8 +87,8 @@ const badges = computed(() => {
   if (own.some((post) => post.photos.length > 0)) {
     list.push({ id: 'foto', label: 'Fotógrafo', detail: 'Compartió fotos de campo', icon: 'camera' })
   }
-  if (rank.value.index >= 4) {
-    list.push({ id: 'roble', label: rank.value.name, detail: 'Rango alcanzado', icon: 'mountain' })
+  if (rank.value.index >= 3) {
+    list.push({ id: 'rango', label: rank.value.name, detail: 'Rango alcanzado', icon: 'mountain' })
   }
   return list
 })

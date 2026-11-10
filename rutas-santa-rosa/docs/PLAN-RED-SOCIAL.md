@@ -65,7 +65,7 @@ Navegación móvil (solo secciones sociales): Inicio · Comunidad · Publicar (c
 | `/comunidad/:id` | Ficha de publicación | Fotos, comentarios completos, ruta asociada |
 | `/publicar` | Nueva entrada | Salida, hallazgo, reporte, pregunta o nota; fotos, ruta, privacidad |
 | `/liga` | Liga mensual | Podio, tabla, retos activos y premios |
-| `/rangos` | Altímetro de rangos | Los 7 rangos, requisitos, recompensas y estado |
+| `/rangos` | Altímetro de rangos | Los 8 rangos, requisitos, recompensas y estado |
 | `/perfil/:handle` | Perfil | Portada, estadísticas, rango, publicaciones e insignias |
 
 ## 4. Flujos principales
@@ -75,7 +75,7 @@ Navegación móvil (solo secciones sociales): Inicio · Comunidad · Publicar (c
 1. El usuario entra desde la guía y ve “Comunidad”.
 2. Se crea un perfil local con nombre, handle y biografía.
 3. Elige su primera ruta o lugar favorito.
-4. Recibe el rango **Musgo** y 3 misiones de bienvenida:
+4. Recibe el rango **Semilla** y 3 misiones de bienvenida:
    guardar una ruta, registrar una salida y comentar una publicación.
 
 ### 4.2 Registrar una salida
@@ -84,7 +84,7 @@ Navegación móvil (solo secciones sociales): Inicio · Comunidad · Publicar (c
 2. Elige tipo: salida, hallazgo, reporte, pregunta o nota.
 3. Selecciona ruta del catálogo (o lugar para un hallazgo).
 4. La app precarga distancia, desnivel, duración y dificultad.
-5. Añade título, relato, hasta 3 fotos (6 desde Roble) y visibilidad.
+5. Añade título, relato, hasta 5 fotos y visibilidad.
 6. Publica: recibe huellas, puede subir de rango y aparece en el feed.
 7. Si no hay señal, la entrada queda en cola local y se publica al volver.
 
@@ -99,7 +99,8 @@ Navegación móvil (solo secciones sociales): Inicio · Comunidad · Publicar (c
 
 ### 4.4 Validación comunitaria
 
-- Desde **Cóndor** se puede verificar una salida o un reporte de peligro.
+- Desde **Guía de Montaña** se puede votar en correcciones de la comunidad.
+- Desde **Guardián del Bosque** se puede ayudar a moderar.
 - La verificación requiere ruta, datos y al menos una foto.
 - La comunidad puede confirmar o desmentir un reporte; la reputación pesa.
 - Un reporte verificado otorga huellas extra y aparece en el mapa.
@@ -121,7 +122,7 @@ Navegación móvil (solo secciones sociales): Inicio · Comunidad · Publicar (c
 ### 4.7 Moderación
 
 - Cualquier usuario reporta publicaciones, comentarios o lugares.
-- Desde Páramo se atiende la cola: aprobar, ocultar, pedir edición o expulsar.
+- Desde Guardián del Bosque se ayuda a moderar la cola: aprobar, ocultar, pedir edición o expulsar.
 - Las decisiones quedan registradas con motivo y fecha.
 - Los reportes falsos repetidos restan huellas.
 
@@ -174,29 +175,31 @@ se canjean por dinero.** Solo se ganan con actividad verificada.
 
 ## 6. Rangos
 
-Siete niveles con nombres de ecosistema y altitud. Los umbrales son acumulados.
+Ocho niveles de camino, de Semilla a Leyenda de Santa Rosa. Los umbrales son acumulados.
 
 | # | Rango | Desde | Color | Promesa |
 | --- | --- | ---: | --- | --- |
-| 1 | Musgo | 0 | Verde apagado | Empezar a cubrir la piedra |
-| 2 | Helecho | 150 | Musgo | Publicar y conversar |
-| 3 | Guadual | 400 | Río | Coleccionar y narrar |
-| 4 | Roble | 900 | Ámbar | Proponer y editar |
-| 5 | Cóndor | 1.800 | Arcilla | Verificar y convocar |
-| 6 | Páramo | 3.200 | Pizarra | Cuidar la comunidad |
-| 7 | Cumbre | 6.000 | Oro | Representar a NATIVE |
+| 1 | Semilla | 0 | Tierra clara | Empezar bajo la hojarasca |
+| 2 | Caminante | 100 | Verde seco | Reconocer el ritmo del sendero |
+| 3 | Explorador | 500 | Verde | Buscar lo que el mapa no dice |
+| 4 | Rastreador | 1.500 | Río | Leer el terreno antes de pisarlo |
+| 5 | Guía de Montaña | 4.000 | Ámbar | Caminar con la experiencia propia |
+| 6 | Guardián del Bosque | 8.000 | Verde profundo | Cuidar el camino y a quienes lo recorren |
+| 7 | Baquiano | 15.000 | Arcilla | Orientar a la comunidad |
+| 8 | Leyenda de Santa Rosa | 30.000 | Oro | Hacer parte del territorio |
 
 ### 6.1 Recompensas por rango
 
 | Rango | Capacidades | Recompensa |
 | --- | --- | --- |
-| Musgo | Perfil, guardar rutas y lugares, feed, 1 foto | Sello digital de bienvenida |
-| Helecho | Publicar salidas y hallazgos, comentar, 3 fotos, reacciones | Plantilla de bitácora PDF |
-| Guadual | Colecciones, historias 24 h, mapa de huellas | Insignia + tema “musgo” |
-| Roble | Proponer rutas, 6 fotos, tema noche, editar 24 h | 10 % en café aliado |
-| Cóndor | Verificar salidas, destacar 1/mes, crear quedadas | Parche bordado + prioridad en quedadas |
-| Páramo | Moderar reportes, rutas privadas, embajador | Salida guiada anual + 20 % camping aliado |
-| Cumbre | Consejo NATIVE, acceso beta, mención en portada | Kit de campo + parche de cumbre |
+| Semilla | Perfil, bitácora, marco de avatar básico, 1 foto | Marco de avatar básico |
+| Caminante | Insignia, hasta 5 fotos por reseña, comentar y guardar | Insignia Caminante |
+| Explorador | Color de nombre verde, crear quedadas, 5 fotos | Nombre en verde |
+| Rastreador | Marco de avatar plateado, crear grupos, acceso anticipado | Marco plateado |
+| Guía de Montaña | Rutas aprobadas más rápido, voto en correcciones | Sello Guía de Montaña |
+| Guardián del Bosque | Ayudar a moderar, camiseta o recuerdo físico | Camiseta o recuerdo físico |
+| Baquiano | Sello de guía local verificado, descuentos con aliados | Sello + descuentos |
+| Leyenda de Santa Rosa | Muro de honor, nombre en un sitio de la ruta o portada, experiencia gratis | Muro de honor |
 
 > Las recompensas físicas y los descuentos dependen de convenios locales. En el
 > frontend se muestran como “por canjear” o “próximamente” hasta que existan.

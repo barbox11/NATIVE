@@ -86,9 +86,7 @@ const TYPES: Array<{ id: PostType; label: string; desc: string; icon: typeof Foo
   },
 ]
 
-const maxPhotos = computed(() =>
-  social.myRank.index >= 4 ? 6 : social.myRank.index >= 2 ? 3 : 1,
-)
+const maxPhotos = computed(() => (social.myRank.index >= 2 ? 5 : 1))
 const selectedRoute = computed(() => {
   if (
     type.value === 'salida' ||

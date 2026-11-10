@@ -52,7 +52,7 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
         Faltan <strong>{{ formatNumber(progress.remaining) }}</strong> huellas para
         {{ progress.next.name }}
       </span>
-      <span v-else>Estás en la cumbre del sistema.</span>
+      <span v-else>Estás en el rango más alto.</span>
       <RouterLink v-if="link && tone === 'paper'" to="/rangos" class="rp__link">
         Ver recompensas
       </RouterLink>

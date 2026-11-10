@@ -400,19 +400,35 @@ export const useSocialStore = defineStore('social', () => {
         icon: 'mountain',
       })
     }
-    if (myRank.value.index >= 4) {
+    if (myRank.value.index >= 3) {
       badges.push({
-        id: 'roble',
-        label: 'Roble',
-        detail: 'Alcanzaste el cuarto rango',
-        icon: 'mountain',
+        id: 'explorador',
+        label: 'Explorador',
+        detail: 'Alcanzaste el tercer rango',
+        icon: 'compass',
       })
     }
     if (myRank.value.index >= 5) {
       badges.push({
-        id: 'condor',
-        label: 'Cóndor',
+        id: 'guia',
+        label: 'Guía de Montaña',
         detail: 'Alcanzaste el quinto rango',
+        icon: 'mountain',
+      })
+    }
+    if (myRank.value.index >= 7) {
+      badges.push({
+        id: 'baquiano',
+        label: 'Baquiano',
+        detail: 'Alcanzaste el séptimo rango',
+        icon: 'badge',
+      })
+    }
+    if (myRank.value.index >= 8) {
+      badges.push({
+        id: 'leyenda',
+        label: 'Leyenda de Santa Rosa',
+        detail: 'Alcanzaste el rango más alto',
         icon: 'crown',
       })
     }
