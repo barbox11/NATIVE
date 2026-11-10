@@ -347,20 +347,20 @@ const rules = [
 
 .podium__spot--1 .podium__base {
   height: 86px;
-  background: linear-gradient(180deg, #f4e8c8, #e8d3a0);
-  color: #7a5a10;
+  background: linear-gradient(180deg, #d8eeee, #a9d8d6);
+  color: #056464;
 }
 
 .podium__spot--2 .podium__base {
   height: 64px;
-  background: linear-gradient(180deg, #e9ece4, #d7ddd3);
-  color: #4c5b4e;
+  background: linear-gradient(180deg, #e6e9e9, #cfd4d4);
+  color: #4c5151;
 }
 
 .podium__spot--3 .podium__base {
   height: 48px;
-  background: linear-gradient(180deg, #f3e2da, #e6cec2);
-  color: #8c4430;
+  background: linear-gradient(180deg, #fde3df, #f3c4b9);
+  color: #b93b2c;
 }
 
 .podium__base span {
@@ -638,8 +638,8 @@ const rules = [
 }
 
 .prizes__icon--gold {
-  background: #f4e8c8;
-  color: #7a5a10;
+  background: #d8eeee;
+  color: #056464;
 }
 
 .prizes__icon svg {

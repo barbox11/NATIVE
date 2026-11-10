@@ -36,9 +36,10 @@ La red social vive dentro del mismo sistema que la guía: papel cálido, tinta v
 tipografía editorial y trazos topográficos. Lo nuevo es la capa de **club de cumbre**:
 sellos, pasaportes, fichas, cintas y marcas de altitud.
 
-- **Paleta base:** papel `#f4f1e8`, tinta `#14261c`, musgo `#1f6f43`, río `#0e7490`,
-  ámbar `#c97b2e`, arcilla `#b4553a`.
-- **Nuevos acentos de rango:** oro de cumbre `#b8871f`, pizarra de páramo `#3f5a6b`.
+- **Paleta base:** papel `#fffefe`, tarjeta `#f8f5f2`, tinta `#232323`, turquesa `#078080`
+  y coral `#f45d48`.
+- **Acentos de rango:** tierra `#8a7a68`, pizarra `#6d7171`, río `#2f6f7f`, verde profundo
+  `#14514f`, arcilla `#b8462f` y carbón `#232323`.
 - **Tipografía:** Fraunces para titulares y notas manuscritas; IBM Plex Mono para
   datos, fechas y coordenadas; Plus Jakarta Sans para interfaz.
 - **Motivos:** ficha de campo, sello de verificación, cinta washi, borde perforado,
@@ -180,13 +181,13 @@ Ocho niveles de camino, de Semilla a Leyenda de Santa Rosa. Los umbrales son acu
 | # | Rango | Desde | Color | Promesa |
 | --- | --- | ---: | --- | --- |
 | 1 | Semilla | 0 | Tierra clara | Empezar bajo la hojarasca |
-| 2 | Caminante | 100 | Verde seco | Reconocer el ritmo del sendero |
-| 3 | Explorador | 500 | Verde | Buscar lo que el mapa no dice |
+| 2 | Caminante | 100 | Pizarra | Reconocer el ritmo del sendero |
+| 3 | Explorador | 500 | Turquesa | Buscar lo que el mapa no dice |
 | 4 | Rastreador | 1.500 | Río | Leer el terreno antes de pisarlo |
-| 5 | Guía de Montaña | 4.000 | Ámbar | Caminar con la experiencia propia |
+| 5 | Guía de Montaña | 4.000 | Coral | Caminar con la experiencia propia |
 | 6 | Guardián del Bosque | 8.000 | Verde profundo | Cuidar el camino y a quienes lo recorren |
 | 7 | Baquiano | 15.000 | Arcilla | Orientar a la comunidad |
-| 8 | Leyenda de Santa Rosa | 30.000 | Oro | Hacer parte del territorio |
+| 8 | Leyenda de Santa Rosa | 30.000 | Carbón | Hacer parte del territorio |
 
 ### 6.1 Recompensas por rango
 

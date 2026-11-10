@@ -22,7 +22,7 @@ const initials = computed(() => {
 const style = computed(() => ({
   width: `${props.size}px`,
   height: `${props.size}px`,
-  background: `linear-gradient(150deg, ${props.user.avatarColor} 0%, color-mix(in srgb, ${props.user.avatarColor} 62%, #0a1912) 100%)`,
+  background: `linear-gradient(150deg, ${props.user.avatarColor} 0%, color-mix(in srgb, ${props.user.avatarColor} 62%, #1b1b1b) 100%)`,
   fontSize: `${Math.max(9, Math.round(props.size * 0.34))}px`,
 }))
 </script>
@@ -59,7 +59,7 @@ const style = computed(() => ({
 .avatar__topo {
   position: absolute;
   inset: 12%;
-  border: 1px solid rgba(244, 241, 232, 0.28);
+  border: 1px solid rgba(255, 254, 254, 0.28);
   border-radius: 999px;
   clip-path: polygon(0 55%, 100% 0, 100% 100%, 0 100%);
 }

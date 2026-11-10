@@ -521,7 +521,7 @@ function submitComment() {
   border: 1px solid var(--color-line);
   border-radius: 20px;
   background: var(--color-card);
-  box-shadow: 0 22px 54px -46px rgba(20, 38, 28, 0.6);
+  box-shadow: 0 22px 54px -46px rgba(35, 35, 35, 0.6);
 }
 
 .entry__head {
@@ -676,7 +676,7 @@ function submitComment() {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--rep) 82%, #14261c);
+  color: color-mix(in srgb, var(--rep) 82%, #232323);
 }
 
 .report__seal svg {
@@ -718,7 +718,7 @@ function submitComment() {
   background: var(--color-card);
   font-size: 9.5px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--rep) 86%, #14261c);
+  color: color-mix(in srgb, var(--rep) 86%, #232323);
 }
 
 .report__confirm:hover {
@@ -727,7 +727,7 @@ function submitComment() {
 
 .report__confirm.is-on {
   background: var(--rep);
-  color: #fffdf7;
+  color: #f8f5f2;
 }
 
 .report__confirm:disabled {

@@ -361,7 +361,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--color-line);
   border-radius: 15px;
   background: var(--color-card);
-  box-shadow: 0 30px 70px -34px rgba(20, 38, 28, 0.6);
+  box-shadow: 0 30px 70px -34px rgba(35, 35, 35, 0.6);
 }
 
 .notifs__head {
@@ -526,7 +526,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--color-line);
   border-radius: 16px;
   background: var(--color-card);
-  box-shadow: 0 26px 60px -28px rgba(20, 38, 28, 0.55);
+  box-shadow: 0 26px 60px -28px rgba(35, 35, 35, 0.55);
 }
 
 .menu-mobile a {
@@ -582,17 +582,17 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay .nav__link:hover {
-  background: rgba(244, 241, 232, 0.1);
+  background: rgba(255, 254, 254, 0.1);
   color: var(--color-paper);
 }
 
 .site-head--overlay .nav__link.is-active {
-  background: rgba(244, 241, 232, 0.12);
+  background: rgba(255, 254, 254, 0.12);
   color: var(--color-paper);
 }
 
 .site-head--overlay .site-head__actions {
-  border-left-color: rgba(244, 241, 232, 0.2);
+  border-left-color: rgba(255, 254, 254, 0.2);
 }
 
 .site-head--overlay .site-head__publish {
@@ -601,7 +601,7 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay .site-head__publish:hover {
-  background: #fffdf7;
+  background: #f8f5f2;
 }
 
 .site-head--overlay .site-head__icon {
@@ -609,16 +609,16 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay .site-head__icon:hover {
-  border-color: rgba(244, 241, 232, 0.3);
-  background: rgba(244, 241, 232, 0.1);
+  border-color: rgba(255, 254, 254, 0.3);
+  background: rgba(255, 254, 254, 0.1);
 }
 
 .site-head--overlay .site-head__badge {
-  border-color: #14261c;
+  border-color: #232323;
 }
 
 .site-head--overlay .site-head__menu {
-  border-color: rgba(244, 241, 232, 0.3);
+  border-color: rgba(255, 254, 254, 0.3);
   color: var(--color-paper);
 }
 
@@ -629,7 +629,7 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay .nav__count {
-  background: rgba(244, 241, 232, 0.16);
+  background: rgba(255, 254, 254, 0.16);
   color: var(--color-paper);
 }
 
@@ -638,9 +638,9 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay :deep(.brand__mark) {
-  background: rgba(244, 241, 232, 0.12);
+  background: rgba(255, 254, 254, 0.12);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(244, 241, 232, 0.18);
+  border: 1px solid rgba(255, 254, 254, 0.18);
 }
 
 .site-head--overlay.is-solid {
@@ -711,11 +711,11 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay.is-solid :deep(.brand__mark) {
-  background: linear-gradient(150deg, #24402e 0%, #14261c 100%);
+  background: linear-gradient(150deg, #2a2a2a 0%, #232323 100%);
   border: 0;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 8px 18px -10px rgba(20, 38, 28, 0.9);
+    0 8px 18px -10px rgba(35, 35, 35, 0.9);
 }
 
 @media (max-width: 1100px) {

@@ -373,10 +373,10 @@ function toggleFollow() {
   padding: clamp(22px, 4vw, 34px);
   border-radius: 20px;
   background:
-    radial-gradient(110% 120% at 92% 0%, rgba(201, 123, 46, 0.22), transparent 54%),
-    linear-gradient(152deg, #1b3124 0%, #10241a 58%, #0a1912 100%);
+    radial-gradient(110% 120% at 92% 0%, rgba(244, 93, 72, 0.22), transparent 54%),
+    linear-gradient(152deg, #262626 0%, #202020 58%, #1b1b1b 100%);
   color: var(--color-paper);
-  box-shadow: 0 28px 60px -44px rgba(10, 25, 18, 0.9);
+  box-shadow: 0 28px 60px -44px rgba(27, 27, 27, 0.9);
 }
 
 .cover__topo {
@@ -384,7 +384,7 @@ function toggleFollow() {
   inset: -10% -4% auto auto;
   width: 72%;
   height: 120%;
-  color: #9fc7ac;
+  color: #7cc4c2;
   opacity: 0.38;
   pointer-events: none;
 }
@@ -409,7 +409,7 @@ function toggleFollow() {
   font-size: 8px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(244, 241, 232, 0.52);
+  color: rgba(255, 254, 254, 0.52);
 }
 
 .cover h1 {
@@ -428,7 +428,7 @@ function toggleFollow() {
   margin-top: 5px;
   font-family: var(--font-mono);
   font-size: 8.5px;
-  color: rgba(244, 241, 232, 0.6);
+  color: rgba(255, 254, 254, 0.6);
 }
 
 .cover__meta svg {
@@ -441,7 +441,7 @@ function toggleFollow() {
   margin-top: 9px;
   font-size: 12px;
   line-height: 1.55;
-  color: rgba(244, 241, 232, 0.7);
+  color: rgba(255, 254, 254, 0.7);
 }
 
 .cover__actions {
@@ -453,13 +453,13 @@ function toggleFollow() {
 }
 
 .cover__ghost {
-  border-color: rgba(244, 241, 232, 0.28);
+  border-color: rgba(255, 254, 254, 0.28);
   background: transparent;
   color: var(--color-paper);
 }
 
 .cover__ghost:hover {
-  background: rgba(244, 241, 232, 0.08);
+  background: rgba(255, 254, 254, 0.08);
 }
 
 .passport {

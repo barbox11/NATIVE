@@ -14,7 +14,7 @@ describe('estados de reporte', () => {
   it('reserva el rojo de alerta para los estados de peligro', () => {
     const peligros = REPORT_STATUSES.filter((status) => status.severity === 'peligro')
     expect(peligros.length).toBeGreaterThan(0)
-    expect(peligros.every((status) => status.color === '#c8432b')).toBe(true)
+    expect(peligros.every((status) => status.color === '#d13a2c')).toBe(true)
     expect(reportStatusById('despejado').severity).toBe('info')
   })
 })

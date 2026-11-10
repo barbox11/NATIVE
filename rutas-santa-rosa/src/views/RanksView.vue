@@ -351,10 +351,10 @@ function claim(rank: Rank) {
   padding: 22px 20px;
   border-radius: 18px;
   background:
-    radial-gradient(120% 110% at 88% 0%, rgba(184, 135, 31, 0.28), transparent 55%),
-    linear-gradient(155deg, #1b3124 0%, #0f241a 60%, #0a1912 100%);
+    radial-gradient(120% 110% at 88% 0%, rgba(7, 128, 128, 0.36), transparent 55%),
+    linear-gradient(155deg, #262626 0%, #232323 60%, #1b1b1b 100%);
   color: var(--color-paper);
-  box-shadow: 0 24px 50px -38px rgba(10, 25, 18, 0.9);
+  box-shadow: 0 24px 50px -38px rgba(27, 27, 27, 0.9);
 }
 
 .altitude::after {
@@ -362,11 +362,11 @@ function claim(rank: Rank) {
   position: absolute;
   inset: auto -20% -35% 20%;
   height: 240px;
-  border: 1px solid rgba(244, 241, 232, 0.12);
+  border: 1px solid rgba(255, 254, 254, 0.12);
   border-radius: 50%;
   box-shadow:
-    0 0 0 26px rgba(244, 241, 232, 0.035),
-    0 0 0 58px rgba(244, 241, 232, 0.025);
+    0 0 0 26px rgba(255, 254, 254, 0.035),
+    0 0 0 58px rgba(255, 254, 254, 0.025);
   pointer-events: none;
 }
 
@@ -375,7 +375,7 @@ function claim(rank: Rank) {
   font-size: 8px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(244, 241, 232, 0.55);
+  color: rgba(255, 254, 254, 0.55);
 }
 
 .altitude__value {
@@ -401,7 +401,7 @@ function claim(rank: Rank) {
   font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(244, 241, 232, 0.52);
+  color: rgba(255, 254, 254, 0.52);
 }
 
 .altitude__track {
@@ -412,15 +412,15 @@ function claim(rank: Rank) {
   margin-top: 2px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(244, 241, 232, 0.14);
-  box-shadow: inset 0 1px 2px rgba(10, 25, 18, 0.3);
+  background: rgba(255, 254, 254, 0.14);
+  box-shadow: inset 0 1px 2px rgba(27, 27, 27, 0.3);
 }
 
 .altitude__track span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #9fc7ac 0%, #e8b877 100%);
+  background: linear-gradient(90deg, #7cc4c2 0%, #f7a89b 100%);
   transition: width 0.6s cubic-bezier(0.22, 0.7, 0.24, 1);
 }
 
@@ -431,7 +431,7 @@ function claim(rank: Rank) {
   font-size: 8px;
   line-height: 1.5;
   letter-spacing: 0.02em;
-  color: rgba(244, 241, 232, 0.6);
+  color: rgba(255, 254, 254, 0.6);
 }
 
 .altitude__gap strong {
@@ -449,7 +449,7 @@ function claim(rank: Rank) {
   width: 100%;
   margin-top: 4px;
   padding-top: 12px;
-  border-top: 1px solid rgba(244, 241, 232, 0.16);
+  border-top: 1px solid rgba(255, 254, 254, 0.16);
 }
 
 .altitude__next span {
@@ -457,7 +457,7 @@ function claim(rank: Rank) {
   font-size: 7.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(244, 241, 232, 0.5);
+  color: rgba(255, 254, 254, 0.5);
 }
 
 .altitude__next strong {
@@ -469,7 +469,7 @@ function claim(rank: Rank) {
 .altitude__next small {
   font-family: var(--font-mono);
   font-size: 8px;
-  color: rgba(244, 241, 232, 0.45);
+  color: rgba(255, 254, 254, 0.45);
 }
 
 .strip {
@@ -836,9 +836,9 @@ function claim(rank: Rank) {
   width: 100%;
   height: 28px;
   margin-top: 8px;
-  border: 1px solid var(--rank, var(--color-ink));
+  border: 1px solid var(--rank-ink, var(--color-ink));
   border-radius: 999px;
-  background: var(--rank, var(--color-ink));
+  background: var(--rank-ink, var(--color-ink));
   font-size: 9.5px;
   font-weight: 600;
   color: var(--color-paper);

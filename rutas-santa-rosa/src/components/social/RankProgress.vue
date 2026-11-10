@@ -73,7 +73,7 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
 .rp--night {
   --rp-ink: var(--color-paper);
   --rp-mute: var(--color-night-mute);
-  --rp-track: rgba(244, 241, 232, 0.14);
+  --rp-track: rgba(255, 254, 254, 0.14);
 }
 
 .rp__head {
@@ -125,7 +125,7 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
   margin-top: 2px;
   border-radius: 999px;
   background: var(--rp-track);
-  box-shadow: inset 0 1px 2px rgba(20, 38, 28, 0.12);
+  box-shadow: inset 0 1px 2px rgba(35, 35, 35, 0.12);
 }
 
 .rp__fill {
@@ -134,7 +134,7 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
   border-radius: inherit;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--color-moss) 70%, #f4f1e8) 0%,
+    color-mix(in srgb, var(--color-moss) 70%, #fffefe) 0%,
     var(--color-moss) 58%,
     var(--color-amber) 100%
   );
@@ -142,7 +142,7 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
 }
 
 .rp--night .rp__fill {
-  background: linear-gradient(90deg, #9fc7ac 0%, #e8b877 100%);
+  background: linear-gradient(90deg, #7cc4c2 0%, #f7a89b 100%);
 }
 
 .rp__marker {
@@ -153,14 +153,14 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
   border: 2px solid var(--color-card);
   border-radius: 999px;
   background: var(--color-moss);
-  box-shadow: 0 1px 4px rgba(20, 38, 28, 0.3);
+  box-shadow: 0 1px 4px rgba(35, 35, 35, 0.3);
   transform: translate(-50%, -50%);
   transition: left 0.6s cubic-bezier(0.22, 0.7, 0.24, 1);
 }
 
 .rp--night .rp__marker {
   border-color: var(--color-night);
-  background: #e8b877;
+  background: #f7a89b;
 }
 
 .rp__foot {

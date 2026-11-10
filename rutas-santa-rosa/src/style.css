@@ -3,61 +3,63 @@
 
 /* ------------------------------------------------------------------
    Design tokens — "Cuaderno de campo"
-   Paleta de montaña: papel cálido, verde sendero, río, ámbar y arcilla.
+   Paleta base: papel casi blanco (#fffefe), tarjeta cálida (#f8f5f2),
+   tinta #232323, turquesa #078080 y coral #f45d48. El resto de tokens
+   son pasos accesibles derivados de esos cinco colores.
 ------------------------------------------------------------------ */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
 
-  --color-paper: #f4f1e8;
-  --color-paper-2: #ece6d8;
-  --color-paper-3: #e2dac7;
-  --color-card: #fffdf7;
-  --color-ink: #14261c;
-  --color-ink-soft: #3d5343;
-  --color-ink-mute: #6b7a6d;
-  --color-line: #d8cfba;
-  --color-line-strong: #c4b89d;
+  --color-paper: #fffefe;
+  --color-paper-2: #f2efec;
+  --color-paper-3: #e9e4e0;
+  --color-card: #f8f5f2;
+  --color-ink: #232323;
+  --color-ink-soft: #3f4242;
+  --color-ink-mute: #6d7171;
+  --color-line: #e5dfdb;
+  --color-line-strong: #d2cbc6;
 
-  --color-moss: #1f6f43;
-  --color-moss-dark: #145230;
-  --color-moss-soft: #dcecdd;
-  --color-moss-light: #9fc7ac;
-  --color-river: #0e7490;
-  --color-river-soft: #d5ecf1;
-  --color-river-ink: #0b6478;
-  --color-amber: #c97b2e;
-  --color-amber-soft: #f6e6cf;
-  --color-amber-ink: #8a4b12;
-  --color-amber-light: #e8b877;
-  --color-clay: #b4553a;
-  --color-clay-soft: #f3ddd5;
-  --color-clay-ink: #9e4630;
+  --color-moss: #078080;
+  --color-moss-dark: #056464;
+  --color-moss-soft: #d8eeee;
+  --color-moss-light: #7cc4c2;
+  --color-river: #2f6f7f;
+  --color-river-soft: #dcebee;
+  --color-river-ink: #24596a;
+  --color-amber: #f45d48;
+  --color-amber-soft: #fde3df;
+  --color-amber-ink: #b93b2c;
+  --color-amber-light: #f7a89b;
+  --color-clay: #c2492f;
+  --color-clay-soft: #f8ded8;
+  --color-clay-ink: #9c3423;
 
   /* Semántica del territorio: tierra para acampada, alerta solo para peligro
      y premio solo como relleno. El texto usa siempre las variantes *-ink. */
-  --color-earth: #7a4b2a;
-  --color-earth-soft: #eadccd;
-  --color-earth-ink: #5f381d;
-  --color-earth-light: #cba884;
-  --color-alert: #c8432b;
-  --color-alert-soft: #f7ddd6;
-  --color-alert-ink: #9e2f1c;
-  --color-alert-light: #ee9f8e;
-  --color-reward: #f2b134;
-  --color-reward-soft: #fbeccd;
-  --color-reward-ink: #7a4b12;
-  --color-reward-light: #f7d58a;
-  --color-mist: #f3f6f1;
+  --color-earth: #6b5547;
+  --color-earth-soft: #ece4de;
+  --color-earth-ink: #4c3c30;
+  --color-earth-light: #b9a595;
+  --color-alert: #d13a2c;
+  --color-alert-soft: #fbe1dd;
+  --color-alert-ink: #a02216;
+  --color-alert-light: #ee9c92;
+  --color-reward: #f45d48;
+  --color-reward-soft: #fde3df;
+  --color-reward-ink: #b93b2c;
+  --color-reward-light: #f7a89b;
+  --color-mist: #f5f7f7;
 
   /* Noche de montaña: fondo inmersivo y secciones oscuras */
-  --color-night: #0a1912;
-  --color-night-2: #0f241a;
-  --color-night-3: #163122;
-  --color-night-line: rgba(244, 241, 232, 0.15);
-  --color-night-soft: rgba(244, 241, 232, 0.72);
-  --color-night-mute: rgba(244, 241, 232, 0.52);
+  --color-night: #1b1b1b;
+  --color-night-2: #232323;
+  --color-night-3: #2c2c2c;
+  --color-night-line: rgba(255, 254, 254, 0.15);
+  --color-night-soft: rgba(255, 254, 254, 0.72);
+  --color-night-mute: rgba(255, 254, 254, 0.52);
 }
 
 @layer base {
@@ -131,7 +133,7 @@ body::before {
   opacity: 0.55;
   background-image:
     radial-gradient(circle at 18% 12%, rgba(31, 111, 67, 0.06), transparent 42%),
-    radial-gradient(circle at 88% 82%, rgba(201, 123, 46, 0.08), transparent 46%),
+    radial-gradient(circle at 88% 82%, rgba(244, 93, 72, 0.08), transparent 46%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
 }
 
@@ -156,7 +158,7 @@ body::before {
   padding: 10px 16px;
   border-radius: 999px;
   background: var(--color-ink);
-  box-shadow: 0 12px 28px -14px rgba(20, 38, 28, 0.9);
+  box-shadow: 0 12px 28px -14px rgba(35, 35, 35, 0.9);
   font-size: 13px;
   font-weight: 600;
   color: var(--color-paper);
@@ -247,7 +249,7 @@ main:focus {
   background: var(--pin);
   clip-path: polygon(50% 100%, 0 0, 100% 0);
   transform: translateX(-50%);
-  filter: drop-shadow(0 3px 4px rgba(20, 38, 28, 0.18));
+  filter: drop-shadow(0 3px 4px rgba(35, 35, 35, 0.18));
 }
 
 .pin__badge {
@@ -263,8 +265,8 @@ main:focus {
   color: #fff;
   transform: translateX(-50%);
   box-shadow:
-    0 0 0 2.5px rgba(255, 253, 247, 0.96),
-    0 6px 14px -4px rgba(20, 38, 28, 0.45);
+    0 0 0 2.5px rgba(248, 245, 242, 0.96),
+    0 6px 14px -4px rgba(35, 35, 35, 0.45);
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -289,11 +291,11 @@ main:focus {
 }
 
 .pin[data-pattern='dash'] .pin__pattern {
-  border: 1.5px dashed rgba(255, 253, 247, 0.82);
+  border: 1.5px dashed rgba(248, 245, 242, 0.82);
 }
 
 .pin[data-pattern='dot'] .pin__pattern {
-  border: 1.5px dotted rgba(255, 253, 247, 0.92);
+  border: 1.5px dotted rgba(248, 245, 242, 0.92);
 }
 
 .pin[data-pattern='wave'] .pin__pattern {
@@ -304,7 +306,7 @@ main:focus {
 }
 
 .pin[data-pattern='solid'] .pin__pattern {
-  border: 1.5px solid rgba(255, 253, 247, 0.4);
+  border: 1.5px solid rgba(248, 245, 242, 0.4);
 }
 
 .pin.is-hovered .pin__inner {
@@ -313,9 +315,9 @@ main:focus {
 
 .pin.is-hovered .pin__badge {
   box-shadow:
-    0 0 0 2.5px rgba(255, 253, 247, 0.96),
+    0 0 0 2.5px rgba(248, 245, 242, 0.96),
     0 0 0 6px color-mix(in srgb, var(--pin) 40%, transparent),
-    0 8px 18px -6px rgba(20, 38, 28, 0.45);
+    0 8px 18px -6px rgba(35, 35, 35, 0.45);
 }
 
 .pin.is-selected {
@@ -327,12 +329,12 @@ main:focus {
 }
 
 .pin.is-selected .pin__badge {
-  background: #fffdf7;
+  background: #f8f5f2;
   color: var(--pin);
   box-shadow:
     0 0 0 3px var(--pin),
-    0 0 0 7px rgba(255, 253, 247, 0.9),
-    0 12px 24px -8px rgba(20, 38, 28, 0.5);
+    0 0 0 7px rgba(248, 245, 242, 0.9),
+    0 12px 24px -8px rgba(35, 35, 35, 0.5);
 }
 
 .pin.is-selected .pin__num {
@@ -340,7 +342,7 @@ main:focus {
 }
 
 .pin.is-selected .pin__halo {
-  background: #fffdf7;
+  background: #f8f5f2;
   opacity: 0.55;
 }
 
@@ -413,7 +415,7 @@ main:focus {
   overflow: hidden;
   border: 1px solid var(--color-line) !important;
   border-radius: 14px !important;
-  box-shadow: 0 8px 24px rgba(20, 38, 28, 0.16) !important;
+  box-shadow: 0 8px 24px rgba(35, 35, 35, 0.16) !important;
   background: var(--color-card) !important;
 }
 
@@ -433,7 +435,7 @@ main:focus {
 
 .map-shell .maplibregl-ctrl-attrib {
   border-radius: 10px 0 0 0;
-  background: rgba(244, 241, 232, 0.88) !important;
+  background: rgba(255, 254, 254, 0.88) !important;
   font-size: 10px;
 }
 
@@ -471,7 +473,7 @@ main:focus {
   overflow: hidden;
   border: 1px solid var(--color-line) !important;
   border-radius: 12px !important;
-  box-shadow: 0 8px 22px -12px rgba(20, 38, 28, 0.5) !important;
+  box-shadow: 0 8px 22px -12px rgba(35, 35, 35, 0.5) !important;
   background: var(--color-card) !important;
 }
 
@@ -491,7 +493,7 @@ main:focus {
 
 .route-map .maplibregl-ctrl-attrib {
   border-radius: 10px 0 0 0;
-  background: rgba(244, 241, 232, 0.9) !important;
+  background: rgba(255, 254, 254, 0.9) !important;
   font-size: 9.5px;
 }
 
@@ -692,7 +694,7 @@ body.page-scroll #app {
 }
 
 .btn--light:hover {
-  background: #fffdf7;
+  background: #f8f5f2;
   transform: translateY(-1px);
 }
 
@@ -728,8 +730,8 @@ body.page-scroll #app {
   height: 30px;
   border-radius: 999px;
   background: var(--pin);
-  border: 2px solid rgba(255, 253, 247, 0.96);
-  box-shadow: 0 7px 16px -6px rgba(20, 38, 28, 0.55);
+  border: 2px solid rgba(248, 245, 242, 0.96);
+  box-shadow: 0 7px 16px -6px rgba(35, 35, 35, 0.55);
   transition:
     transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.2s ease;
@@ -740,11 +742,11 @@ body.page-scroll #app {
   transform: scale(1.16);
   box-shadow:
     0 0 0 5px color-mix(in srgb, var(--pin) 26%, transparent),
-    0 8px 18px -6px rgba(20, 38, 28, 0.55);
+    0 8px 18px -6px rgba(35, 35, 35, 0.55);
 }
 
 .trail-pin.is-active .trail-pin__dot {
-  background: #fffdf7;
+  background: #f8f5f2;
   color: var(--pin);
   border-color: var(--pin);
 }
@@ -758,10 +760,10 @@ body.page-scroll #app {
   border-radius: 7px;
   background: var(--color-ink);
   color: var(--color-paper);
-  border: 2px solid rgba(255, 253, 247, 0.92);
+  border: 2px solid rgba(248, 245, 242, 0.92);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  box-shadow: 0 6px 14px -6px rgba(20, 38, 28, 0.6);
+  box-shadow: 0 6px 14px -6px rgba(35, 35, 35, 0.6);
 }

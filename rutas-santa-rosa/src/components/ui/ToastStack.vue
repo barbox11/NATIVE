@@ -46,7 +46,7 @@ const { toasts, dismiss } = useToast()
   border: 1px solid var(--color-line-strong);
   border-radius: 13px;
   background: var(--color-card);
-  box-shadow: 0 18px 34px -20px rgba(20, 38, 28, 0.8);
+  box-shadow: 0 18px 34px -20px rgba(35, 35, 35, 0.8);
   pointer-events: auto;
 }
 

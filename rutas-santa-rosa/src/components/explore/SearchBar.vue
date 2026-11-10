@@ -66,7 +66,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   background: var(--color-card);
   box-shadow:
     inset 0 1px 0 #fff,
-    0 1px 2px rgba(20, 38, 28, 0.04);
+    0 1px 2px rgba(35, 35, 35, 0.04);
   transition:
     border-color 0.18s ease,
     box-shadow 0.18s ease;

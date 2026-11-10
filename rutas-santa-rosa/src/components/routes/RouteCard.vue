@@ -109,7 +109,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 .rcard:hover {
   border-color: var(--color-line-strong);
   transform: translateY(-2px);
-  box-shadow: 0 26px 50px -38px rgba(20, 38, 28, 0.85);
+  box-shadow: 0 26px 50px -38px rgba(35, 35, 35, 0.85);
 }
 
 .rcard--flip .rcard__media {
@@ -145,7 +145,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   gap: 5px;
   padding: 5px 12px 6px;
   border-radius: 10px;
-  background: rgba(255, 253, 247, 0.92);
+  background: rgba(248, 245, 242, 0.92);
   backdrop-filter: blur(6px);
   font-family: var(--font-display);
   font-size: 27px;
@@ -154,7 +154,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   letter-spacing: -0.03em;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 10px 24px -18px rgba(20, 38, 28, 0.9);
+  box-shadow: 0 10px 24px -18px rgba(35, 35, 35, 0.9);
 }
 
 .rcard__no small {
@@ -176,7 +176,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   gap: 6px;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(255, 253, 247, 0.86);
+  background: rgba(248, 245, 242, 0.86);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
   font-size: 8.5px;

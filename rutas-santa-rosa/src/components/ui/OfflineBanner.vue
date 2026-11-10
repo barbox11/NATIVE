@@ -40,10 +40,10 @@ onBeforeUnmount(() => {
   gap: 8px;
   max-width: calc(100% - 24px);
   padding: 9px 14px;
-  border: 1px solid rgba(244, 241, 232, 0.18);
+  border: 1px solid rgba(255, 254, 254, 0.18);
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-night) 94%, transparent);
-  box-shadow: 0 14px 34px -16px rgba(10, 25, 18, 0.9);
+  box-shadow: 0 14px 34px -16px rgba(27, 27, 27, 0.9);
   font-size: 11.5px;
   line-height: 1.35;
   color: var(--color-paper);

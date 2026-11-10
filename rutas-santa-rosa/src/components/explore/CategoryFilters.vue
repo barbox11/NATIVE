@@ -208,13 +208,13 @@ onBeforeUnmount(() => {
 
   .chips-wrap::before {
     left: 0;
-    background: linear-gradient(270deg, rgba(244, 241, 232, 0), rgba(244, 241, 232, 0.95));
+    background: linear-gradient(270deg, rgba(255, 254, 254, 0), rgba(255, 254, 254, 0.95));
     opacity: 0;
   }
 
   .chips-wrap::after {
     right: 0;
-    background: linear-gradient(90deg, rgba(244, 241, 232, 0), rgba(244, 241, 232, 0.95));
+    background: linear-gradient(90deg, rgba(255, 254, 254, 0), rgba(255, 254, 254, 0.95));
   }
 
   .chips-wrap:not(.at-start)::before {

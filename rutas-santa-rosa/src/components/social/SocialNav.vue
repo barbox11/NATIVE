@@ -54,7 +54,7 @@ const profileRoute = computed(() => `/perfil/${social.me.handle}`)
   border-top: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
   background: color-mix(in srgb, var(--color-card) 94%, transparent);
   backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: 0 -14px 34px -26px rgba(20, 38, 28, 0.6);
+  box-shadow: 0 -14px 34px -26px rgba(35, 35, 35, 0.6);
 }
 
 .snav__item {
@@ -103,7 +103,7 @@ const profileRoute = computed(() => `/perfil/${social.me.handle}`)
   border-radius: 999px;
   background: var(--color-ink);
   color: var(--color-paper);
-  box-shadow: 0 10px 20px -10px rgba(20, 38, 28, 0.8);
+  box-shadow: 0 10px 20px -10px rgba(35, 35, 35, 0.8);
   transition:
     transform 0.18s ease,
     background 0.18s ease;

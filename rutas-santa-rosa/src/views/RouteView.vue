@@ -618,7 +618,7 @@ watch(
   border: 1px solid var(--color-line);
   border-radius: 20px;
   background: var(--color-card);
-  box-shadow: 0 30px 60px -50px rgba(20, 38, 28, 0.85);
+  box-shadow: 0 30px 60px -50px rgba(35, 35, 35, 0.85);
 }
 
 .board__map {
@@ -811,7 +811,7 @@ watch(
   font-size: 8px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-amber);
+  color: var(--color-amber-ink);
 }
 
 .stop__km {
@@ -979,7 +979,7 @@ watch(
   font-size: 8px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-amber) 80%, var(--color-ink));
+  color: var(--color-amber-ink);
 }
 
 .side__note p:last-child {

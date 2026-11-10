@@ -66,7 +66,7 @@ import { ArrowUpRight } from '@lucide/vue'
   position: relative;
   overflow: hidden;
   color: var(--color-paper);
-  background: linear-gradient(165deg, #182c20 0%, #102019 62%, #0c1a14 100%);
+  background: linear-gradient(165deg, #262626 0%, #1b1b1b 62%, #141414 100%);
 }
 
 .foot__topo {
@@ -75,7 +75,7 @@ import { ArrowUpRight } from '@lucide/vue'
   left: -10%;
   width: 120%;
   height: auto;
-  color: #8fc9a4;
+  color: #7cc4c2;
   opacity: 0.16;
   pointer-events: none;
 }
@@ -100,7 +100,7 @@ import { ArrowUpRight } from '@lucide/vue'
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #9fc7ac;
+  color: #7cc4c2;
 }
 
 .foot__cta h2 {
@@ -112,7 +112,7 @@ import { ArrowUpRight } from '@lucide/vue'
 
 .foot__cta h2 em {
   font-style: italic;
-  color: #e8b877;
+  color: #f7a89b;
 }
 
 .foot__cols {
@@ -121,7 +121,7 @@ import { ArrowUpRight } from '@lucide/vue'
   gap: 28px;
   margin-top: clamp(44px, 6vw, 72px);
   padding-top: 28px;
-  border-top: 1px solid rgba(244, 241, 232, 0.16);
+  border-top: 1px solid rgba(255, 254, 254, 0.16);
 }
 
 .foot__col {
@@ -137,14 +137,14 @@ import { ArrowUpRight } from '@lucide/vue'
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #9fc7ac;
+  color: #7cc4c2;
 }
 
 .foot__col a,
 .foot__col span {
   width: fit-content;
   font-size: 13.5px;
-  color: rgba(244, 241, 232, 0.78);
+  color: rgba(255, 254, 254, 0.78);
   text-decoration: none;
 }
 
@@ -156,7 +156,7 @@ import { ArrowUpRight } from '@lucide/vue'
 }
 
 .foot__col a:hover {
-  color: #fffdf7;
+  color: #f8f5f2;
   border-color: rgba(232, 184, 119, 0.7);
 }
 
@@ -168,15 +168,15 @@ import { ArrowUpRight } from '@lucide/vue'
   gap: 10px;
   margin-top: clamp(44px, 6vw, 72px);
   padding-top: 18px;
-  border-top: 1px solid rgba(244, 241, 232, 0.14);
+  border-top: 1px solid rgba(255, 254, 254, 0.14);
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.03em;
-  color: rgba(244, 241, 232, 0.5);
+  color: rgba(255, 254, 254, 0.5);
 }
 
 .foot__base-mark {
-  color: #e8b877;
+  color: #f7a89b;
 }
 
 @media (max-width: 720px) {

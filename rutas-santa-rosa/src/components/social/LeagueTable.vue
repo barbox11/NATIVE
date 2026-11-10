@@ -137,18 +137,18 @@ tbody tr.is-me td:last-child {
 }
 
 tbody tr:nth-child(1) .lt__medal {
-  background: #f4e8c8;
-  color: #7a5a10;
+  background: #d8eeee;
+  color: #056464;
 }
 
 tbody tr:nth-child(2) .lt__medal {
-  background: #e4e8e0;
-  color: #4c5b4e;
+  background: #e6e9e9;
+  color: #4c5151;
 }
 
 tbody tr:nth-child(3) .lt__medal {
-  background: #f3ddd5;
-  color: #9e4630;
+  background: #f8ded8;
+  color: #9c3423;
 }
 
 .lt__who {

@@ -119,8 +119,8 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   border-radius: 20px;
   background: var(--color-card);
   box-shadow:
-    0 30px 60px -34px rgba(20, 38, 28, 0.85),
-    0 2px 8px rgba(20, 38, 28, 0.07);
+    0 30px 60px -34px rgba(35, 35, 35, 0.85),
+    0 2px 8px rgba(35, 35, 35, 0.07);
 }
 
 .spot__scene {
@@ -344,7 +344,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 }
 
 .spot__cta:hover {
-  background: #0a1710;
+  background: #171717;
 }
 
 .spot__cta svg {
@@ -373,7 +373,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 }
 
 .spot__icon.is-saved {
-  color: var(--color-amber);
+  color: var(--color-amber-ink);
   background: var(--color-amber-soft);
   border-color: color-mix(in srgb, var(--color-amber) 34%, transparent);
 }

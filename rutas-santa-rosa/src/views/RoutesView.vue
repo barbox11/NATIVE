@@ -534,7 +534,7 @@ usePageMeta(() => ({
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(6, 17, 11, 0.56) 0%, rgba(6, 17, 11, 0.1) 34%, rgba(6, 17, 11, 0.04) 56%, rgba(10, 25, 18, 0.9) 100%),
+    linear-gradient(180deg, rgba(6, 17, 11, 0.56) 0%, rgba(6, 17, 11, 0.1) 34%, rgba(6, 17, 11, 0.04) 56%, rgba(27, 27, 27, 0.9) 100%),
     radial-gradient(90% 60% at 50% 42%, rgba(6, 17, 11, 0.42) 0%, transparent 70%);
 }
 
@@ -647,19 +647,19 @@ usePageMeta(() => ({
 }
 
 .hero__pill--solid:hover {
-  background: #fffdf7;
+  background: #f8f5f2;
   transform: translateY(-2px);
   box-shadow: 0 18px 34px -20px rgba(0, 0, 0, 0.9);
 }
 
 .hero__pill--ghost {
-  border-color: rgba(244, 241, 232, 0.32);
+  border-color: rgba(255, 254, 254, 0.32);
   color: var(--color-paper);
 }
 
 .hero__pill--ghost:hover {
   border-color: var(--color-paper);
-  background: rgba(244, 241, 232, 0.08);
+  background: rgba(255, 254, 254, 0.08);
 }
 
 .hero__meta {
@@ -678,8 +678,8 @@ usePageMeta(() => ({
   right: 0;
   bottom: 0;
   z-index: 3;
-  border-top: 1px solid rgba(244, 241, 232, 0.14);
-  background: linear-gradient(180deg, rgba(10, 25, 18, 0), rgba(10, 25, 18, 0.55));
+  border-top: 1px solid rgba(255, 254, 254, 0.14);
+  background: linear-gradient(180deg, rgba(27, 27, 27, 0), rgba(27, 27, 27, 0.55));
 }
 
 .hero__foot-inner {
@@ -877,8 +877,8 @@ usePageMeta(() => ({
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(10, 25, 18, 0.04) 0%,
-    rgba(10, 25, 18, 0.12) 42%,
+    rgba(27, 27, 27, 0.04) 0%,
+    rgba(27, 27, 27, 0.12) 42%,
     rgba(8, 20, 14, 0.94) 100%
   );
 }
@@ -896,7 +896,7 @@ usePageMeta(() => ({
   font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(20, 38, 28, 0.78);
+  color: rgba(35, 35, 35, 0.78);
 }
 
 .terrain__icon {
@@ -904,9 +904,9 @@ usePageMeta(() => ({
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1px solid rgba(20, 38, 28, 0.22);
+  border: 1px solid rgba(35, 35, 35, 0.22);
   border-radius: 999px;
-  background: rgba(255, 253, 247, 0.62);
+  background: rgba(248, 245, 242, 0.62);
   backdrop-filter: blur(5px);
   color: var(--color-ink);
   transition:
@@ -937,7 +937,7 @@ usePageMeta(() => ({
   height: 8px;
   margin-bottom: 5px;
   border-radius: 999px;
-  box-shadow: 0 0 0 4px rgba(244, 241, 232, 0.12);
+  box-shadow: 0 0 0 4px rgba(255, 254, 254, 0.12);
 }
 
 .terrain__name {
@@ -951,7 +951,7 @@ usePageMeta(() => ({
 .terrain__desc {
   font-size: 11.5px;
   line-height: 1.4;
-  color: rgba(244, 241, 232, 0.7);
+  color: rgba(255, 254, 254, 0.7);
 }
 
 .terrain:hover .terrain__art {
@@ -1006,8 +1006,8 @@ usePageMeta(() => ({
 }
 
 .chip:hover {
-  border-color: rgba(244, 241, 232, 0.32);
-  background: rgba(244, 241, 232, 0.06);
+  border-color: rgba(255, 254, 254, 0.32);
+  background: rgba(255, 254, 254, 0.06);
   color: var(--color-paper);
 }
 
@@ -1019,7 +1019,7 @@ usePageMeta(() => ({
 }
 
 .chip__dot--all {
-  background: linear-gradient(135deg, #9fc7ac 0 50%, #7fd0e6 50% 100%);
+  background: linear-gradient(135deg, #7cc4c2 0 50%, #8ecdd8 50% 100%);
 }
 
 .chip__count {
@@ -1059,7 +1059,7 @@ usePageMeta(() => ({
 }
 
 .rrow:hover {
-  background: rgba(244, 241, 232, 0.025);
+  background: rgba(255, 254, 254, 0.025);
 }
 
 .rrow__text {
@@ -1240,7 +1240,7 @@ usePageMeta(() => ({
   border-top: 1px solid var(--color-line-strong);
   background:
     radial-gradient(80% 90% at 12% 0%, rgba(31, 111, 67, 0.07), transparent 58%),
-    radial-gradient(70% 80% at 100% 100%, rgba(201, 123, 46, 0.09), transparent 62%),
+    radial-gradient(70% 80% at 100% 100%, rgba(244, 93, 72, 0.09), transparent 62%),
     var(--color-paper-2);
   color: var(--color-ink);
 }
@@ -1326,7 +1326,7 @@ usePageMeta(() => ({
 
 .note-card:hover {
   border-color: var(--color-line-strong);
-  box-shadow: 0 18px 36px -28px rgba(20, 38, 28, 0.55);
+  box-shadow: 0 18px 36px -28px rgba(35, 35, 35, 0.55);
   transform: translateY(-2px);
 }
 
@@ -1626,7 +1626,7 @@ usePageMeta(() => ({
   border-radius: 3px;
   background: var(--color-card);
   transform: rotate(-1.2deg);
-  box-shadow: 0 28px 54px -40px rgba(20, 38, 28, 0.85);
+  box-shadow: 0 28px 54px -40px rgba(35, 35, 35, 0.85);
 }
 
 .note__tape {
@@ -1635,9 +1635,9 @@ usePageMeta(() => ({
   left: 50%;
   width: 104px;
   height: 24px;
-  background: rgba(201, 123, 46, 0.24);
-  border-right: 1px dashed rgba(201, 123, 46, 0.3);
-  border-left: 1px dashed rgba(201, 123, 46, 0.3);
+  background: rgba(244, 93, 72, 0.24);
+  border-right: 1px dashed rgba(244, 93, 72, 0.3);
+  border-left: 1px dashed rgba(244, 93, 72, 0.3);
   transform: translateX(-50%) rotate(2deg);
 }
 

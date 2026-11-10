@@ -367,7 +367,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-card) 94%, transparent);
-  box-shadow: 0 18px 40px -26px rgba(20, 38, 28, 0.8);
+  box-shadow: 0 18px 40px -26px rgba(35, 35, 35, 0.8);
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.06em;
@@ -396,7 +396,7 @@ onBeforeUnmount(() => {
   border: 1px solid color-mix(in srgb, var(--color-amber) 42%, var(--color-line));
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-card) 96%, transparent);
-  box-shadow: 0 18px 40px -26px rgba(20, 38, 28, 0.8);
+  box-shadow: 0 18px 40px -26px rgba(35, 35, 35, 0.8);
   font-size: 11.5px;
   line-height: 1.3;
   color: var(--color-ink-soft);

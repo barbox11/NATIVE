@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(10, 25, 18, 0.62);
+  background: rgba(27, 27, 27, 0.62);
   backdrop-filter: blur(6px);
   animation: rankup-fade 0.24s ease both;
 }

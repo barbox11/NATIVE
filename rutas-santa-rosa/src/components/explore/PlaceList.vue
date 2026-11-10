@@ -182,7 +182,7 @@ function onSort(event: Event) {
   padding: 0 4px;
   border-radius: 999px;
   background: var(--color-amber);
-  color: #241505;
+  color: #141414;
   font-size: 9.5px;
   font-weight: 800;
 }
@@ -314,7 +314,7 @@ function onSort(event: Event) {
 }
 
 .btn--primary:hover {
-  background: #0a1710;
+  background: #171717;
 }
 
 .btn--ghost {

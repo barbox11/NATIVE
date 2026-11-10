@@ -138,7 +138,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 .card:hover {
   border-color: var(--color-line-strong);
   transform: translateY(-1px);
-  box-shadow: 0 14px 28px -22px rgba(20, 38, 28, 0.9);
+  box-shadow: 0 14px 28px -22px rgba(35, 35, 35, 0.9);
 }
 
 .card:hover .card__tab {
@@ -362,7 +362,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 }
 
 .card__save.is-saved {
-  color: var(--color-amber);
+  color: var(--color-amber-ink);
   background: var(--color-amber-soft);
   border-color: color-mix(in srgb, var(--color-amber) 30%, transparent);
 }

@@ -114,14 +114,14 @@ const ridges = computed(() => {
     >
       <defs>
         <linearGradient :id="`sky-${uid}`" x1="0" y1="0" x2="0.35" y2="1">
-          <stop offset="0" stop-color="#faf6ea" />
-          <stop offset="0.55" stop-color="#f1ecdd" />
+          <stop offset="0" stop-color="#fffefe" />
+          <stop offset="0.55" stop-color="#f8f5f2" />
           <stop offset="1" stop-color="currentColor" stop-opacity="0.16" />
         </linearGradient>
         <radialGradient :id="`sun-${uid}`" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#f3ca8c" stop-opacity="0.95" />
-          <stop offset="0.62" stop-color="#e8b877" stop-opacity="0.5" />
-          <stop offset="1" stop-color="#e8b877" stop-opacity="0" />
+          <stop offset="0" stop-color="#ffb3a8" stop-opacity="0.95" />
+          <stop offset="0.62" stop-color="#f7a89b" stop-opacity="0.5" />
+          <stop offset="1" stop-color="#f7a89b" stop-opacity="0" />
         </radialGradient>
         <clipPath :id="`clip-${uid}`">
           <rect x="0" y="0" :width="W" :height="H" />
@@ -137,7 +137,7 @@ const ridges = computed(() => {
           cy="122"
           r="66"
           fill="none"
-          stroke="#c97b2e"
+          stroke="#f45d48"
           stroke-opacity="0.26"
           stroke-width="1"
         />
@@ -146,7 +146,7 @@ const ridges = computed(() => {
           cy="122"
           r="78"
           fill="none"
-          stroke="#c97b2e"
+          stroke="#f45d48"
           stroke-opacity="0.14"
           stroke-width="1"
           stroke-dasharray="2 5"
@@ -173,7 +173,7 @@ const ridges = computed(() => {
         />
 
         <!-- Traza de la ruta -->
-        <path :d="trailPath" fill="none" stroke="#fffdf7" stroke-opacity="0.7" stroke-width="8" />
+        <path :d="trailPath" fill="none" stroke="#f8f5f2" stroke-opacity="0.7" stroke-width="8" />
         <path
           :d="trailPath"
           fill="none"
@@ -185,7 +185,7 @@ const ridges = computed(() => {
         <path
           :d="trailPath"
           fill="none"
-          stroke="#fffdf7"
+          stroke="#f8f5f2"
           stroke-width="1.4"
           stroke-linecap="round"
           stroke-dasharray="0 8"
@@ -198,20 +198,20 @@ const ridges = computed(() => {
             :cx="dot.x"
             :cy="dot.y"
             r="5.2"
-            fill="#fffdf7"
+            fill="#f8f5f2"
             stroke="currentColor"
             stroke-width="2"
           />
         </g>
 
-        <g class="art__marks" fill="none" stroke="#14261c" stroke-opacity="0.28">
+        <g class="art__marks" fill="none" stroke="#232323" stroke-opacity="0.28">
           <path d="M38 62v-14M38 62h14" stroke-width="1" />
           <path d="M602 62v-14M602 62h-14" stroke-width="1" />
           <path d="M38 358v14M38 358h14" stroke-width="1" />
           <path d="M602 358v14M602 358h-14" stroke-width="1" />
         </g>
 
-        <g v-if="!quiet" class="art__labels" fill="#14261c" font-size="9" fill-opacity="0.45">
+        <g v-if="!quiet" class="art__labels" fill="#232323" font-size="9" fill-opacity="0.45">
           <text x="38" y="42" letter-spacing="1.2">N</text>
           <text x="560" y="382" letter-spacing="1.2">
             {{ formatDecimal(route.distanceKm) }} KM
@@ -228,7 +228,7 @@ const ridges = computed(() => {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #f1ecdd;
+  background: #f8f5f2;
   color: var(--art);
   isolation: isolate;
 }

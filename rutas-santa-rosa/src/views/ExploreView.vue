@@ -363,7 +363,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   display: grid;
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   min-height: 0;
-  background: linear-gradient(180deg, #fbf8f0 0%, var(--color-paper) 100%);
+  background: linear-gradient(180deg, #fffefe 0%, var(--color-paper) 100%);
   border-right: 1px solid var(--color-line);
 }
 
@@ -374,7 +374,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   right: -7px;
   bottom: 0;
   width: 7px;
-  background: linear-gradient(90deg, rgba(20, 38, 28, 0.05), transparent);
+  background: linear-gradient(90deg, rgba(35, 35, 35, 0.05), transparent);
   pointer-events: none;
   z-index: 2;
 }
@@ -606,7 +606,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-card) 86%, transparent);
   backdrop-filter: blur(8px);
-  box-shadow: 0 12px 26px -22px rgba(20, 38, 28, 0.9);
+  box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -647,7 +647,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   background: color-mix(in srgb, var(--color-card) 88%, transparent);
   backdrop-filter: blur(8px);
   color: var(--color-ink-soft);
-  box-shadow: 0 14px 28px -22px rgba(20, 38, 28, 0.95);
+  box-shadow: 0 14px 28px -22px rgba(35, 35, 35, 0.95);
   pointer-events: none;
 }
 
@@ -685,8 +685,8 @@ function onViewportChange(event: MediaQueryListEvent) {
   font-size: 12.5px;
   font-weight: 600;
   box-shadow:
-    0 14px 28px -20px rgba(20, 38, 28, 0.9),
-    0 1px 2px rgba(20, 38, 28, 0.06);
+    0 14px 28px -20px rgba(35, 35, 35, 0.9),
+    0 1px 2px rgba(35, 35, 35, 0.06);
   transition:
     border-color 0.16s ease,
     color 0.16s ease,
@@ -744,7 +744,7 @@ function onViewportChange(event: MediaQueryListEvent) {
     border: 0;
     border-top: 1px solid var(--color-line-strong);
     border-radius: 24px 24px 0 0;
-    box-shadow: 0 -26px 60px -34px rgba(20, 38, 28, 0.75);
+    box-shadow: 0 -26px 60px -34px rgba(35, 35, 35, 0.75);
     transition: height 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
@@ -802,9 +802,9 @@ function onViewportChange(event: MediaQueryListEvent) {
     padding: calc(9px + env(safe-area-inset-top)) 12px 16px;
     background: linear-gradient(
       180deg,
-      rgba(244, 241, 232, 0.98) 0%,
-      rgba(244, 241, 232, 0.94) 58%,
-      rgba(244, 241, 232, 0) 100%
+      rgba(255, 254, 254, 0.98) 0%,
+      rgba(255, 254, 254, 0.94) 58%,
+      rgba(255, 254, 254, 0) 100%
     );
     transition:
       opacity 0.22s ease,
@@ -840,8 +840,8 @@ function onViewportChange(event: MediaQueryListEvent) {
     justify-content: center;
     border-radius: 15px;
     box-shadow:
-      0 16px 30px -18px rgba(20, 38, 28, 0.9),
-      0 1px 2px rgba(20, 38, 28, 0.08);
+      0 16px 30px -18px rgba(35, 35, 35, 0.9),
+      0 1px 2px rgba(35, 35, 35, 0.08);
   }
 
   .locate__label {

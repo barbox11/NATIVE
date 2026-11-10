@@ -565,7 +565,7 @@ function announce(message: string) {
   aspect-ratio: 4 / 3;
   border-radius: 12px;
   color: var(--color-paper);
-  box-shadow: inset 0 0 0 1px rgba(20, 38, 28, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(35, 35, 35, 0.12);
 }
 
 .row__swatch svg {
@@ -727,7 +727,7 @@ function announce(message: string) {
   border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-card);
-  box-shadow: 0 20px 40px -36px rgba(20, 38, 28, 0.8);
+  box-shadow: 0 20px 40px -36px rgba(35, 35, 35, 0.8);
 }
 
 .memo__head {
@@ -800,7 +800,7 @@ function announce(message: string) {
   padding: clamp(38px, 6vw, 68px) 24px;
   border: 1px dashed var(--color-line-strong);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgba(255, 253, 247, 0.6), rgba(236, 230, 216, 0.35));
+  background: linear-gradient(180deg, rgba(248, 245, 242, 0.6), rgba(236, 230, 216, 0.35));
   text-align: center;
 }
 

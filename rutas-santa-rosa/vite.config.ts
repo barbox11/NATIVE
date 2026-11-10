@@ -93,8 +93,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait-primary',
-        background_color: '#f4f1e8',
-        theme_color: '#f4f1e8',
+        background_color: '#fffefe',
+        theme_color: '#fffefe',
         categories: ['travel', 'navigation', 'social', 'lifestyle'],
         shortcuts: [
           {

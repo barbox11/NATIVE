@@ -34,40 +34,40 @@ interface Palette {
 
 const PALETTES: Record<CategoryId, Palette> = {
   sendero: {
-    skyTop: '#d9e3d5',
-    skyBottom: '#f3ecd9',
-    sun: '#f1d29a',
-    ridges: ['#9db39d', '#5c846a', '#1e4a33'],
-    mist: '#f2f4e9',
-    ink: '#14261c',
-    accent: '#1f6f43',
+    skyTop: '#e2eeee',
+    skyBottom: '#f8f5f2',
+    sun: '#ffb3a8',
+    ridges: ['#a9cbc9', '#5f9e9c', '#0a5f5f'],
+    mist: '#eef6f5',
+    ink: '#232323',
+    accent: '#078080',
   },
   rio: {
-    skyTop: '#d6e9ed',
-    skyBottom: '#f2ecdb',
-    sun: '#f2d49b',
-    ridges: ['#9fb8b7', '#4d8188', '#14505f'],
-    mist: '#eaf4f4',
-    ink: '#0b3d49',
-    accent: '#0e7490',
+    skyTop: '#dfecef',
+    skyBottom: '#f6f3ef',
+    sun: '#ffc9c0',
+    ridges: ['#aec9cf', '#5f8b95', '#1d4a57'],
+    mist: '#eef5f7',
+    ink: '#1d3b44',
+    accent: '#2f6f7f',
   },
   ciclismo: {
-    skyTop: '#f0e2c6',
-    skyBottom: '#f7f0e0',
-    sun: '#e9b46a',
-    ridges: ['#c3b083', '#8b7d52', '#47503a'],
-    mist: '#f7f1e2',
-    ink: '#3b4227',
-    accent: '#c97b2e',
+    skyTop: '#fbe3de',
+    skyBottom: '#fbf6f2',
+    sun: '#ffb3a8',
+    ridges: ['#e3b3a9', '#c27063', '#7a2c1d'],
+    mist: '#fdf1ee',
+    ink: '#4a2019',
+    accent: '#f45d48',
   },
   acampada: {
-    skyTop: '#2f4850',
-    skyBottom: '#e6d5b6',
-    sun: '#f4dcab',
-    ridges: ['#42605d', '#294741', '#0c2a22'],
-    mist: '#cfdcd2',
-    ink: '#0a1912',
-    accent: '#b4553a',
+    skyTop: '#3a3a3a',
+    skyBottom: '#e9e2da',
+    sun: '#ffc9b8',
+    ridges: ['#6b615a', '#4a423c', '#232323'],
+    mist: '#d8d2cc',
+    ink: '#1b1b1b',
+    accent: '#b8462f',
   },
 }
 
@@ -176,9 +176,9 @@ const scene = computed(() => {
           <stop offset="1" :stop-color="palette.sun" stop-opacity="0" />
         </radialGradient>
         <linearGradient :id="`vignette-${uid}`" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#0a1912" stop-opacity="0.02" />
-          <stop offset="0.72" stop-color="#0a1912" stop-opacity="0" />
-          <stop offset="1" stop-color="#0a1912" stop-opacity="0.3" />
+          <stop offset="0" stop-color="#1b1b1b" stop-opacity="0.02" />
+          <stop offset="0.72" stop-color="#1b1b1b" stop-opacity="0" />
+          <stop offset="1" stop-color="#1b1b1b" stop-opacity="0.3" />
         </linearGradient>
         <clipPath :id="`clip-${uid}`">
           <rect width="800" height="640" />
@@ -294,7 +294,7 @@ const scene = computed(() => {
   height: 100%;
   overflow: hidden;
   isolation: isolate;
-  background: #e7e1d2;
+  background: #efeae5;
 }
 
 .post-art img,

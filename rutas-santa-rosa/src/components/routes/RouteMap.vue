@@ -62,7 +62,7 @@ function addTrail() {
       source: 'trail',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': '#fffdf7',
+        'line-color': '#f8f5f2',
         'line-width': 9,
         'line-opacity': 0.82,
       },
@@ -85,7 +85,7 @@ function addTrail() {
       source: 'trail',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': '#fffdf7',
+        'line-color': '#f8f5f2',
         'line-width': 2.1,
         'line-dasharray': [0.2, 2.4],
       },
@@ -286,7 +286,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-card) 88%, transparent);
   backdrop-filter: blur(8px);
-  box-shadow: 0 12px 26px -22px rgba(20, 38, 28, 0.9);
+  box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
   font-family: var(--font-mono);
   font-size: 9.5px;
   color: var(--color-ink-soft);
@@ -323,7 +323,7 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--color-card) 92%, transparent);
   backdrop-filter: blur(8px);
   color: var(--color-ink-soft);
-  box-shadow: 0 10px 22px -18px rgba(20, 38, 28, 0.9);
+  box-shadow: 0 10px 22px -18px rgba(35, 35, 35, 0.9);
   transition:
     background 0.16s ease,
     color 0.16s ease;

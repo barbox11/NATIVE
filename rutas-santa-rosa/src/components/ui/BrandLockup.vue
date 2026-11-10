@@ -48,10 +48,10 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
   flex: none;
   border-radius: 12px;
   color: var(--color-paper);
-  background: linear-gradient(150deg, #24402e 0%, #14261c 100%);
+  background: linear-gradient(150deg, #2a2a2a 0%, #232323 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 8px 18px -10px rgba(20, 38, 28, 0.9);
+    0 8px 18px -10px rgba(35, 35, 35, 0.9);
   transition: transform 0.18s ease;
 }
 

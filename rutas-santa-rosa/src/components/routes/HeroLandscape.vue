@@ -20,28 +20,28 @@ const firs = [
     <svg class="land__svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="hero-sky" x1="0" y1="0" x2="0.15" y2="1">
-          <stop offset="0" stop-color="#06110b" />
-          <stop offset="0.42" stop-color="#0a1c12" />
-          <stop offset="0.72" stop-color="#122a1b" />
-          <stop offset="1" stop-color="#1c3322" />
+          <stop offset="0" stop-color="#0f0f0f" />
+          <stop offset="0.42" stop-color="#141414" />
+          <stop offset="0.72" stop-color="#242424" />
+          <stop offset="1" stop-color="#2c2c2c" />
         </linearGradient>
 
         <radialGradient id="hero-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#f3c88f" stop-opacity="0.5" />
-          <stop offset="0.45" stop-color="#e8b877" stop-opacity="0.2" />
-          <stop offset="1" stop-color="#e8b877" stop-opacity="0" />
+          <stop offset="0" stop-color="#ffb3a8" stop-opacity="0.5" />
+          <stop offset="0.45" stop-color="#f7a89b" stop-opacity="0.2" />
+          <stop offset="1" stop-color="#f7a89b" stop-opacity="0" />
         </radialGradient>
 
         <linearGradient id="hero-mist" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#e8b877" stop-opacity="0" />
-          <stop offset="0.5" stop-color="#e8b877" stop-opacity="0.16" />
-          <stop offset="1" stop-color="#e8b877" stop-opacity="0" />
+          <stop offset="0" stop-color="#f7a89b" stop-opacity="0" />
+          <stop offset="0.5" stop-color="#f7a89b" stop-opacity="0.16" />
+          <stop offset="1" stop-color="#f7a89b" stop-opacity="0" />
         </linearGradient>
 
         <linearGradient id="hero-fade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#0a1912" stop-opacity="0" />
-          <stop offset="0.55" stop-color="#0a1912" stop-opacity="0.55" />
-          <stop offset="1" stop-color="#0a1912" stop-opacity="1" />
+          <stop offset="0" stop-color="#1b1b1b" stop-opacity="0" />
+          <stop offset="0.55" stop-color="#1b1b1b" stop-opacity="0.55" />
+          <stop offset="1" stop-color="#1b1b1b" stop-opacity="1" />
         </linearGradient>
 
         <filter id="hero-blur" x="-10%" y="-40%" width="120%" height="180%">
@@ -52,7 +52,7 @@ const firs = [
       <rect width="1600" height="1000" fill="url(#hero-sky)" />
 
       <!-- Estrellas -->
-      <g fill="#f4f1e8" opacity="0.42">
+      <g fill="#fffefe" opacity="0.42">
         <circle cx="180" cy="120" r="1.5" />
         <circle cx="300" cy="196" r="1.1" />
         <circle cx="420" cy="96" r="1.6" />
@@ -69,13 +69,13 @@ const firs = [
       <!-- Sol bajo -->
       <g :transform="`translate(0 ${progress * 22})`">
         <circle class="land__glow" cx="1180" cy="386" r="360" fill="url(#hero-glow)" />
-        <circle cx="1180" cy="386" r="74" fill="#f1d1a1" opacity="0.92" />
+        <circle cx="1180" cy="386" r="74" fill="#ffd9d3" opacity="0.92" />
         <circle
           cx="1180"
           cy="386"
           r="98"
           fill="none"
-          stroke="#e8b877"
+          stroke="#f7a89b"
           stroke-opacity="0.2"
           stroke-width="1"
           stroke-dasharray="2 7"
@@ -86,9 +86,9 @@ const firs = [
       <g :transform="`translate(0 ${progress * 34})`">
         <path
           d="M0 590 L110 548 L190 566 L280 512 L350 548 L440 500 L520 540 L610 470 L700 528 L790 490 L880 542 L970 476 L1060 530 L1150 500 L1240 548 L1330 515 L1420 556 L1510 528 L1600 566 L1600 1000 L0 1000 Z"
-          fill="#1a3325"
+          fill="#2a2a2a"
         />
-        <g fill="#dbe6da" opacity="0.2">
+        <g fill="#e9eded" opacity="0.2">
           <path d="M578 502 L610 470 L642 502 L630 498 L622 510 L610 500 L596 508 Z" />
           <path d="M944 508 L970 476 L998 508 L986 504 L978 516 L966 506 L952 514 Z" />
           <path d="M416 532 L440 500 L464 532 L454 528 L446 540 L436 530 L424 538 Z" />
@@ -98,7 +98,7 @@ const firs = [
         <path
           d="M0 590 L110 548 L190 566 L280 512 L350 548 L440 500 L520 540 L610 470 L700 528 L790 490 L880 542 L970 476 L1060 530 L1150 500 L1240 548 L1330 515 L1420 556 L1510 528 L1600 566"
           fill="none"
-          stroke="#e8b877"
+          stroke="#f7a89b"
           stroke-opacity="0.14"
           stroke-width="1.5"
         />
@@ -114,19 +114,19 @@ const firs = [
       <g :transform="`translate(0 ${progress * 52})`">
         <path
           d="M0 720 C160 668 300 700 460 676 C620 652 720 700 880 674 C1040 648 1180 696 1320 668 C1440 646 1530 678 1600 660 L1600 1000 L0 1000 Z"
-          fill="#12291c"
+          fill="#202020"
         />
         <path
           d="M0 762 C170 714 315 746 470 722 C630 698 735 748 895 722 C1055 696 1190 742 1330 716 C1450 694 1535 724 1600 708"
           fill="none"
-          stroke="#f4f1e8"
+          stroke="#fffefe"
           stroke-opacity="0.05"
           stroke-width="1.2"
         />
         <path
           d="M806 690 C800 728 850 762 820 800 C790 838 722 850 742 892 C762 934 690 960 660 1000"
           fill="none"
-          stroke="#9fc7ac"
+          stroke="#7cc4c2"
           stroke-opacity="0.34"
           stroke-width="3.4"
           stroke-linecap="round"
@@ -134,7 +134,7 @@ const firs = [
         <path
           d="M806 690 C800 728 850 762 820 800 C790 838 722 850 742 892 C762 934 690 960 660 1000"
           fill="none"
-          stroke="#f4f1e8"
+          stroke="#fffefe"
           stroke-opacity="0.22"
           stroke-width="1.1"
           stroke-linecap="round"
@@ -145,7 +145,7 @@ const firs = [
       <g
         :transform="`translate(0 ${progress * 26})`"
         fill="none"
-        stroke="#f4f1e8"
+        stroke="#fffefe"
         stroke-opacity="0.34"
         stroke-width="1.6"
         stroke-linecap="round"
@@ -159,17 +159,17 @@ const firs = [
       <g :transform="`translate(0 ${progress * 76})`">
         <path
           d="M0 850 C180 800 360 840 540 812 C740 782 880 830 1080 802 C1280 774 1440 820 1600 792 L1600 1000 L0 1000 Z"
-          fill="#0b1e14"
+          fill="#1a1a1a"
         />
         <path
           d="M0 850 C180 800 360 840 540 812 C740 782 880 830 1080 802 C1280 774 1440 820 1600 792"
           fill="none"
-          stroke="#e8b877"
+          stroke="#f7a89b"
           stroke-opacity="0.12"
           stroke-width="1.4"
         />
 
-        <g fill="#081710" opacity="0.9">
+        <g fill="#141414" opacity="0.9">
           <path
             v-for="fir in firs"
             :key="`${fir.x}-${fir.y}`"
@@ -182,12 +182,12 @@ const firs = [
       <g :transform="`translate(0 ${progress * 100})`">
         <path
           d="M0 940 C220 900 420 936 640 916 C860 896 1080 940 1320 918 C1450 906 1540 922 1600 912 L1600 1000 L0 1000 Z"
-          fill="#07130d"
+          fill="#101010"
         />
         <path
           d="M380 1000 C430 958 520 946 600 928"
           fill="none"
-          stroke="#e8b877"
+          stroke="#f7a89b"
           stroke-opacity="0.16"
           stroke-width="2"
           stroke-dasharray="2 9"

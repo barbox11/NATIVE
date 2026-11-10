@@ -63,10 +63,10 @@ async function update() {
   gap: 11px;
   width: min(360px, calc(100% - 32px));
   padding: 13px 13px 13px 14px;
-  border: 1px solid rgba(244, 241, 232, 0.18);
+  border: 1px solid rgba(255, 254, 254, 0.18);
   border-radius: 16px;
   background: color-mix(in srgb, var(--color-night) 96%, transparent);
-  box-shadow: 0 26px 60px -24px rgba(10, 25, 18, 0.92);
+  box-shadow: 0 26px 60px -24px rgba(27, 27, 27, 0.92);
   color: var(--color-paper);
   backdrop-filter: blur(12px);
 }
@@ -153,7 +153,7 @@ async function update() {
 }
 
 .update__later:hover {
-  background: rgba(244, 241, 232, 0.1);
+  background: rgba(255, 254, 254, 0.1);
   color: var(--color-paper);
 }
 

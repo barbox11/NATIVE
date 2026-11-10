@@ -310,7 +310,7 @@ async function share() {
   background: var(--color-card);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 18px 40px -34px rgba(20, 38, 28, 0.5);
+    0 18px 40px -34px rgba(35, 35, 35, 0.5);
 }
 
 .post--dense {
@@ -394,7 +394,7 @@ async function share() {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--cat) 82%, #14261c);
+  color: color-mix(in srgb, var(--cat) 82%, #232323);
 }
 
 .post__cat-icon {
@@ -516,7 +516,7 @@ async function share() {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--rep) 82%, #14261c);
+  color: color-mix(in srgb, var(--rep) 82%, #232323);
 }
 
 .report__seal svg {
@@ -558,7 +558,7 @@ async function share() {
   background: var(--color-card);
   font-size: 9px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--rep) 86%, #14261c);
+  color: color-mix(in srgb, var(--rep) 86%, #232323);
 }
 
 .report__confirm:hover {
@@ -567,7 +567,7 @@ async function share() {
 
 .report__confirm.is-on {
   background: var(--rep);
-  color: #fffdf7;
+  color: #f8f5f2;
 }
 
 .report__confirm:disabled {
@@ -600,7 +600,7 @@ async function share() {
   z-index: 3;
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(10, 25, 18, 0.68);
+  background: rgba(27, 27, 27, 0.68);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
   font-size: 9px;
@@ -615,7 +615,7 @@ async function share() {
   font-family: var(--font-mono);
   font-size: 7.5px;
   letter-spacing: 0.08em;
-  color: rgba(255, 253, 247, 0.74);
+  color: rgba(248, 245, 242, 0.74);
 }
 
 .post__body {

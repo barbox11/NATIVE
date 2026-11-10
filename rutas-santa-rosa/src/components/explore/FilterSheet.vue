@@ -153,7 +153,7 @@ watch(
   z-index: 120;
   display: flex;
   justify-content: flex-end;
-  background: rgba(16, 30, 21, 0.42);
+  background: rgba(29, 29, 29, 0.42);
   backdrop-filter: blur(2px);
 }
 
@@ -164,7 +164,7 @@ watch(
   height: 100%;
   border-left: 1px solid var(--color-line);
   background: var(--color-paper);
-  box-shadow: -26px 0 70px -34px rgba(8, 18, 11, 0.7);
+  box-shadow: -26px 0 70px -34px rgba(20, 20, 20, 0.7);
   outline: none;
 }
 
@@ -314,7 +314,7 @@ watch(
   border-radius: 999px;
   border: 3px solid var(--color-card);
   background: var(--color-moss);
-  box-shadow: 0 2px 8px rgba(20, 38, 28, 0.35);
+  box-shadow: 0 2px 8px rgba(35, 35, 35, 0.35);
 }
 
 .range::-moz-range-thumb {
@@ -394,7 +394,7 @@ watch(
   height: 18px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(20, 38, 28, 0.3);
+  box-shadow: 0 1px 4px rgba(35, 35, 35, 0.3);
   transition: transform 0.18s ease;
 }
 
@@ -457,7 +457,7 @@ watch(
 }
 
 .drawer__apply:hover {
-  background: #0a1710;
+  background: #171717;
 }
 
 .fade-enter-active,

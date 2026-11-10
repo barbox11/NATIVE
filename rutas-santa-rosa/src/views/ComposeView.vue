@@ -680,7 +680,7 @@ function submit() {
 .segmented button.is-active {
   background: var(--color-card);
   color: var(--color-ink);
-  box-shadow: 0 1px 3px rgba(20, 38, 28, 0.15);
+  box-shadow: 0 1px 3px rgba(35, 35, 35, 0.15);
 }
 
 .context {
@@ -716,7 +716,7 @@ function submit() {
 
 .context--report {
   background: color-mix(in srgb, var(--rep) 8%, var(--color-paper));
-  color: color-mix(in srgb, var(--rep) 80%, #14261c);
+  color: color-mix(in srgb, var(--rep) 80%, #232323);
 }
 
 .report-picker__grid {
@@ -821,7 +821,7 @@ function submit() {
   height: 22px;
   border: 0;
   border-radius: 999px;
-  background: rgba(10, 25, 18, 0.72);
+  background: rgba(27, 27, 27, 0.72);
   color: var(--color-paper);
 }
 

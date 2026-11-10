@@ -160,7 +160,7 @@ const label = computed(
   background: var(--color-card);
   border: 2.5px solid var(--pc);
   transform: translate(-50%, -50%);
-  box-shadow: 0 3px 8px rgba(20, 38, 28, 0.25);
+  box-shadow: 0 3px 8px rgba(35, 35, 35, 0.25);
   pointer-events: none;
 }
 
@@ -174,7 +174,7 @@ const label = computed(
   border: 1px solid color-mix(in srgb, var(--pc) 35%, transparent);
   border-radius: 8px;
   background: var(--color-card);
-  box-shadow: 0 10px 22px -14px rgba(20, 38, 28, 0.8);
+  box-shadow: 0 10px 22px -14px rgba(35, 35, 35, 0.8);
   transform: translate(-50%, -145%);
   white-space: nowrap;
   pointer-events: none;

@@ -38,8 +38,8 @@ src/
 
 ## Identidad
 
-- Papel cálido `#f4f1e8`, tinta `#14261c`, musgo `#1f6f43`, río `#0e7490`,
-  ámbar `#c97b2e` y arcilla `#b4553a`.
+- Papel casi blanco `#fffefe`, tarjeta cálida `#f8f5f2`, tinta `#232323`,
+  turquesa `#078080` y coral `#f45d48`.
 - Las variantes `ink` y `light` de cada categoría existen para garantizar
   contraste en texto sobre papel y sobre las secciones nocturnas.
 - El arte de las rutas y el paisaje del hero son SVG generados: no dependen de

@@ -250,10 +250,10 @@ function setFilter(id: FeedFilter) {
   padding: clamp(26px, 4.4vw, 48px);
   border-radius: 22px;
   background:
-    radial-gradient(120% 130% at 88% 4%, rgba(201, 123, 46, 0.24), transparent 52%),
-    linear-gradient(152deg, #1b3124 0%, #10241a 54%, #0a1912 100%);
+    radial-gradient(120% 130% at 88% 4%, rgba(244, 93, 72, 0.24), transparent 52%),
+    linear-gradient(152deg, #262626 0%, #202020 54%, #1b1b1b 100%);
   color: var(--color-paper);
-  box-shadow: 0 30px 70px -46px rgba(10, 25, 18, 0.9);
+  box-shadow: 0 30px 70px -46px rgba(27, 27, 27, 0.9);
 }
 
 .hero__topo {
@@ -261,7 +261,7 @@ function setFilter(id: FeedFilter) {
   inset: -10% -6% auto auto;
   width: 76%;
   height: 130%;
-  color: #9fc7ac;
+  color: #7cc4c2;
   opacity: 0.4;
   pointer-events: none;
 }
@@ -284,14 +284,14 @@ function setFilter(id: FeedFilter) {
 
 .hero h1 em {
   font-style: italic;
-  color: #e8b877;
+  color: #f7a89b;
 }
 
 .hero__lede {
   max-width: 50ch;
   font-size: 13.5px;
   line-height: 1.65;
-  color: rgba(244, 241, 232, 0.72);
+  color: rgba(255, 254, 254, 0.72);
   text-wrap: pretty;
 }
 
@@ -303,14 +303,14 @@ function setFilter(id: FeedFilter) {
 }
 
 .hero__ghost {
-  border-color: rgba(244, 241, 232, 0.28);
+  border-color: rgba(255, 254, 254, 0.28);
   background: transparent;
   color: var(--color-paper);
 }
 
 .hero__ghost:hover {
-  border-color: rgba(244, 241, 232, 0.6);
-  background: rgba(244, 241, 232, 0.08);
+  border-color: rgba(255, 254, 254, 0.6);
+  background: rgba(255, 254, 254, 0.08);
 }
 
 .hero__side {
@@ -320,7 +320,7 @@ function setFilter(id: FeedFilter) {
   justify-content: space-between;
   gap: 22px;
   padding-left: clamp(16px, 2.5vw, 28px);
-  border-left: 1px solid rgba(244, 241, 232, 0.16);
+  border-left: 1px solid rgba(255, 254, 254, 0.16);
 }
 
 .hero__stats {
@@ -335,7 +335,7 @@ function setFilter(id: FeedFilter) {
   font-size: 7.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(244, 241, 232, 0.5);
+  color: rgba(255, 254, 254, 0.5);
 }
 
 .hero__stats dd {
@@ -354,7 +354,7 @@ function setFilter(id: FeedFilter) {
   font-family: var(--font-mono);
   font-size: 8px;
   font-weight: 500;
-  color: rgba(244, 241, 232, 0.5);
+  color: rgba(255, 254, 254, 0.5);
 }
 
 .hero__seal {
@@ -371,7 +371,7 @@ function setFilter(id: FeedFilter) {
   letter-spacing: 0.13em;
   text-align: center;
   text-transform: uppercase;
-  color: #e8b877;
+  color: #f7a89b;
   transform: rotate(-9deg);
 }
 
@@ -389,7 +389,7 @@ function setFilter(id: FeedFilter) {
   border-radius: 15px;
   background: var(--color-card);
   text-decoration: none;
-  box-shadow: 0 14px 32px -30px rgba(20, 38, 28, 0.6);
+  box-shadow: 0 14px 32px -30px rgba(35, 35, 35, 0.6);
   transition:
     border-color 0.16s ease,
     transform 0.16s ease;
@@ -482,7 +482,7 @@ function setFilter(id: FeedFilter) {
 .feedbar__tabs button.is-active {
   background: var(--color-card);
   color: var(--color-ink);
-  box-shadow: 0 2px 6px -2px rgba(20, 38, 28, 0.2);
+  box-shadow: 0 2px 6px -2px rgba(35, 35, 35, 0.2);
 }
 
 .feedbar__count {
@@ -697,7 +697,7 @@ function setFilter(id: FeedFilter) {
     align-items: center;
     padding-top: 20px;
     padding-left: 0;
-    border-top: 1px solid rgba(244, 241, 232, 0.16);
+    border-top: 1px solid rgba(255, 254, 254, 0.16);
     border-left: 0;
   }
 
