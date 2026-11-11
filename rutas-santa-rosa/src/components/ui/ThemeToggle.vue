@@ -53,13 +53,13 @@ const { theme, toggleTheme } = useTheme()
 }
 
 .theme-toggle--overlay {
-  border-color: rgba(255, 254, 254, 0.3);
-  color: var(--color-on-dark);
+  border-color: var(--color-overlay-line);
+  color: var(--color-overlay-ink);
 }
 
 .theme-toggle--overlay:hover {
-  border-color: rgba(255, 254, 254, 0.55);
-  background: rgba(255, 254, 254, 0.1);
-  color: var(--color-on-dark);
+  border-color: var(--color-overlay-ink);
+  background: var(--color-overlay-wash);
+  color: var(--color-overlay-ink);
 }
 </style>

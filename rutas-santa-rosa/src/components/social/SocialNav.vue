@@ -9,14 +9,14 @@ const profileRoute = computed(() => `/perfil/${social.me.handle}`)
 
 <template>
   <nav class="snav" aria-label="Navegación de comunidad">
-    <RouterLink to="/" class="snav__item" exact-active-class="is-active">
-      <Compass aria-hidden="true" />
-      <span>Rutas</span>
-    </RouterLink>
-
     <RouterLink to="/comunidad" class="snav__item" active-class="is-active">
       <Users aria-hidden="true" />
       <span>Comunidad</span>
+    </RouterLink>
+
+    <RouterLink to="/" class="snav__item" exact-active-class="is-active">
+      <Compass aria-hidden="true" />
+      <span>Rutas</span>
     </RouterLink>
 
     <RouterLink to="/publicar" class="snav__publish" aria-label="Publicar una entrada">
@@ -101,8 +101,8 @@ const profileRoute = computed(() => `/perfil/${social.me.handle}`)
   margin-top: -20px;
   border: 3px solid var(--color-card);
   border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-moss);
+  color: var(--color-inverse-ink);
   box-shadow: 0 10px 20px -10px rgba(35, 35, 35, 0.8);
   transition:
     transform 0.18s ease,
@@ -120,7 +120,7 @@ const profileRoute = computed(() => `/perfil/${social.me.handle}`)
 }
 
 .snav__publish:hover .snav__publish-dot {
-  background: var(--color-moss-dark);
+  background: #0a8f8f;
   transform: translateY(-2px);
 }
 

@@ -251,7 +251,10 @@ usePageMeta(() => ({
                   <span class="rrow__no">{{ String(routeIndex(route)).padStart(2, '0') }}</span>
                   <span
                     class="rrow__cat"
-                    :style="{ '--cat': CATEGORY_META[route.category].light }"
+                    :style="{
+                      '--cat': CATEGORY_META[route.category].light,
+                      '--cat-ink': CATEGORY_META[route.category].ink,
+                    }"
                   >
                     <i
                       :style="{ background: CATEGORY_META[route.category].color }"
@@ -501,7 +504,7 @@ usePageMeta(() => ({
   position: relative;
   z-index: 1;
   min-height: 100%;
-  background: var(--color-night);
+  background: var(--color-paper);
 }
 
 .wrap {
@@ -519,8 +522,11 @@ usePageMeta(() => ({
   justify-content: center;
   min-height: 100svh;
   overflow: hidden;
-  background: var(--color-night);
-  color: var(--color-on-dark);
+  --hero-scrim-top: rgba(248, 245, 242, 0.5);
+  --hero-scrim-bottom: var(--color-paper);
+  --hero-glow: rgba(35, 35, 35, 0.04);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .hero__land {
@@ -534,8 +540,8 @@ usePageMeta(() => ({
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(6, 17, 11, 0.56) 0%, rgba(6, 17, 11, 0.1) 34%, rgba(6, 17, 11, 0.04) 56%, rgba(27, 27, 27, 0.9) 100%),
-    radial-gradient(90% 60% at 50% 42%, rgba(6, 17, 11, 0.42) 0%, transparent 70%);
+    linear-gradient(180deg, var(--hero-scrim-top) 0%, transparent 34%, transparent 58%, var(--hero-scrim-bottom) 100%),
+    radial-gradient(90% 60% at 50% 42%, var(--hero-glow) 0%, transparent 70%);
 }
 
 .hero__inner {
@@ -559,7 +565,7 @@ usePageMeta(() => ({
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--color-moss-light);
+  color: var(--color-moss-dark);
   animation: hero-rise 0.9s cubic-bezier(0.16, 0.84, 0.3, 1) both;
 }
 
@@ -578,8 +584,7 @@ usePageMeta(() => ({
   font-weight: 600;
   line-height: 0.76;
   letter-spacing: -0.058em;
-  color: var(--color-on-dark);
-  text-shadow: 0 26px 70px rgba(0, 0, 0, 0.35);
+  color: var(--color-ink);
   animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.06s both;
 }
 
@@ -591,7 +596,7 @@ usePageMeta(() => ({
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--color-amber-light);
+  color: var(--color-amber-ink);
   animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.14s both;
 }
 
@@ -600,7 +605,7 @@ usePageMeta(() => ({
   margin-top: 22px;
   font-size: clamp(13.5px, 1.2vw, 16px);
   line-height: 1.6;
-  color: var(--color-night-soft);
+  color: var(--color-ink-soft);
   animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.22s both;
 }
 
@@ -642,24 +647,24 @@ usePageMeta(() => ({
 }
 
 .hero__pill--solid {
-  background: var(--color-inverse-surface);
+  background: var(--color-moss);
   color: var(--color-inverse-ink);
 }
 
 .hero__pill--solid:hover {
-  background: #f8f5f2;
+  background: #0a8f8f;
   transform: translateY(-2px);
-  box-shadow: 0 18px 34px -20px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 18px 34px -20px rgba(7, 128, 128, 0.7);
 }
 
 .hero__pill--ghost {
-  border-color: rgba(255, 254, 254, 0.32);
-  color: var(--color-on-dark);
+  border-color: var(--color-overlay-line);
+  color: var(--color-overlay-ink);
 }
 
 .hero__pill--ghost:hover {
-  border-color: var(--color-on-dark);
-  background: rgba(255, 254, 254, 0.08);
+  border-color: var(--color-overlay-ink);
+  background: var(--color-overlay-wash);
 }
 
 .hero__meta {
@@ -668,7 +673,7 @@ usePageMeta(() => ({
   font-size: 9.5px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--color-night-mute);
+  color: var(--color-ink-mute);
   animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.38s both;
 }
 
@@ -678,8 +683,8 @@ usePageMeta(() => ({
   right: 0;
   bottom: 0;
   z-index: 3;
-  border-top: 1px solid rgba(255, 254, 254, 0.14);
-  background: linear-gradient(180deg, rgba(27, 27, 27, 0), rgba(27, 27, 27, 0.55));
+  border-top: 1px solid var(--color-overlay-line);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-paper) 72%, transparent));
 }
 
 .hero__foot-inner {
@@ -691,14 +696,14 @@ usePageMeta(() => ({
   font-size: 9.5px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--color-night-mute);
+  color: var(--color-ink-mute);
 }
 
 .hero__scroll {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--color-amber-light);
+  color: var(--color-amber-ink);
 }
 
 .hero__scroll i {
@@ -717,7 +722,7 @@ usePageMeta(() => ({
   left: 0;
   width: 1px;
   height: 8px;
-  background: var(--color-on-dark);
+  background: var(--color-overlay-ink);
   animation: scroll-drop 2.2s ease-in-out infinite;
 }
 
@@ -770,7 +775,7 @@ usePageMeta(() => ({
 }
 
 .sec__kicker {
-  color: var(--color-moss-light);
+  color: var(--color-moss-dark);
 }
 
 .sec__kicker::before,
@@ -793,20 +798,20 @@ usePageMeta(() => ({
   font-size: clamp(38px, 5.2vw, 76px);
   line-height: 0.93;
   letter-spacing: -0.045em;
-  color: var(--color-on-dark);
+  color: var(--color-ink);
   text-wrap: balance;
 }
 
 .sec__title em {
   font-style: italic;
-  color: var(--color-amber-light);
+  color: var(--color-amber-ink);
 }
 
 .sec__note {
   max-width: 38ch;
   font-size: 13px;
   line-height: 1.6;
-  color: var(--color-night-soft);
+  color: var(--color-ink-soft);
 }
 
 .sec--split {
@@ -829,7 +834,7 @@ usePageMeta(() => ({
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.14em;
-  color: var(--color-amber-light);
+  color: var(--color-amber-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -839,8 +844,9 @@ usePageMeta(() => ({
 .terrains {
   position: relative;
   padding: clamp(64px, 8vw, 116px) 0;
-  border-top: 1px solid var(--color-night-line);
-  background: var(--color-night);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .terrains__grid {
@@ -856,9 +862,9 @@ usePageMeta(() => ({
   aspect-ratio: 3 / 4;
   overflow: hidden;
   padding: 0;
-  border: 1px solid var(--color-night-line);
+  border: 1px solid var(--color-line-strong);
   border-radius: 16px;
-  background: var(--color-night-2);
+  background: var(--color-card);
   color: var(--color-on-dark);
   text-align: left;
 }
@@ -908,7 +914,7 @@ usePageMeta(() => ({
   border-radius: 999px;
   background: rgba(248, 245, 242, 0.62);
   backdrop-filter: blur(5px);
-  color: var(--color-ink);
+  color: var(--color-inverse-ink);
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -966,7 +972,7 @@ usePageMeta(() => ({
 }
 
 .terrain:focus-visible {
-  outline: 2px solid var(--color-amber-light);
+  outline: 2px solid var(--color-moss);
   outline-offset: 3px;
 }
 
@@ -975,8 +981,8 @@ usePageMeta(() => ({
 ------------------------------------------------------------------ */
 .routes {
   padding: clamp(64px, 8vw, 116px) 0;
-  border-top: 1px solid var(--color-night-line);
-  background: var(--color-night);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-paper);
   scroll-margin-top: 84px;
 }
 
@@ -993,12 +999,12 @@ usePageMeta(() => ({
   gap: 7px;
   height: 34px;
   padding: 0 12px;
-  border: 1px solid var(--color-night-line);
+  border: 1px solid var(--color-line-strong);
   border-radius: 999px;
   background: transparent;
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-night-soft);
+  color: var(--color-ink-soft);
   transition:
     background 0.16s ease,
     border-color 0.16s ease,
@@ -1006,9 +1012,9 @@ usePageMeta(() => ({
 }
 
 .chip:hover {
-  border-color: rgba(255, 254, 254, 0.32);
-  background: rgba(255, 254, 254, 0.06);
-  color: var(--color-on-dark);
+  border-color: var(--color-ink);
+  background: var(--color-card);
+  color: var(--color-ink);
 }
 
 .chip__dot {
@@ -1026,18 +1032,18 @@ usePageMeta(() => ({
   font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 500;
-  color: var(--color-night-mute);
+  color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
 
 .chip.is-active {
-  border-color: var(--color-inverse-surface);
-  background: var(--color-inverse-surface);
-  color: var(--color-inverse-ink);
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 
 .chip.is-active .chip__count {
-  color: #6d7171;
+  color: color-mix(in srgb, var(--color-paper) 66%, transparent);
 }
 
 .routes__grid {
@@ -1054,12 +1060,12 @@ usePageMeta(() => ({
   gap: 20px;
   min-height: 292px;
   padding: 26px 0;
-  border-top: 1px solid var(--color-night-line);
+  border-top: 1px solid var(--color-line);
   transition: background 0.25s ease;
 }
 
 .rrow:hover {
-  background: rgba(255, 254, 254, 0.025);
+  background: color-mix(in srgb, var(--color-card) 62%, transparent);
 }
 
 .rrow__text {
@@ -1077,12 +1083,12 @@ usePageMeta(() => ({
   font-size: 8.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-night-mute);
+  color: var(--color-ink-mute);
 }
 
 .rrow__no {
   font-weight: 600;
-  color: var(--color-amber-light);
+  color: var(--color-amber-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1090,7 +1096,7 @@ usePageMeta(() => ({
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--cat);
+  color: var(--cat-ink, var(--cat));
 }
 
 .rrow__cat i {
@@ -1102,9 +1108,9 @@ usePageMeta(() => ({
 .rrow__difficulty {
   margin-left: auto;
   padding: 3px 8px;
-  border: 1px solid var(--color-night-line);
+  border: 1px solid var(--color-line-strong);
   border-radius: 999px;
-  color: var(--color-night-soft);
+  color: var(--color-ink-soft);
 }
 
 .rrow h3 {
@@ -1116,13 +1122,13 @@ usePageMeta(() => ({
 }
 
 .rrow h3 a {
-  color: var(--color-on-dark);
+  color: var(--color-ink);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .rrow h3 a:hover {
-  color: var(--color-amber-light);
+  color: var(--color-moss-dark);
 }
 
 .rrow__summary {
@@ -1131,7 +1137,7 @@ usePageMeta(() => ({
   overflow: hidden;
   font-size: 12.5px;
   line-height: 1.55;
-  color: var(--color-night-soft);
+  color: var(--color-ink-soft);
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
 }
@@ -1142,8 +1148,8 @@ usePageMeta(() => ({
   gap: 10px;
   margin: 18px 0 0;
   padding: 12px 0;
-  border-top: 1px solid var(--color-night-line);
-  border-bottom: 1px solid var(--color-night-line);
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .rrow__stats dt {
@@ -1151,7 +1157,7 @@ usePageMeta(() => ({
   font-size: 8px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-night-mute);
+  color: var(--color-ink-mute);
 }
 
 .rrow__stats dd {
@@ -1159,7 +1165,7 @@ usePageMeta(() => ({
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--color-on-dark);
+  color: var(--color-ink);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -1173,7 +1179,7 @@ usePageMeta(() => ({
   padding-top: 14px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-amber-light);
+  color: var(--color-moss-dark);
   text-decoration: none;
 }
 
@@ -1192,9 +1198,9 @@ usePageMeta(() => ({
   display: block;
   min-height: 240px;
   overflow: hidden;
-  border: 1px solid var(--color-night-line);
+  border: 1px solid var(--color-line-strong);
   border-radius: 14px;
-  background: var(--color-paper-2);
+  background: var(--color-card);
 }
 
 .rrow__frame {
@@ -1215,19 +1221,19 @@ usePageMeta(() => ({
   z-index: 2;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(8, 20, 14, 0.74);
+  background: rgba(35, 35, 35, 0.82);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.04em;
-  color: var(--color-on-dark);
+  color: #fffefe;
   font-variant-numeric: tabular-nums;
 }
 
 .routes__empty {
   margin-top: 24px;
   font-size: 13px;
-  color: var(--color-night-soft);
+  color: var(--color-ink-soft);
 }
 
 /* ------------------------------------------------------------------
@@ -1239,7 +1245,7 @@ usePageMeta(() => ({
   padding: clamp(62px, 8vw, 110px) 0;
   border-top: 1px solid var(--color-line-strong);
   background:
-    radial-gradient(80% 90% at 12% 0%, rgba(31, 111, 67, 0.07), transparent 58%),
+    radial-gradient(80% 90% at 12% 0%, rgba(7, 128, 128, 0.08), transparent 58%),
     radial-gradient(70% 80% at 100% 100%, rgba(244, 93, 72, 0.09), transparent 62%),
     var(--color-paper-2);
   color: var(--color-ink);
@@ -1689,9 +1695,9 @@ usePageMeta(() => ({
   position: relative;
   overflow: hidden;
   padding: clamp(64px, 8vw, 112px) 0;
-  border-top: 1px solid var(--color-night-line);
-  background: var(--color-night-2);
-  color: var(--color-on-dark);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .invite__topo {
@@ -1700,7 +1706,7 @@ usePageMeta(() => ({
   right: -6%;
   width: 68%;
   height: auto;
-  color: var(--color-moss-light);
+  color: var(--color-moss);
   opacity: 0.16;
   pointer-events: none;
 }
@@ -1724,7 +1730,7 @@ usePageMeta(() => ({
 }
 
 .invite__copy .sec__kicker {
-  color: var(--color-moss-light);
+  color: var(--color-moss-dark);
 }
 
 .invite h2 {
@@ -1736,7 +1742,7 @@ usePageMeta(() => ({
 
 .invite h2 em {
   font-style: italic;
-  color: var(--color-amber-light);
+  color: var(--color-amber-ink);
 }
 
 .invite p {
@@ -1744,7 +1750,7 @@ usePageMeta(() => ({
   margin-top: 18px;
   font-size: 13.5px;
   line-height: 1.6;
-  color: var(--color-night-soft);
+  color: var(--color-ink-soft);
 }
 
 .invite__copy .hero__pill {
@@ -1766,7 +1772,7 @@ usePageMeta(() => ({
   justify-content: space-between;
   gap: 20px;
   padding-top: 12px;
-  border-top: 1px solid var(--color-night-line);
+  border-top: 1px solid var(--color-line);
 }
 
 .invite__facts strong {
@@ -1775,7 +1781,7 @@ usePageMeta(() => ({
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--color-amber-light);
+  color: var(--color-amber-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1786,7 +1792,7 @@ usePageMeta(() => ({
   letter-spacing: 0.1em;
   text-align: right;
   text-transform: uppercase;
-  color: var(--color-night-mute);
+  color: var(--color-ink-mute);
 }
 
 /* ------------------------------------------------------------------

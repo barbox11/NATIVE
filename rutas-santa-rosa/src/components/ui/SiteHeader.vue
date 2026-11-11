@@ -72,9 +72,9 @@ onBeforeUnmount(() => {
       <BrandLockup />
 
       <nav class="site-head__nav" aria-label="Navegación principal">
+        <RouterLink to="/comunidad" class="nav__link" active-class="is-active">Comunidad</RouterLink>
         <RouterLink to="/" class="nav__link" exact-active-class="is-active">Rutas</RouterLink>
         <RouterLink to="/mapa" class="nav__link" active-class="is-active">Mapa</RouterLink>
-        <RouterLink to="/comunidad" class="nav__link" active-class="is-active">Comunidad</RouterLink>
         <RouterLink to="/liga" class="nav__link" active-class="is-active">Liga</RouterLink>
         <RouterLink to="/cuaderno" class="nav__link nav__link--saved" active-class="is-active">
           Cuaderno
@@ -161,9 +161,9 @@ onBeforeUnmount(() => {
 
       <Transition name="menu">
         <nav v-if="menuOpen" id="menu-movil" class="menu-mobile" aria-label="Navegación principal">
+          <RouterLink to="/comunidad" active-class="is-active">Comunidad</RouterLink>
           <RouterLink to="/" exact-active-class="is-active">Rutas</RouterLink>
           <RouterLink to="/mapa" active-class="is-active">Mapa general</RouterLink>
-          <RouterLink to="/comunidad" active-class="is-active">Comunidad</RouterLink>
           <RouterLink to="/liga" active-class="is-active">Liga del mes</RouterLink>
           <RouterLink to="/rangos" active-class="is-active">Rangos y recompensas</RouterLink>
           <RouterLink to="/cuaderno" active-class="is-active">
@@ -270,10 +270,10 @@ onBeforeUnmount(() => {
   height: 34px;
   padding: 0 13px;
   border-radius: 999px;
-  background: var(--color-ink);
+  background: var(--color-moss);
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--color-paper);
+  color: var(--color-inverse-ink);
   text-decoration: none;
   white-space: nowrap;
   transition:
@@ -287,7 +287,7 @@ onBeforeUnmount(() => {
 }
 
 .site-head__publish:hover {
-  background: var(--color-moss-dark);
+  background: #0a8f8f;
   transform: translateY(-1px);
 }
 
@@ -574,55 +574,55 @@ onBeforeUnmount(() => {
   left: 0;
   right: 0;
   top: 0;
-  color: var(--color-on-dark);
+  color: var(--color-overlay-ink);
   border-bottom-color: transparent;
   background: transparent;
   backdrop-filter: none;
 }
 
 .site-head--overlay .nav__link {
-  color: var(--color-night-soft);
+  color: var(--color-overlay-soft);
 }
 
 .site-head--overlay .nav__link:hover {
-  background: rgba(255, 254, 254, 0.1);
-  color: var(--color-on-dark);
+  background: var(--color-overlay-wash);
+  color: var(--color-overlay-ink);
 }
 
 .site-head--overlay .nav__link.is-active {
-  background: rgba(255, 254, 254, 0.12);
-  color: var(--color-on-dark);
+  background: var(--color-overlay-wash);
+  color: var(--color-overlay-ink);
 }
 
 .site-head--overlay .site-head__actions {
-  border-left-color: rgba(255, 254, 254, 0.2);
+  border-left-color: var(--color-overlay-line);
 }
 
 .site-head--overlay .site-head__publish {
-  background: var(--color-inverse-surface);
+  background: var(--color-moss);
   color: var(--color-inverse-ink);
 }
 
 .site-head--overlay .site-head__publish:hover {
-  background: #f8f5f2;
+  background: #0a8f8f;
 }
 
 .site-head--overlay .site-head__icon {
-  color: var(--color-on-dark);
+  color: var(--color-overlay-ink);
 }
 
 .site-head--overlay .site-head__icon:hover {
-  border-color: rgba(255, 254, 254, 0.3);
-  background: rgba(255, 254, 254, 0.1);
+  border-color: var(--color-overlay-line);
+  background: var(--color-overlay-wash);
 }
 
 .site-head--overlay .site-head__badge {
-  border-color: #232323;
+  border-color: var(--color-paper);
 }
 
 .site-head--overlay .site-head__menu {
-  border-color: rgba(255, 254, 254, 0.3);
-  color: var(--color-on-dark);
+  border-color: var(--color-overlay-line);
+  color: var(--color-overlay-ink);
 }
 
 .site-head--overlay .site-head__menu:hover {
@@ -632,17 +632,19 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay .nav__count {
-  background: rgba(255, 254, 254, 0.16);
-  color: var(--color-on-dark);
+  background: var(--color-overlay-wash);
+  color: var(--color-overlay-ink);
 }
 
 .site-head--overlay :deep(.brand__text small) {
-  color: var(--color-night-mute);
+  color: var(--color-overlay-mute);
 }
 
 .site-head--overlay :deep(.brand__mark) {
-  background: rgba(255, 254, 254, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: rgba(35, 35, 35, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 18px -10px rgba(35, 35, 35, 0.8);
   border: 1px solid rgba(255, 254, 254, 0.18);
 }
 

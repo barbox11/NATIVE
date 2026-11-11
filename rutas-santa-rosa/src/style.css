@@ -3,24 +3,24 @@
 
 /* ------------------------------------------------------------------
    Design tokens — "Cuaderno de campo"
-   Paleta base: papel casi blanco (#fffefe), tarjeta cálida (#f8f5f2),
-   tinta #232323, turquesa #078080 y coral #f45d48. El resto de tokens
-   son pasos accesibles derivados de esos cinco colores.
+   Paleta base: fondo cálido (#f8f5f2), superficie principal (#fffffe),
+   tinta #232323, párrafo #222525, turquesa #078080 y coral #f45d48.
+   El resto de tokens son pasos accesibles derivados de esos colores.
 ------------------------------------------------------------------ */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
 
-  --color-paper: #fffefe;
-  --color-paper-2: #f2efec;
-  --color-paper-3: #e9e4e0;
-  --color-card: #f8f5f2;
+  --color-paper: #f8f5f2;
+  --color-paper-2: #f1ece7;
+  --color-paper-3: #e7e0da;
+  --color-card: #fffffe;
   --color-ink: #232323;
-  --color-ink-soft: #3f4242;
+  --color-ink-soft: #222525;
   --color-ink-mute: #6d7171;
-  --color-line: #e5dfdb;
-  --color-line-strong: #d2cbc6;
+  --color-line: #e2dbd5;
+  --color-line-strong: #cec6bf;
 
   --color-moss: #078080;
   --color-moss-dark: #056464;
@@ -64,8 +64,16 @@
   /* Colores fijos: no cambian con el tema. Sirven para texto sobre
      superficies nocturnas y para píldoras claras sobre el hero. */
   --color-on-dark: #fffefe;
-  --color-inverse-surface: #fffefe;
+  --color-inverse-surface: #fffffe;
   --color-inverse-ink: #232323;
+
+  /* Cabecera transparente sobre el hero: en claro la portada es de día
+     (tinta oscura) y en oscuro es nocturna (tinta clara). */
+  --color-overlay-ink: #232323;
+  --color-overlay-soft: rgba(34, 37, 37, 0.72);
+  --color-overlay-mute: rgba(34, 37, 37, 0.56);
+  --color-overlay-line: rgba(35, 35, 35, 0.2);
+  --color-overlay-wash: rgba(255, 254, 254, 0.5);
 }
 
 /* ------------------------------------------------------------------
@@ -121,6 +129,12 @@
   --color-night-line: rgba(255, 254, 254, 0.14);
   --color-night-soft: rgba(255, 254, 254, 0.72);
   --color-night-mute: rgba(255, 254, 254, 0.5);
+
+  --color-overlay-ink: #fffefe;
+  --color-overlay-soft: rgba(255, 254, 254, 0.72);
+  --color-overlay-mute: rgba(255, 254, 254, 0.52);
+  --color-overlay-line: rgba(255, 254, 254, 0.22);
+  --color-overlay-wash: rgba(255, 254, 254, 0.1);
 }
 
 @layer base {
@@ -165,7 +179,7 @@
 
   ::selection {
     background: var(--color-moss);
-    color: #fff;
+    color: var(--color-inverse-ink);
   }
 
   :focus-visible {
@@ -197,8 +211,8 @@ body::before {
   pointer-events: none;
   opacity: 0.55;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(31, 111, 67, 0.06), transparent 42%),
-    radial-gradient(circle at 88% 82%, rgba(244, 93, 72, 0.08), transparent 46%),
+    radial-gradient(circle at 18% 12%, rgba(7, 128, 128, 0.07), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(244, 93, 72, 0.09), transparent 46%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   transition: opacity 0.3s ease;
 }
@@ -298,6 +312,58 @@ body::before {
   color: var(--color-amber-light);
 }
 
+
+/* Portada de rutas: paisaje nocturno y degradados del hero. */
+:root[data-theme='dark'] .site .hero {
+  --hero-scrim-top: rgba(6, 17, 11, 0.56);
+  --hero-scrim-bottom: rgba(27, 27, 27, 0.9);
+  --hero-glow: rgba(6, 17, 11, 0.42);
+  background: var(--color-night);
+  color: var(--color-on-dark);
+}
+
+:root[data-theme='dark'] .hero .land {
+  --hero-bg: #0c0c0c;
+  --hero-sky-1: #0f0f0f;
+  --hero-sky-2: #141414;
+  --hero-sky-3: #242424;
+  --hero-sky-4: #2c2c2c;
+  --hero-fade: #1b1b1b;
+  --hero-fade-opacity: 0.55;
+  --hero-star: #fffefe;
+  --hero-star-opacity: 0.42;
+  --hero-sun: #ffd9d3;
+  --hero-sun-opacity: 0.92;
+  --hero-sun-ring: #f7a89b;
+  --hero-sun-ring-opacity: 0.2;
+  --hero-far: #2a2a2a;
+  --hero-snow: #e9eded;
+  --hero-snow-opacity: 0.2;
+  --hero-far-line: #f7a89b;
+  --hero-far-line-opacity: 0.14;
+  --hero-mid: #202020;
+  --hero-contour: #fffefe;
+  --hero-contour-opacity: 0.05;
+  --hero-river: #7cc4c2;
+  --hero-river-opacity: 0.34;
+  --hero-river-line: #fffefe;
+  --hero-river-line-opacity: 0.22;
+  --hero-birds: #fffefe;
+  --hero-birds-opacity: 0.34;
+  --hero-near: #1a1a1a;
+  --hero-near-line: #f7a89b;
+  --hero-near-line-opacity: 0.12;
+  --hero-fir: #141414;
+  --hero-fir-opacity: 0.9;
+  --hero-ground: #101010;
+  --hero-trail: #f7a89b;
+  --hero-trail-opacity: 0.16;
+}
+
+/* La categoría de cada fila usa su tinta clara solo sobre fondo oscuro. */
+:root[data-theme='dark'] .site .rrow__cat {
+  color: var(--cat);
+}
 
 .sr-only {
   position: absolute;
@@ -829,12 +895,13 @@ body.page-scroll #app {
 }
 
 .btn--primary {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-moss);
+  color: var(--color-inverse-ink);
 }
 
 .btn--primary:hover {
-  background: var(--color-moss-dark);
+  background: #0a8f8f;
+  color: var(--color-inverse-ink);
   transform: translateY(-1px);
 }
 
@@ -851,7 +918,7 @@ body.page-scroll #app {
 }
 
 .btn--light {
-  background: var(--color-paper);
+  background: var(--color-card);
   color: var(--color-ink);
 }
 
