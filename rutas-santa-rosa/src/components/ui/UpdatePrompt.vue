@@ -67,7 +67,7 @@ async function update() {
   border-radius: 16px;
   background: color-mix(in srgb, var(--color-night) 96%, transparent);
   box-shadow: 0 26px 60px -24px rgba(27, 27, 27, 0.92);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   backdrop-filter: blur(12px);
 }
 
@@ -121,10 +121,10 @@ async function update() {
   padding: 0 11px;
   border: 0;
   border-radius: 999px;
-  background: var(--color-paper);
+  background: var(--color-inverse-surface);
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--color-ink);
+  color: var(--color-inverse-ink);
   white-space: nowrap;
 }
 

@@ -375,7 +375,7 @@ function toggleFollow() {
   background:
     radial-gradient(110% 120% at 92% 0%, rgba(244, 93, 72, 0.22), transparent 54%),
     linear-gradient(152deg, #262626 0%, #202020 58%, #1b1b1b 100%);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   box-shadow: 0 28px 60px -44px rgba(27, 27, 27, 0.9);
 }
 
@@ -417,7 +417,7 @@ function toggleFollow() {
   font-size: clamp(30px, 4.4vw, 44px);
   line-height: 0.98;
   letter-spacing: -0.035em;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .cover__meta {
@@ -455,7 +455,7 @@ function toggleFollow() {
 .cover__ghost {
   border-color: rgba(255, 254, 254, 0.28);
   background: transparent;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .cover__ghost:hover {

@@ -46,7 +46,7 @@ onBeforeUnmount(() => {
   box-shadow: 0 14px 34px -16px rgba(27, 27, 27, 0.9);
   font-size: 11.5px;
   line-height: 1.35;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   text-align: center;
   transform: translateX(-50%);
   backdrop-filter: blur(10px);

@@ -492,7 +492,7 @@ function announce(message: string) {
 
 .confirm__yes {
   background: var(--color-clay-ink);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .confirm__no {
@@ -564,7 +564,7 @@ function announce(message: string) {
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   box-shadow: inset 0 0 0 1px rgba(35, 35, 35, 0.12);
 }
 
@@ -800,7 +800,11 @@ function announce(message: string) {
   padding: clamp(38px, 6vw, 68px) 24px;
   border: 1px dashed var(--color-line-strong);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgba(248, 245, 242, 0.6), rgba(236, 230, 216, 0.35));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-card) 62%, transparent),
+    color-mix(in srgb, var(--color-paper-2) 42%, transparent)
+  );
   text-align: center;
 }
 

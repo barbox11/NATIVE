@@ -175,6 +175,7 @@ function claim(rank: Rank) {
           '--rank': rank.color,
           '--rank-ink': rank.ink,
           '--rank-soft': rank.soft,
+          '--rank-light': rank.light,
         }"
       >
         <div class="rankcard__marker" aria-hidden="true">
@@ -353,7 +354,7 @@ function claim(rank: Rank) {
   background:
     radial-gradient(120% 110% at 88% 0%, rgba(7, 128, 128, 0.36), transparent 55%),
     linear-gradient(155deg, #262626 0%, #232323 60%, #1b1b1b 100%);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   box-shadow: 0 24px 50px -38px rgba(27, 27, 27, 0.9);
 }
 
@@ -392,7 +393,7 @@ function claim(rank: Rank) {
   font-weight: 600;
   line-height: 0.9;
   letter-spacing: -0.045em;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   font-variant-numeric: tabular-nums;
 }
 
@@ -435,7 +436,7 @@ function claim(rank: Rank) {
 }
 
 .altitude__gap strong {
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -463,7 +464,7 @@ function claim(rank: Rank) {
 .altitude__next strong {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .altitude__next small {
@@ -524,7 +525,7 @@ function claim(rank: Rank) {
 
 .strip__step.is-current .strip__dot {
   background: var(--rank);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--rank) 18%, transparent);
 }
 
@@ -616,7 +617,7 @@ function claim(rank: Rank) {
 .rankcard.is-current .rankcard__marker {
   border-color: var(--rank);
   background: var(--rank);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--rank) 14%, transparent);
 }
 
@@ -676,7 +677,7 @@ function claim(rank: Rank) {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .rankcard__tagline {

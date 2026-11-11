@@ -676,7 +676,7 @@ function submitComment() {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--rep) 82%, #232323);
+  color: color-mix(in srgb, var(--rep) 82%, var(--color-ink));
 }
 
 .report__seal svg {
@@ -718,7 +718,7 @@ function submitComment() {
   background: var(--color-card);
   font-size: 9.5px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--rep) 86%, #232323);
+  color: color-mix(in srgb, var(--rep) 86%, var(--color-ink));
 }
 
 .report__confirm:hover {

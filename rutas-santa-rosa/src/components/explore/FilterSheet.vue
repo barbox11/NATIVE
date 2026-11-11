@@ -393,7 +393,7 @@ watch(
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--color-inverse-surface);
   box-shadow: 0 1px 4px rgba(35, 35, 35, 0.3);
   transition: transform 0.18s ease;
 }

@@ -45,7 +45,7 @@ const style = computed(() => ({
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 

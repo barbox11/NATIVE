@@ -252,7 +252,7 @@ function setFilter(id: FeedFilter) {
   background:
     radial-gradient(120% 130% at 88% 4%, rgba(244, 93, 72, 0.24), transparent 52%),
     linear-gradient(152deg, #262626 0%, #202020 54%, #1b1b1b 100%);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   box-shadow: 0 30px 70px -46px rgba(27, 27, 27, 0.9);
 }
 
@@ -305,7 +305,7 @@ function setFilter(id: FeedFilter) {
 .hero__ghost {
   border-color: rgba(255, 254, 254, 0.28);
   background: transparent;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .hero__ghost:hover {
@@ -345,7 +345,7 @@ function setFilter(id: FeedFilter) {
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   font-variant-numeric: tabular-nums;
 }
 

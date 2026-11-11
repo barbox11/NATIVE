@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Bell, Check, Menu, Plus, X } from '@lucide/vue'
 import BrandLockup from '@/components/ui/BrandLockup.vue'
+import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import UserAvatar from '@/components/social/UserAvatar.vue'
 import { useCuadernoStore } from '@/stores/cuaderno'
 import { useSocialStore } from '@/stores/social'
@@ -138,6 +139,8 @@ onBeforeUnmount(() => {
             </div>
           </Transition>
         </div>
+
+        <ThemeToggle :overlay="overlay && !solid" />
 
         <RouterLink :to="profileRoute" class="site-head__me" :aria-label="`Perfil de ${social.me.name}`">
           <UserAvatar :user="social.me" :size="32" :ring="false" />
@@ -571,7 +574,7 @@ onBeforeUnmount(() => {
   left: 0;
   right: 0;
   top: 0;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   border-bottom-color: transparent;
   background: transparent;
   backdrop-filter: none;
@@ -583,12 +586,12 @@ onBeforeUnmount(() => {
 
 .site-head--overlay .nav__link:hover {
   background: rgba(255, 254, 254, 0.1);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .site-head--overlay .nav__link.is-active {
   background: rgba(255, 254, 254, 0.12);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .site-head--overlay .site-head__actions {
@@ -596,8 +599,8 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay .site-head__publish {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-ink);
 }
 
 .site-head--overlay .site-head__publish:hover {
@@ -605,7 +608,7 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay .site-head__icon {
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .site-head--overlay .site-head__icon:hover {
@@ -619,18 +622,18 @@ onBeforeUnmount(() => {
 
 .site-head--overlay .site-head__menu {
   border-color: rgba(255, 254, 254, 0.3);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .site-head--overlay .site-head__menu:hover {
-  border-color: var(--color-paper);
-  background: var(--color-paper);
-  color: var(--color-ink);
+  border-color: var(--color-inverse-surface);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-ink);
 }
 
 .site-head--overlay .nav__count {
   background: rgba(255, 254, 254, 0.16);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .site-head--overlay :deep(.brand__text small) {

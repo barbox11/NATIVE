@@ -520,7 +520,7 @@ usePageMeta(() => ({
   min-height: 100svh;
   overflow: hidden;
   background: var(--color-night);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .hero__land {
@@ -578,7 +578,7 @@ usePageMeta(() => ({
   font-weight: 600;
   line-height: 0.76;
   letter-spacing: -0.058em;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   text-shadow: 0 26px 70px rgba(0, 0, 0, 0.35);
   animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.06s both;
 }
@@ -642,8 +642,8 @@ usePageMeta(() => ({
 }
 
 .hero__pill--solid {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-ink);
 }
 
 .hero__pill--solid:hover {
@@ -654,11 +654,11 @@ usePageMeta(() => ({
 
 .hero__pill--ghost {
   border-color: rgba(255, 254, 254, 0.32);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .hero__pill--ghost:hover {
-  border-color: var(--color-paper);
+  border-color: var(--color-on-dark);
   background: rgba(255, 254, 254, 0.08);
 }
 
@@ -717,7 +717,7 @@ usePageMeta(() => ({
   left: 0;
   width: 1px;
   height: 8px;
-  background: var(--color-paper);
+  background: var(--color-on-dark);
   animation: scroll-drop 2.2s ease-in-out infinite;
 }
 
@@ -793,7 +793,7 @@ usePageMeta(() => ({
   font-size: clamp(38px, 5.2vw, 76px);
   line-height: 0.93;
   letter-spacing: -0.045em;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   text-wrap: balance;
 }
 
@@ -859,7 +859,7 @@ usePageMeta(() => ({
   border: 1px solid var(--color-night-line);
   border-radius: 16px;
   background: var(--color-night-2);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   text-align: left;
 }
 
@@ -961,8 +961,8 @@ usePageMeta(() => ({
 
 .terrain:hover .terrain__icon {
   transform: translate(2px, -2px);
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-ink);
 }
 
 .terrain:focus-visible {
@@ -1008,7 +1008,7 @@ usePageMeta(() => ({
 .chip:hover {
   border-color: rgba(255, 254, 254, 0.32);
   background: rgba(255, 254, 254, 0.06);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .chip__dot {
@@ -1031,13 +1031,13 @@ usePageMeta(() => ({
 }
 
 .chip.is-active {
-  border-color: var(--color-paper);
-  background: var(--color-paper);
-  color: var(--color-ink);
+  border-color: var(--color-inverse-surface);
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-ink);
 }
 
 .chip.is-active .chip__count {
-  color: var(--color-ink-mute);
+  color: #6d7171;
 }
 
 .routes__grid {
@@ -1116,7 +1116,7 @@ usePageMeta(() => ({
 }
 
 .rrow h3 a {
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -1159,7 +1159,7 @@ usePageMeta(() => ({
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -1220,7 +1220,7 @@ usePageMeta(() => ({
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.04em;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1461,7 +1461,7 @@ usePageMeta(() => ({
 
 .community__ranks > span.is-current {
   background: var(--color-moss);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .community__ranks-link {
@@ -1691,7 +1691,7 @@ usePageMeta(() => ({
   padding: clamp(64px, 8vw, 112px) 0;
   border-top: 1px solid var(--color-night-line);
   background: var(--color-night-2);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .invite__topo {

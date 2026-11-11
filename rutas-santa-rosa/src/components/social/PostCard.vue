@@ -117,7 +117,7 @@ async function share() {
 </script>
 
 <template>
-  <article class="post" :class="{ 'post--dense': dense }">
+  <article class="post" :class="{ 'post--dense': dense }" :style="{ '--cat': category.color }">
     <header class="post__head">
       <RouterLink :to="`/perfil/${author.handle}`" class="post__author" tabindex="-1">
         <UserAvatar :user="author" :size="dense ? 34 : 40" />
@@ -133,7 +133,7 @@ async function share() {
           <span aria-hidden="true">·</span>
           <time :datetime="post.createdAt">{{ timeAgo(post.createdAt) }}</time>
           <span aria-hidden="true">·</span>
-          <span class="post__type" :style="{ color: category.ink }">{{ typeLabel }}</span>
+          <span class="post__type">{{ typeLabel }}</span>
         </p>
       </div>
 
@@ -374,6 +374,7 @@ async function share() {
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: color-mix(in srgb, var(--cat) 70%, var(--color-ink));
 }
 
 .post__open {
@@ -394,7 +395,7 @@ async function share() {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--cat) 82%, #232323);
+  color: color-mix(in srgb, var(--cat) 82%, var(--color-ink));
 }
 
 .post__cat-icon {
@@ -516,7 +517,7 @@ async function share() {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--rep) 82%, #232323);
+  color: color-mix(in srgb, var(--rep) 82%, var(--color-ink));
 }
 
 .report__seal svg {
@@ -558,7 +559,7 @@ async function share() {
   background: var(--color-card);
   font-size: 9px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--rep) 86%, #232323);
+  color: color-mix(in srgb, var(--rep) 86%, var(--color-ink));
 }
 
 .report__confirm:hover {
@@ -604,7 +605,7 @@ async function share() {
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
   font-size: 9px;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .post__coords {

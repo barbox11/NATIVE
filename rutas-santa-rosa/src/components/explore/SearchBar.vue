@@ -65,7 +65,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border-radius: 14px;
   background: var(--color-card);
   box-shadow:
-    inset 0 1px 0 #fff,
+    inset 0 1px 0 color-mix(in srgb, var(--color-paper) 55%, transparent),
     0 1px 2px rgba(35, 35, 35, 0.04);
   transition:
     border-color 0.18s ease,
@@ -75,8 +75,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .search:focus-within {
   border-color: var(--color-moss);
   box-shadow:
-    0 0 0 4px rgba(31, 111, 67, 0.12),
-    inset 0 1px 0 #fff;
+    0 0 0 4px rgba(7, 128, 128, 0.12),
+    inset 0 1px 0 color-mix(in srgb, var(--color-paper) 55%, transparent);
 }
 
 .search__icon {

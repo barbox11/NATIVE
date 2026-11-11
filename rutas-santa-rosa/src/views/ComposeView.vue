@@ -716,7 +716,7 @@ function submit() {
 
 .context--report {
   background: color-mix(in srgb, var(--rep) 8%, var(--color-paper));
-  color: color-mix(in srgb, var(--rep) 80%, #232323);
+  color: color-mix(in srgb, var(--rep) 80%, var(--color-ink));
 }
 
 .report-picker__grid {
@@ -822,7 +822,7 @@ function submit() {
   border: 0;
   border-radius: 999px;
   background: rgba(27, 27, 27, 0.72);
-  color: var(--color-paper);
+  color: var(--color-on-dark);
 }
 
 .photo button svg {

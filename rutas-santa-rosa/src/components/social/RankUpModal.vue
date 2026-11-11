@@ -43,6 +43,7 @@ onBeforeUnmount(() => {
           '--rank': props.rank.color,
           '--rank-ink': props.rank.ink,
           '--rank-soft': props.rank.soft,
+          '--rank-light': props.rank.light,
         }"
       >
         <button ref="closeButton" type="button" class="rankup__close" @click="close">

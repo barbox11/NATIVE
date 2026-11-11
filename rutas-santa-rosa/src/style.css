@@ -60,11 +60,77 @@
   --color-night-line: rgba(255, 254, 254, 0.15);
   --color-night-soft: rgba(255, 254, 254, 0.72);
   --color-night-mute: rgba(255, 254, 254, 0.52);
+
+  /* Colores fijos: no cambian con el tema. Sirven para texto sobre
+     superficies nocturnas y para píldoras claras sobre el hero. */
+  --color-on-dark: #fffefe;
+  --color-inverse-surface: #fffefe;
+  --color-inverse-ink: #232323;
+}
+
+/* ------------------------------------------------------------------
+   Tema oscuro
+   Se activa con data-theme="dark" en <html>. Solo cambian los tokens:
+   los componentes existentes heredan el tema sin tocar su estructura.
+------------------------------------------------------------------ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-paper: #121212;
+  --color-paper-2: #191919;
+  --color-paper-3: #212121;
+  --color-card: #1b1b1b;
+  --color-ink: #f6f4f1;
+  --color-ink-soft: #cfcdc8;
+  --color-ink-mute: #9b9b97;
+  --color-line: #2c2c2c;
+  --color-line-strong: #3d3d3d;
+
+  --color-moss: #078080;
+  --color-moss-dark: #6fd4d1;
+  --color-moss-soft: #113b3b;
+  --color-moss-light: #9fe4e1;
+  --color-river: #2f6f7f;
+  --color-river-soft: #15323a;
+  --color-river-ink: #8fd0de;
+  --color-amber: #f45d48;
+  --color-amber-soft: #3a211d;
+  --color-amber-ink: #ff9d8c;
+  --color-amber-light: #ffb3a8;
+  --color-clay: #c2492f;
+  --color-clay-soft: #35201b;
+  --color-clay-ink: #ffa590;
+
+  --color-earth: #9c8676;
+  --color-earth-soft: #2a2420;
+  --color-earth-ink: #d8c3b2;
+  --color-earth-light: #cbb5a4;
+  --color-alert: #d13a2c;
+  --color-alert-soft: #3a1d19;
+  --color-alert-ink: #ffa294;
+  --color-alert-light: #ffb0a5;
+  --color-reward: #f45d48;
+  --color-reward-soft: #3a211d;
+  --color-reward-ink: #ff9d8c;
+  --color-reward-light: #ffb3a8;
+  --color-mist: #1c2323;
+
+  --color-night: #0c0c0c;
+  --color-night-2: #131313;
+  --color-night-3: #1b1b1b;
+  --color-night-line: rgba(255, 254, 254, 0.14);
+  --color-night-soft: rgba(255, 254, 254, 0.72);
+  --color-night-mute: rgba(255, 254, 254, 0.5);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
   }
 
   html,
@@ -80,7 +146,6 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.5;
-    color-scheme: light;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -135,7 +200,104 @@ body::before {
     radial-gradient(circle at 18% 12%, rgba(31, 111, 67, 0.06), transparent 42%),
     radial-gradient(circle at 88% 82%, rgba(244, 93, 72, 0.08), transparent 46%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  transition: opacity 0.3s ease;
 }
+
+:root[data-theme='dark'] body::before {
+  opacity: 0.38;
+  background-image:
+    radial-gradient(circle at 16% 10%, rgba(7, 128, 128, 0.18), transparent 46%),
+    radial-gradient(circle at 90% 84%, rgba(244, 93, 72, 0.12), transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+/* El mapa conserva su topografía, pero se invierte para convertirse en un
+   mapa nocturno: las curvas y las etiquetas siguen legibles y deja de
+   deslumbrar cuando el resto de la interfaz está en oscuro. */
+:root[data-theme='dark'] .map-shell .maplibregl-canvas,
+:root[data-theme='dark'] .route-map .maplibregl-canvas {
+  filter: invert(1) hue-rotate(180deg) saturate(0.45) brightness(0.86) contrast(0.95);
+}
+
+:root[data-theme='dark'] .map-shell .maplibregl-ctrl-group,
+:root[data-theme='dark'] .route-map .maplibregl-ctrl-group {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Insignia de rango: sobre tarjetas oscuras usa el tono claro del rango. */
+:root[data-theme='dark'] .rank {
+  background: color-mix(in srgb, var(--rank) 22%, var(--color-card));
+  color: var(--rank-light);
+}
+
+/* Las tarjetas de rango fijan sus tonos en línea; en oscuro se sustituyen
+   por la variante clara para mantener el contraste. */
+:root[data-theme='dark'] .rankcard,
+:root[data-theme='dark'] .rankup {
+  --rank-ink: var(--rank-light) !important;
+  --rank-soft: color-mix(in srgb, var(--rank) 20%, var(--color-card)) !important;
+}
+
+/* Categorías: las tintas de cada categoría se mezclan con la tinta del tema
+   para seguir leyéndose sobre tarjetas y píldoras oscuras. */
+:root[data-theme='dark'] .card,
+:root[data-theme='dark'] .spot,
+:root[data-theme='dark'] .rcard {
+  --cat-ink: color-mix(in srgb, var(--cat) 58%, var(--color-ink)) !important;
+}
+
+:root[data-theme='dark'] .chip {
+  --chip-ink: color-mix(in srgb, var(--chip) 58%, var(--color-ink)) !important;
+}
+
+:root[data-theme='dark'] .chip--active,
+:root[data-theme='dark'] .chip--active:hover {
+  color: var(--color-inverse-ink);
+}
+
+:root[data-theme='dark'] .card__no {
+  color: var(--color-inverse-ink);
+}
+
+:root[data-theme='dark'] .spot__no {
+  background: var(--color-inverse-surface);
+  color: var(--color-inverse-ink);
+}
+
+:root[data-theme='dark'] .rcard__no,
+:root[data-theme='dark'] .rcard__cat {
+  background: color-mix(in srgb, var(--color-card) 92%, transparent);
+}
+
+/* Perfil de elevación: el trazo parte del tono de categoría y se aclara. */
+:root[data-theme='dark'] .profile {
+  color: color-mix(in srgb, var(--pc) 55%, var(--color-ink));
+}
+
+/* Podio de la liga: los metales se apagan para no deslumbrar en oscuro. */
+:root[data-theme='dark'] .podium__spot--1 .podium__base {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-moss) 40%, var(--color-card)),
+    color-mix(in srgb, var(--color-moss) 24%, var(--color-card))
+  );
+  color: var(--color-moss-light);
+}
+
+:root[data-theme='dark'] .podium__spot--2 .podium__base {
+  background: linear-gradient(180deg, #333636, #262929);
+  color: #d3d6d6;
+}
+
+:root[data-theme='dark'] .podium__spot--3 .podium__base {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-amber) 34%, var(--color-card)),
+    color-mix(in srgb, var(--color-amber) 20%, var(--color-card))
+  );
+  color: var(--color-amber-light);
+}
+
 
 .sr-only {
   position: absolute;

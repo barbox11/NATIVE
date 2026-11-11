@@ -65,7 +65,7 @@ import { ArrowUpRight } from '@lucide/vue'
 .foot {
   position: relative;
   overflow: hidden;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   background: linear-gradient(165deg, #262626 0%, #1b1b1b 62%, #141414 100%);
 }
 
@@ -156,8 +156,8 @@ import { ArrowUpRight } from '@lucide/vue'
 }
 
 .foot__col a:hover {
-  color: #f8f5f2;
-  border-color: rgba(232, 184, 119, 0.7);
+  color: var(--color-on-dark);
+  border-color: rgba(244, 93, 72, 0.7);
 }
 
 .foot__base {

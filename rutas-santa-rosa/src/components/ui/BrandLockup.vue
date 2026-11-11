@@ -47,7 +47,7 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
   height: 38px;
   flex: none;
   border-radius: 12px;
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   background: linear-gradient(150deg, #2a2a2a 0%, #232323 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),

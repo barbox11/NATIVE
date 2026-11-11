@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { Compass, LoaderCircle, LocateFixed } from '@lucide/vue'
 import BrandLockup from '@/components/ui/BrandLockup.vue'
+import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import ToastStack from '@/components/ui/ToastStack.vue'
 import CategoryFilters from '@/components/explore/CategoryFilters.vue'
 import FilterSheet from '@/components/explore/FilterSheet.vue'
@@ -216,6 +217,7 @@ function onViewportChange(event: MediaQueryListEvent) {
             <span v-if="savedIds.size" class="head__count">{{ savedIds.size }}</span>
           </RouterLink>
           <button type="button" class="head__cta" @click="notifyAuth">Entrar</button>
+          <ThemeToggle />
         </div>
       </header>
 
@@ -252,7 +254,10 @@ function onViewportChange(event: MediaQueryListEvent) {
       </div>
 
       <div class="panel__tools">
-        <BrandLockup class="brand-mobile" compact />
+        <div class="tools__top">
+          <BrandLockup class="brand-mobile" compact />
+          <ThemeToggle />
+        </div>
         <SearchBar v-model="query" />
         <CategoryFilters v-model="category" :counts="categoryCounts" />
       </div>
@@ -363,7 +368,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   display: grid;
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   min-height: 0;
-  background: linear-gradient(180deg, #fffefe 0%, var(--color-paper) 100%);
+  background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper) 100%);
   border-right: 1px solid var(--color-line);
 }
 
@@ -554,6 +559,10 @@ function onViewportChange(event: MediaQueryListEvent) {
   display: grid;
   gap: 9px;
   padding: 0 20px 14px;
+}
+
+.tools__top {
+  display: none;
 }
 
 .brand-mobile {
@@ -802,9 +811,9 @@ function onViewportChange(event: MediaQueryListEvent) {
     padding: calc(9px + env(safe-area-inset-top)) 12px 16px;
     background: linear-gradient(
       180deg,
-      rgba(255, 254, 254, 0.98) 0%,
-      rgba(255, 254, 254, 0.94) 58%,
-      rgba(255, 254, 254, 0) 100%
+      color-mix(in srgb, var(--color-paper) 98%, transparent) 0%,
+      color-mix(in srgb, var(--color-paper) 94%, transparent) 58%,
+      transparent 100%
     );
     transition:
       opacity 0.22s ease,
@@ -820,6 +829,13 @@ function onViewportChange(event: MediaQueryListEvent) {
 
   .brand-mobile {
     display: flex;
+  }
+
+  .tools__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
 
   .map-readout {
