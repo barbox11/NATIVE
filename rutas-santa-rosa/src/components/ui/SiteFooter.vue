@@ -149,6 +149,9 @@ import { ArrowUpRight } from '@lucide/vue'
 }
 
 .foot__col a {
+  /* 24 px de área táctil sin alterar el ritmo de la columna. */
+  padding-block: 2px;
+  margin-block: -2px;
   border-bottom: 1px solid transparent;
   transition:
     color 0.16s ease,

@@ -26,7 +26,7 @@ const notifications = computed(() => social.state.notifications.slice(0, 7))
  * solo cambia el color; `aria-current` es lo que anuncia dónde está uno.
  */
 function isCurrent(section: string) {
-  if (section === '/') return route.path === '/'
+  if (section === '/') return route.path === '/' || route.path.startsWith('/rutas/')
   return route.path === section || route.path.startsWith(`${section}/`)
 }
 let onScroll: (() => void) | null = null
@@ -92,7 +92,7 @@ onBeforeUnmount(() => {
         <RouterLink
           to="/"
           class="nav__link"
-          exact-active-class="is-active"
+          :class="{ 'is-active': isCurrent('/') }"
           :aria-current="isCurrent('/') ? 'page' : undefined"
         >
           Rutas

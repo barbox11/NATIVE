@@ -687,6 +687,14 @@ usePageMeta(() => ({
   background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-paper) 72%, transparent));
 }
 
+/* La barra inferior móvil ocupa el borde: la franja «Desliza» se sube justo
+   encima para seguir visible. */
+@media (max-width: 899px) {
+  .hero__foot {
+    bottom: var(--snav-space);
+  }
+}
+
 .hero__foot-inner {
   display: flex;
   align-items: center;

@@ -9,13 +9,13 @@ const route = useRoute()
 const profileRoute = computed(() => `/perfil/${social.me.handle}`)
 
 function isCurrent(section: string) {
-  if (section === '/') return route.path === '/'
+  if (section === '/') return route.path === '/' || route.path.startsWith('/rutas/')
   return route.path === section || route.path.startsWith(`${section}/`)
 }
 </script>
 
 <template>
-  <nav class="snav" aria-label="Navegación de comunidad">
+  <nav class="snav" aria-label="Navegación rápida">
     <RouterLink
       to="/comunidad"
       class="snav__item"
@@ -29,7 +29,7 @@ function isCurrent(section: string) {
     <RouterLink
       to="/"
       class="snav__item"
-      exact-active-class="is-active"
+      :class="{ 'is-active': isCurrent('/') }"
       :aria-current="isCurrent('/') ? 'page' : undefined"
     >
       <Compass aria-hidden="true" />
@@ -73,7 +73,9 @@ function isCurrent(section: string) {
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 60;
+  /* Por debajo de la cabecera (50) para que su menú y notificaciones puedan
+     desplegarse por encima; por encima de la hoja del mapa (30). */
+  z-index: 46;
   display: none;
   grid-template-columns: repeat(5, 1fr);
   align-items: end;

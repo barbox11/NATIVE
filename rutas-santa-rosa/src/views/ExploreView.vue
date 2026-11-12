@@ -745,7 +745,7 @@ function onViewportChange(event: MediaQueryListEvent) {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--snav-space);
     z-index: 30;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr);
@@ -849,7 +849,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   .locate {
     top: auto;
     right: 12px;
-    bottom: calc(58dvh + 14px);
+    bottom: calc(58dvh + 14px + var(--snav-space));
     width: 46px;
     height: 46px;
     padding: 0;

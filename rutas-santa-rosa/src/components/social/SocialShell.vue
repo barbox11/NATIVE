@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import RankUpModal from '@/components/social/RankUpModal.vue'
-import SocialNav from '@/components/social/SocialNav.vue'
 import SiteFooter from '@/components/ui/SiteFooter.vue'
 import SiteHeader from '@/components/ui/SiteHeader.vue'
 import { useSocialStore } from '@/stores/social'
@@ -25,8 +24,6 @@ const social = useSocialStore()
     </main>
 
     <SiteFooter />
-
-    <SocialNav />
 
     <RankUpModal
       v-if="social.rankUpNotice"

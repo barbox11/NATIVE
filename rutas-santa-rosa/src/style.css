@@ -85,6 +85,11 @@
   --color-overlay-mute: rgba(34, 37, 37, 0.56);
   --color-overlay-line: rgba(35, 35, 35, 0.2);
   --color-overlay-wash: rgba(255, 254, 254, 0.5);
+
+  /* Alto que ocupa la barra inferior en móvil: 60 px de contenido más el
+     borde y el área segura del teléfono. Lo usan el documento, la portada y
+     los avisos flotantes para no quedar debajo. */
+  --snav-space: calc(62px + env(safe-area-inset-bottom));
 }
 
 /* ------------------------------------------------------------------
@@ -885,6 +890,18 @@ body.page-scroll {
 body.page-scroll #app {
   height: auto;
   min-height: 100%;
+}
+
+/* En móvil la barra inferior es fija: el documento reserva su alto para que
+   el pie y el último botón siempre se puedan alcanzar por encima de ella. */
+@media (max-width: 899px) {
+  body.page-scroll {
+    padding-bottom: var(--snav-space);
+  }
+
+  body.page-scroll .offline {
+    bottom: calc(var(--snav-space) + 12px);
+  }
 }
 
 /* ------------------------------------------------------------------

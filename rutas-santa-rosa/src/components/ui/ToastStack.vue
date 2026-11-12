@@ -98,7 +98,7 @@ const { toasts, dismiss } = useToast()
 @media (max-width: 1023px) {
   .toasts {
     top: auto;
-    bottom: calc(58dvh + 12px);
+    bottom: calc(58dvh + 12px + var(--snav-space));
   }
 }
 </style>
