@@ -231,6 +231,8 @@ export const useSocialStore = defineStore('social', () => {
   const feedFilter = ref<FeedFilter>('parati')
   /** Rango recién alcanzado: alimenta la tarjeta de ascenso. */
   const rankUpNotice = ref<Rank | null>(null)
+  /** Se enciende cuando el navegador ya no acepta más datos (cuota llena). */
+  const storageFull = ref(false)
 
   let saveTimer = 0
 
@@ -238,9 +240,24 @@ export const useSocialStore = defineStore('social', () => {
     if (typeof window === 'undefined') return
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.value))
+      storageFull.value = false
+      return
     } catch {
-      // El feed sigue funcionando en memoria si el navegador bloquea el almacenamiento.
+      // La cuota se llena sobre todo con las fotos en base64. Se reintenta sin
+      // ellas para no perder el texto ni las huellas; las fotos quedan solo en
+      // memoria hasta que exista almacenamiento real.
     }
+
+    try {
+      const withoutPhotos = {
+        ...state.value,
+        posts: state.value.posts.map((post) => ({ ...post, photos: [] })),
+      }
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(withoutPhotos))
+    } catch {
+      // Si aun así no cabe, la sesión sigue funcionando en memoria.
+    }
+    storageFull.value = true
   }
 
   watch(
@@ -778,6 +795,7 @@ export const useSocialStore = defineStore('social', () => {
     state,
     feedFilter,
     rankUpNotice,
+    storageFull,
     leagueLabel,
     me,
     myRank,

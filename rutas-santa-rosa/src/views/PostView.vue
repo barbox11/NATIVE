@@ -498,7 +498,9 @@ function submitComment() {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 16px;
+  padding-block: 6px;
+  margin-top: -6px;
+  margin-bottom: 10px;
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.06em;

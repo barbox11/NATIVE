@@ -138,7 +138,7 @@ usePageMeta(() => ({
 
 .page h1 em {
   font-style: italic;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .page__lede {

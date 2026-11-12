@@ -494,7 +494,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .eyebrow::before {
@@ -515,7 +515,7 @@ function onViewportChange(event: MediaQueryListEvent) {
 
 .panel__intro h1 em {
   font-style: italic;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .panel__lede {
@@ -638,7 +638,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   padding-left: 8px;
   border-left: 1px solid var(--color-line);
   font-weight: 700;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 /* Brújula de instrumento: remate cartográfico de la esquina */

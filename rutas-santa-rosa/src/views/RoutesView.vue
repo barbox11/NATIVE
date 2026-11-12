@@ -648,11 +648,11 @@ usePageMeta(() => ({
 
 .hero__pill--solid {
   background: var(--color-moss);
-  color: var(--color-inverse-ink);
+  color: var(--color-on-moss);
 }
 
 .hero__pill--solid:hover {
-  background: #0a8f8f;
+  background: var(--color-moss-hover);
   transform: translateY(-2px);
   box-shadow: 0 18px 34px -20px rgba(7, 128, 128, 0.7);
 }
@@ -1560,7 +1560,7 @@ usePageMeta(() => ({
 
 .method__head h2 em {
   font-style: italic;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .method__head p {
@@ -1684,7 +1684,7 @@ usePageMeta(() => ({
 }
 
 .note__foot strong {
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
   font-variant-numeric: tabular-nums;
 }
 

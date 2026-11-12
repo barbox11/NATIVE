@@ -182,7 +182,7 @@ watch(
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .drawer__head h2 {
@@ -251,7 +251,7 @@ watch(
   font-family: var(--font-display);
   font-size: 17px;
   font-weight: 600;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
   font-variant-numeric: tabular-nums;
 }
 

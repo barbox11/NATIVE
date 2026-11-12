@@ -433,7 +433,8 @@ watch(
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-top: 22px;
+  padding-block: 6px;
+  margin-top: 16px;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -472,7 +473,7 @@ watch(
   font-size: 9.5px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .rhead__main,
@@ -659,7 +660,7 @@ watch(
 
 .board__profile-head em {
   font-style: normal;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
   font-weight: 600;
 }
 
@@ -695,7 +696,7 @@ watch(
   margin: 4px 7px 0 0;
   font-size: 2.5em;
   line-height: 0.78;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .story__text {
@@ -750,7 +751,7 @@ watch(
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1056,7 +1057,7 @@ watch(
   font-size: 9.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .eyebrow::before {
@@ -1101,7 +1102,7 @@ watch(
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.03em;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 /* ------------------------------------------------------------------

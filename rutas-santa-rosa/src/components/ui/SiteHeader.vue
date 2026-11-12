@@ -20,6 +20,15 @@ const notifOpen = ref(false)
 const notifEl = ref<HTMLElement | null>(null)
 const profileRoute = computed(() => `/perfil/${social.me.handle}`)
 const notifications = computed(() => social.state.notifications.slice(0, 7))
+
+/**
+ * Marca la sección activa también para lectores de pantalla. `active-class`
+ * solo cambia el color; `aria-current` es lo que anuncia dónde está uno.
+ */
+function isCurrent(section: string) {
+  if (section === '/') return route.path === '/'
+  return route.path === section || route.path.startsWith(`${section}/`)
+}
 let onScroll: (() => void) | null = null
 
 function onKeydown(event: KeyboardEvent) {
@@ -72,11 +81,44 @@ onBeforeUnmount(() => {
       <BrandLockup />
 
       <nav class="site-head__nav" aria-label="Navegación principal">
-        <RouterLink to="/comunidad" class="nav__link" active-class="is-active">Comunidad</RouterLink>
-        <RouterLink to="/" class="nav__link" exact-active-class="is-active">Rutas</RouterLink>
-        <RouterLink to="/mapa" class="nav__link" active-class="is-active">Mapa</RouterLink>
-        <RouterLink to="/liga" class="nav__link" active-class="is-active">Liga</RouterLink>
-        <RouterLink to="/cuaderno" class="nav__link nav__link--saved" active-class="is-active">
+        <RouterLink
+          to="/comunidad"
+          class="nav__link"
+          active-class="is-active"
+          :aria-current="isCurrent('/comunidad') ? 'page' : undefined"
+        >
+          Comunidad
+        </RouterLink>
+        <RouterLink
+          to="/"
+          class="nav__link"
+          exact-active-class="is-active"
+          :aria-current="isCurrent('/') ? 'page' : undefined"
+        >
+          Rutas
+        </RouterLink>
+        <RouterLink
+          to="/mapa"
+          class="nav__link"
+          active-class="is-active"
+          :aria-current="isCurrent('/mapa') ? 'page' : undefined"
+        >
+          Mapa
+        </RouterLink>
+        <RouterLink
+          to="/liga"
+          class="nav__link"
+          active-class="is-active"
+          :aria-current="isCurrent('/liga') ? 'page' : undefined"
+        >
+          Liga
+        </RouterLink>
+        <RouterLink
+          to="/cuaderno"
+          class="nav__link nav__link--saved"
+          active-class="is-active"
+          :aria-current="isCurrent('/cuaderno') ? 'page' : undefined"
+        >
           Cuaderno
           <span v-if="cuaderno.total" class="nav__count">{{ cuaderno.total }}</span>
         </RouterLink>
@@ -273,7 +315,7 @@ onBeforeUnmount(() => {
   background: var(--color-moss);
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--color-inverse-ink);
+  color: var(--color-on-moss);
   text-decoration: none;
   white-space: nowrap;
   transition:
@@ -287,7 +329,7 @@ onBeforeUnmount(() => {
 }
 
 .site-head__publish:hover {
-  background: #0a8f8f;
+  background: var(--color-moss-hover);
   transform: translateY(-1px);
 }
 
@@ -600,11 +642,11 @@ onBeforeUnmount(() => {
 
 .site-head--overlay .site-head__publish {
   background: var(--color-moss);
-  color: var(--color-inverse-ink);
+  color: var(--color-on-moss);
 }
 
 .site-head--overlay .site-head__publish:hover {
-  background: #0a8f8f;
+  background: var(--color-moss-hover);
 }
 
 .site-head--overlay .site-head__icon {
@@ -637,7 +679,7 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay :deep(.brand__text small) {
-  color: var(--color-overlay-mute);
+  color: var(--color-overlay-soft);
 }
 
 .site-head--overlay :deep(.brand__mark) {
@@ -675,11 +717,11 @@ onBeforeUnmount(() => {
 
 .site-head--overlay.is-solid .site-head__publish {
   background: var(--color-moss);
-  color: var(--color-inverse-ink);
+  color: var(--color-on-moss);
 }
 
 .site-head--overlay.is-solid .site-head__publish:hover {
-  background: #0a8f8f;
+  background: var(--color-moss-hover);
 }
 
 .site-head--overlay.is-solid .site-head__icon {

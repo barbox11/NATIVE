@@ -186,6 +186,9 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
   color: var(--color-moss-dark);
   text-decoration: none;
   border-bottom: 1px solid color-mix(in srgb, var(--color-moss) 35%, transparent);
+  /* 24 px de alto táctil sin mover el ritmo del panel. */
+  padding-block: 6px;
+  margin-block: -6px;
 }
 
 .rp__link:hover {

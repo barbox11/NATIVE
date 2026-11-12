@@ -21,14 +21,22 @@
   --color-card: #fffffe;
   --color-ink: #232323;
   --color-ink-soft: #222525;
-  --color-ink-mute: #6d7171;
+  /* 4.67:1 sobre paper-2 y 5.04:1 sobre paper: sirve para pistas pequeñas. */
+  --color-ink-mute: #666a6a;
   --color-line: #e2dbd5;
   --color-line-strong: #cec6bf;
 
   --color-moss: #078080;
   --color-moss-dark: #056464;
+  /* Tinta turquesa para texto: el relleno #078080 solo llega a 4.39:1. */
+  --color-moss-ink: #056464;
   --color-moss-soft: #d8eeee;
   --color-moss-light: #7cc4c2;
+
+  /* Etiqueta de los botones turquesa. La tinta oscura se quedaba en 3.30:1;
+     el blanco sobre #078080 da 4.76:1 y mantiene la marca intacta. */
+  --color-on-moss: #fffffe;
+  --color-moss-hover: #067a7a;
   --color-river: #2f6f7f;
   --color-river-soft: #dcebee;
   --color-river-ink: #24596a;
@@ -99,6 +107,7 @@
 
   --color-moss: #078080;
   --color-moss-dark: #6fd4d1;
+  --color-moss-ink: #6fd4d1;
   --color-moss-soft: #113b3b;
   --color-moss-light: #9fe4e1;
   --color-river: #2f6f7f;
@@ -182,7 +191,7 @@
 
   ::selection {
     background: var(--color-moss);
-    color: var(--color-inverse-ink);
+    color: var(--color-on-moss);
   }
 
   :focus-visible {
@@ -911,12 +920,12 @@ body.page-scroll #app {
 
 .btn--primary {
   background: var(--color-moss);
-  color: var(--color-inverse-ink);
+  color: var(--color-on-moss);
 }
 
 .btn--primary:hover {
-  background: #0a8f8f;
-  color: var(--color-inverse-ink);
+  background: var(--color-moss-hover);
+  color: var(--color-on-moss);
   transform: translateY(-1px);
 }
 

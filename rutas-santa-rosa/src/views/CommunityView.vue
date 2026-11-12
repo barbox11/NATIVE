@@ -431,7 +431,7 @@ function setFilter(id: FeedFilter) {
   background: var(--color-moss);
   font-size: 11px;
   font-weight: 600;
-  color: var(--color-inverse-ink);
+  color: var(--color-on-moss);
   white-space: nowrap;
 }
 
@@ -441,7 +441,7 @@ function setFilter(id: FeedFilter) {
 }
 
 .quick:hover .quick__cta {
-  background: #0a8f8f;
+  background: var(--color-moss-hover);
 }
 
 .feedbar {

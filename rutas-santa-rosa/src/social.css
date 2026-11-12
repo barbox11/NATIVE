@@ -170,6 +170,11 @@
   text-decoration: none;
   border-bottom: 1px solid color-mix(in srgb, var(--color-moss) 30%, transparent);
   white-space: nowrap;
+  /* 24 px de alto táctil sin mover el ritmo del panel. */
+  padding-block: 6px;
+  padding-inline: 2px;
+  margin-block: -6px;
+  margin-inline: -2px;
 }
 
 .s-panel__link:hover {

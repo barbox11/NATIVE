@@ -1,20 +1,37 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { Compass, Plus, Trophy, Users } from '@lucide/vue'
 import { useSocialStore } from '@/stores/social'
 
 const social = useSocialStore()
+const route = useRoute()
 const profileRoute = computed(() => `/perfil/${social.me.handle}`)
+
+function isCurrent(section: string) {
+  if (section === '/') return route.path === '/'
+  return route.path === section || route.path.startsWith(`${section}/`)
+}
 </script>
 
 <template>
   <nav class="snav" aria-label="Navegación de comunidad">
-    <RouterLink to="/comunidad" class="snav__item" active-class="is-active">
+    <RouterLink
+      to="/comunidad"
+      class="snav__item"
+      active-class="is-active"
+      :aria-current="isCurrent('/comunidad') ? 'page' : undefined"
+    >
       <Users aria-hidden="true" />
       <span>Comunidad</span>
     </RouterLink>
 
-    <RouterLink to="/" class="snav__item" exact-active-class="is-active">
+    <RouterLink
+      to="/"
+      class="snav__item"
+      exact-active-class="is-active"
+      :aria-current="isCurrent('/') ? 'page' : undefined"
+    >
       <Compass aria-hidden="true" />
       <span>Rutas</span>
     </RouterLink>
@@ -26,12 +43,22 @@ const profileRoute = computed(() => `/perfil/${social.me.handle}`)
       <span class="snav__publish-label">Publicar</span>
     </RouterLink>
 
-    <RouterLink to="/liga" class="snav__item" active-class="is-active">
+    <RouterLink
+      to="/liga"
+      class="snav__item"
+      active-class="is-active"
+      :aria-current="isCurrent('/liga') ? 'page' : undefined"
+    >
       <Trophy aria-hidden="true" />
       <span>Liga</span>
     </RouterLink>
 
-    <RouterLink :to="profileRoute" class="snav__item" active-class="is-active">
+    <RouterLink
+      :to="profileRoute"
+      class="snav__item"
+      active-class="is-active"
+      :aria-current="isCurrent('/perfil') ? 'page' : undefined"
+    >
       <span class="snav__avatar" aria-hidden="true">
         {{ social.me.name.slice(0, 1) }}
       </span>
@@ -102,7 +129,7 @@ const profileRoute = computed(() => `/perfil/${social.me.handle}`)
   border: 3px solid var(--color-card);
   border-radius: 999px;
   background: var(--color-moss);
-  color: var(--color-inverse-ink);
+  color: var(--color-on-moss);
   box-shadow: 0 10px 20px -10px rgba(35, 35, 35, 0.8);
   transition:
     transform 0.18s ease,
@@ -120,7 +147,7 @@ const profileRoute = computed(() => `/perfil/${social.me.handle}`)
 }
 
 .snav__publish:hover .snav__publish-dot {
-  background: #0a8f8f;
+  background: var(--color-moss-hover);
   transform: translateY(-2px);
 }
 

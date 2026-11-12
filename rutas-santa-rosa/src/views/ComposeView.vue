@@ -147,6 +147,20 @@ const canSubmit = computed(
     !uploading.value,
 )
 
+/** Explica por qué el botón está apagado: un disabled mudo no dice nada. */
+const missingHint = computed(() => {
+  if (uploading.value) return ''
+  const missingTitle = 6 - title.value.trim().length
+  if (missingTitle > 0) {
+    return `Faltan ${missingTitle} ${missingTitle === 1 ? 'carácter' : 'caracteres'} en el titular.`
+  }
+  const missingBody = 20 - body.value.trim().length
+  if (missingBody > 0) {
+    return `Faltan ${missingBody} ${missingBody === 1 ? 'carácter' : 'caracteres'} en el relato.`
+  }
+  return ''
+})
+
 const photoHint = computed(() =>
   photos.value.length >= maxPhotos.value
     ? `Llegaste al máximo de ${maxPhotos.value} fotos de tu rango.`
@@ -322,6 +336,7 @@ function submit() {
               <button
                 type="button"
                 :class="{ 'is-active': linkTarget === 'ninguno' }"
+                :aria-pressed="linkTarget === 'ninguno'"
                 @click="linkTarget = 'ninguno'"
               >
                 Sin lugar
@@ -329,6 +344,7 @@ function submit() {
               <button
                 type="button"
                 :class="{ 'is-active': linkTarget === 'ruta' }"
+                :aria-pressed="linkTarget === 'ruta'"
                 @click="linkTarget = 'ruta'"
               >
                 Una ruta
@@ -336,6 +352,7 @@ function submit() {
               <button
                 type="button"
                 :class="{ 'is-active': linkTarget === 'lugar' }"
+                :aria-pressed="linkTarget === 'lugar'"
                 @click="linkTarget = 'lugar'"
               >
                 Un lugar
@@ -436,10 +453,16 @@ function submit() {
               accept="image/*"
               multiple
               class="sr-only"
+              tabindex="-1"
+              aria-hidden="true"
               @change="onFiles"
             />
             <p class="s-hint">
               {{ photoHint }} Se comprimen en el teléfono y se les quita la ubicación GPS.
+            </p>
+            <p v-if="social.storageFull" class="s-error" role="alert">
+              Este dispositivo se quedó sin espacio en el navegador. Quita alguna foto para que
+              la entrada se guarde completa.
             </p>
           </div>
 
@@ -465,6 +488,10 @@ function submit() {
 
           <p v-if="error" class="s-error" role="alert">{{ error }}</p>
 
+          <p v-if="missingHint" id="compose-requisitos" class="s-hint compose__missing">
+            {{ missingHint }}
+          </p>
+
           <footer class="compose__foot">
             <div class="compose__summary">
               <UserAvatar :user="social.me" :size="34" />
@@ -478,7 +505,12 @@ function submit() {
                 <Sparkles aria-hidden="true" />
                 {{ score.capped ? 'Sin huellas hoy' : `+${score.total} huellas` }}
               </span>
-              <button type="submit" class="btn btn--primary" :disabled="!canSubmit">
+              <button
+                type="submit"
+                class="btn btn--primary"
+                :disabled="!canSubmit"
+                :aria-describedby="missingHint ? 'compose-requisitos' : undefined"
+              >
                 <Send aria-hidden="true" />
                 Publicar entrada
               </button>
@@ -939,6 +971,12 @@ function submit() {
   gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--color-line);
+}
+
+/* Requisito pendiente del formulario: el botón deshabilitado nunca queda mudo. */
+.compose__missing {
+  margin: -2px 0 12px;
+  color: var(--color-amber-ink);
 }
 
 .compose__summary {

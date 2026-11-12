@@ -399,7 +399,7 @@ function announce(message: string) {
 
 .chead h1 em {
   font-style: italic;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .chead__lede {
@@ -613,7 +613,7 @@ function announce(message: string) {
 }
 
 .row h3 a:hover {
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
 }
 
 .row__desc {
@@ -669,7 +669,7 @@ function announce(message: string) {
   gap: 5px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-moss);
+  color: var(--color-moss-ink);
   text-decoration: none;
   white-space: nowrap;
 }
