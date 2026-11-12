@@ -8,9 +8,12 @@
    El resto de tokens son pasos accesibles derivados de esos colores.
 ------------------------------------------------------------------ */
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Bricolage no tiene cursiva real: los acentos editoriales van en una
+     serif de alto contraste para no depender de una oblicua sintética. */
+  --font-accent: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
 
   --color-paper: #f8f5f2;
   --color-paper-2: #f1ece7;
@@ -195,6 +198,18 @@
     font-family: var(--font-display);
     font-weight: 600;
     letter-spacing: -0.01em;
+  }
+
+  /* Acento editorial: la cursiva dentro de titulares va en Instrument Serif,
+     porque la grotesca de titulares no trae cursiva real. */
+  h1 em,
+  h2 em,
+  h3 em,
+  h4 em {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.005em;
   }
 
   p {

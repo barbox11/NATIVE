@@ -580,22 +580,22 @@ usePageMeta(() => ({
 
 .hero__title {
   margin-top: 18px;
-  font-size: clamp(92px, 16.5vw, 244px);
-  font-weight: 600;
-  line-height: 0.76;
-  letter-spacing: -0.058em;
+  font-size: clamp(92px, 15.6vw, 230px);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.048em;
   color: var(--color-ink);
   animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.06s both;
 }
 
 .hero__tagline {
   margin-top: 12px;
-  font-family: var(--font-display);
+  font-family: var(--font-accent);
   font-style: italic;
-  font-size: clamp(22px, 3vw, 43px);
-  font-weight: 500;
+  font-size: clamp(24px, 3.2vw, 46px);
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
   color: var(--color-amber-ink);
   animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.14s both;
 }
@@ -2002,6 +2002,12 @@ usePageMeta(() => ({
   .invite__facts li {
     flex-direction: row;
     align-items: baseline;
+  }
+
+  /* La mono de datos es más ancha: en pantallas de 320 px el valor de
+     duración necesita poder partirse para no abrir scroll horizontal. */
+  .rrow__stats dd {
+    white-space: normal;
   }
 }
 

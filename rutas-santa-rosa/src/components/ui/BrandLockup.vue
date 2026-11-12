@@ -109,4 +109,12 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
   font-size: 8.5px;
   letter-spacing: 0.14em;
 }
+
+/* En pantallas muy estrechas el subtítulo choca con las acciones de la
+   cabecera: se prioriza el nombre de la marca. */
+@media (max-width: 420px) {
+  .brand__text small {
+    display: none;
+  }
+}
 </style>

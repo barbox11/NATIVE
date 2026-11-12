@@ -649,9 +649,9 @@ function announce(message: string) {
   margin-top: 9px;
   padding-left: 10px;
   border-left: 2px solid var(--color-amber);
-  font-family: var(--font-display);
+  font-family: var(--font-accent);
   font-style: italic;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.4;
   color: var(--color-ink-soft);
 }

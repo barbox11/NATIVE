@@ -674,12 +674,12 @@ onBeforeUnmount(() => {
 }
 
 .site-head--overlay.is-solid .site-head__publish {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-moss);
+  color: var(--color-inverse-ink);
 }
 
 .site-head--overlay.is-solid .site-head__publish:hover {
-  background: var(--color-moss-dark);
+  background: #0a8f8f;
 }
 
 .site-head--overlay.is-solid .site-head__icon {

@@ -36,12 +36,13 @@ La red social vive dentro del mismo sistema que la guía: papel cálido, tinta v
 tipografía editorial y trazos topográficos. Lo nuevo es la capa de **club de cumbre**:
 sellos, pasaportes, fichas, cintas y marcas de altitud.
 
-- **Paleta base:** papel `#fffefe`, tarjeta `#f8f5f2`, tinta `#232323`, turquesa `#078080`
-  y coral `#f45d48`.
+- **Paleta base:** fondo `#f8f5f2`, superficie `#fffffe`, tinta `#232323`, párrafo
+  `#222525`, turquesa `#078080` y coral `#f45d48`.
 - **Acentos de rango:** tierra `#8a7a68`, pizarra `#6d7171`, río `#2f6f7f`, verde profundo
   `#14514f`, arcilla `#b8462f` y carbón `#232323`.
-- **Tipografía:** Fraunces para titulares y notas manuscritas; IBM Plex Mono para
-  datos, fechas y coordenadas; Plus Jakarta Sans para interfaz.
+- **Tipografía:** Bricolage Grotesque para titulares; Instrument Serif en cursiva para
+  los acentos editoriales; Geist Mono para datos, fechas y coordenadas; Instrument Sans
+  para interfaz y texto corrido.
 - **Motivos:** ficha de campo, sello de verificación, cinta washi, borde perforado,
   curvas de nivel, coordenadas al pie de foto, barra de altitud para el rango.
 - **Tono:** sobrio, sensorial, local. Nada de neón, glassmorphism genérico ni morado.
