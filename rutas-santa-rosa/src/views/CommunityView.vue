@@ -332,10 +332,10 @@ function setFilter(id: FeedFilter) {
 
 .hero__stats dt {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 254, 254, 0.5);
+  color: rgba(255, 254, 254, 0.62);
 }
 
 .hero__stats dd {
@@ -352,9 +352,9 @@ function setFilter(id: FeedFilter) {
 .hero__stats dd small {
   margin-left: 2px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 500;
-  color: rgba(255, 254, 254, 0.5);
+  color: rgba(255, 254, 254, 0.62);
 }
 
 .hero__seal {
@@ -366,7 +366,7 @@ function setFilter(id: FeedFilter) {
   border: 1px dashed rgba(232, 184, 119, 0.5);
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 9px;
   line-height: 1.35;
   letter-spacing: 0.13em;
   text-align: center;
@@ -487,7 +487,7 @@ function setFilter(id: FeedFilter) {
 
 .feedbar__count {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -564,7 +564,7 @@ function setFilter(id: FeedFilter) {
 
 .me__stats span {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -582,7 +582,7 @@ function setFilter(id: FeedFilter) {
   padding-top: 10px;
   border-top: 1px dashed color-mix(in srgb, var(--color-line) 80%, transparent);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
@@ -603,7 +603,7 @@ function setFilter(id: FeedFilter) {
   padding-top: 9px;
   border-top: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -675,7 +675,7 @@ function setFilter(id: FeedFilter) {
 
 .rail-routes__text small {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 

@@ -298,7 +298,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;

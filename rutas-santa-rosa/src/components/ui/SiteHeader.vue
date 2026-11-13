@@ -377,7 +377,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: var(--color-clay);
   font-family: var(--font-mono);
-  font-size: 6.5px;
+  font-size: 9px;
   font-weight: 600;
   line-height: 1;
   color: #fff;
@@ -420,7 +420,7 @@ onBeforeUnmount(() => {
 
 .notifs__head h2 {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -434,7 +434,7 @@ onBeforeUnmount(() => {
   border: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.03em;
   color: var(--color-moss-dark);
 }
@@ -514,7 +514,7 @@ onBeforeUnmount(() => {
 
 .notifs__item small {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -523,7 +523,7 @@ onBeforeUnmount(() => {
   padding: 9px 14px;
   border-top: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-moss-dark);

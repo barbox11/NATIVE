@@ -11,6 +11,8 @@ export interface PageMeta {
   image?: string
   /** Evita que buscadores indexen la página (por ejemplo, un 404). */
   noindex?: boolean
+  /** Datos estructurados schema.org propios de la vista. */
+  jsonLd?: Record<string, unknown> | null
 }
 
 const SITE_NAME = 'NATIVE'
@@ -41,6 +43,37 @@ function upsertLink(rel: string, href: string) {
     document.head.appendChild(element)
   }
   element.setAttribute('href', href)
+}
+
+/**
+ * Un único bloque JSON-LD por página. Añade `url` e `image` absolutas para que
+ * el dato sea válido también cuando el dominio de producción no está definido.
+ */
+function upsertJsonLd(data: Record<string, unknown> | null, url: string, image: string) {
+  const id = 'native-page-jsonld'
+  const existing = document.getElementById(id)
+  if (!data) {
+    existing?.remove()
+    return
+  }
+
+  const script =
+    existing instanceof HTMLScriptElement
+      ? existing
+      : (() => {
+          const element = document.createElement('script')
+          element.type = 'application/ld+json'
+          element.id = id
+          document.head.appendChild(element)
+          return element
+        })()
+
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    url: /^https?:\/\//.test(url) ? url : `${window.location.origin}${url}`,
+    image: /^https?:\/\//.test(image) ? image : `${window.location.origin}${image}`,
+    ...data,
+  })
 }
 
 /**
@@ -76,5 +109,7 @@ export function usePageMeta(read: () => PageMeta) {
     upsertMeta('name', 'twitter:image', image)
 
     upsertMeta('name', 'robots', meta.noindex ? 'noindex, nofollow' : 'index, follow')
+
+    upsertJsonLd(meta.noindex ? null : (meta.jsonLd ?? null), url, image)
   })
 }

@@ -160,7 +160,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 .rcard__no small {
   margin-top: 3px;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -179,7 +179,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   background: rgba(248, 245, 242, 0.86);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -248,7 +248,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 
 .rcard__stats dt {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-ink-mute);

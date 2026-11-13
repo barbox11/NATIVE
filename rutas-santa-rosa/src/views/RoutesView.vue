@@ -90,6 +90,18 @@ usePageMeta(() => ({
   title: 'Rutas de Santa Rosa de Cabal',
   description:
     'Seis rutas trazadas a mano entre termales, filos de niebla y cafetales de Santa Rosa de Cabal. Perfil de elevación, paradas y traza GPX descargable.',
+  jsonLd: {
+    '@type': 'WebSite',
+    name: 'NATIVE · Rutas de Santa Rosa de Cabal',
+    description:
+      'Guía de campo y bitácora compartida de los senderos, ríos y cafetales de Santa Rosa de Cabal.',
+    inLanguage: 'es-CO',
+    publisher: {
+      '@type': 'Organization',
+      name: 'NATIVE',
+      areaServed: { '@type': 'Place', name: 'Santa Rosa de Cabal, Risaralda, Colombia' },
+    },
+  },
 }))
 </script>
 
@@ -419,7 +431,9 @@ usePageMeta(() => ({
           <div class="method__grid">
             <ol class="steps">
               <li v-for="(step, position) in steps" :key="step.title" v-reveal="position * 90">
-                <span class="steps__no">{{ String(position + 1).padStart(2, '0') }}</span>
+                <span class="steps__no" aria-hidden="true">
+                  {{ String(position + 1).padStart(2, '0') }}
+                </span>
                 <div>
                   <h3>{{ step.title }}</h3>
                   <p>{{ step.text }}</p>
@@ -910,7 +924,8 @@ usePageMeta(() => ({
   font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(35, 35, 35, 0.78);
+  /* La franja superior de la lámina es papel fijo: la tinta no cambia de tema. */
+  color: color-mix(in srgb, var(--color-inverse-ink) 78%, transparent);
 }
 
 .terrain__icon {
@@ -918,7 +933,7 @@ usePageMeta(() => ({
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1px solid rgba(35, 35, 35, 0.22);
+  border: 1px solid color-mix(in srgb, var(--color-inverse-ink) 22%, transparent);
   border-radius: 999px;
   background: rgba(248, 245, 242, 0.62);
   backdrop-filter: blur(5px);
@@ -1088,7 +1103,7 @@ usePageMeta(() => ({
   align-items: center;
   gap: 10px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1162,7 +1177,7 @@ usePageMeta(() => ({
 
 .rrow__stats dt {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1364,7 +1379,7 @@ usePageMeta(() => ({
   gap: 6px;
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -1401,7 +1416,7 @@ usePageMeta(() => ({
   padding-top: 8px;
   border-top: 1px dashed color-mix(in srgb, var(--color-line) 80%, transparent);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -1439,7 +1454,7 @@ usePageMeta(() => ({
 
 .community__stats dt {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1467,7 +1482,7 @@ usePageMeta(() => ({
   padding: 3px 7px;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1484,7 +1499,7 @@ usePageMeta(() => ({
   gap: 4px;
   margin-left: 5px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
@@ -1657,7 +1672,7 @@ usePageMeta(() => ({
 
 .note__label {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1796,7 +1811,7 @@ usePageMeta(() => ({
 .invite__facts span {
   max-width: 12ch;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-align: right;
   text-transform: uppercase;

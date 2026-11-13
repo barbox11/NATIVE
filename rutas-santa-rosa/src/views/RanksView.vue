@@ -373,10 +373,10 @@ function claim(rank: Rank) {
 
 .altitude__kicker {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 254, 254, 0.55);
+  color: rgba(255, 254, 254, 0.62);
 }
 
 .altitude__value {
@@ -402,7 +402,7 @@ function claim(rank: Rank) {
   font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 254, 254, 0.52);
+  color: rgba(255, 254, 254, 0.62);
 }
 
 .altitude__track {
@@ -429,7 +429,7 @@ function claim(rank: Rank) {
   position: relative;
   z-index: 1;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   line-height: 1.5;
   letter-spacing: 0.02em;
   color: rgba(255, 254, 254, 0.6);
@@ -455,10 +455,10 @@ function claim(rank: Rank) {
 
 .altitude__next span {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 254, 254, 0.5);
+  color: rgba(255, 254, 254, 0.62);
 }
 
 .altitude__next strong {
@@ -469,8 +469,8 @@ function claim(rank: Rank) {
 
 .altitude__next small {
   font-family: var(--font-mono);
-  font-size: 8px;
-  color: rgba(255, 254, 254, 0.45);
+  font-size: 9px;
+  color: rgba(255, 254, 254, 0.62);
 }
 
 .strip {
@@ -546,7 +546,7 @@ function claim(rank: Rank) {
 
 .strip__min {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -566,7 +566,7 @@ function claim(rank: Rank) {
 
 .list__head p {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -647,7 +647,7 @@ function claim(rank: Rank) {
 
 .rankcard__title > p:first-child {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -673,7 +673,7 @@ function claim(rank: Rank) {
   border-radius: 999px;
   background: var(--rank);
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -706,7 +706,7 @@ function claim(rank: Rank) {
 
 .rankcard__threshold span {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -724,7 +724,7 @@ function claim(rank: Rank) {
 .rankcard__perks h4,
 .reward h4 {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -783,7 +783,7 @@ function claim(rank: Rank) {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -799,7 +799,7 @@ function claim(rank: Rank) {
   border-radius: 999px;
   background: var(--color-moss-soft);
   font-family: var(--font-mono);
-  font-size: 6.5px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -869,7 +869,7 @@ function claim(rank: Rank) {
   display: block;
   margin-top: 8px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   color: var(--color-ink-mute);
 }
@@ -910,7 +910,7 @@ function claim(rank: Rank) {
 .myranks small {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
 }
 
 .points {
@@ -945,7 +945,7 @@ function claim(rank: Rank) {
 .points li small {
   grid-column: 1 / -1;
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -954,7 +954,7 @@ function claim(rank: Rank) {
   padding-top: 9px;
   border-top: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   line-height: 1.5;
   color: var(--color-ink-mute);
 }

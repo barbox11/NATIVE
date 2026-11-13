@@ -85,11 +85,11 @@ function onSort(event: Event) {
         <p>No encontramos lugares con esos filtros. Prueba con menos criterios o busca otro nombre.</p>
 
         <div class="empty__actions">
-          <button type="button" class="btn btn--primary" @click="explore.clearFilters()">
+          <button type="button" class="btn btn--primary btn--sm" @click="explore.clearFilters()">
             <X aria-hidden="true" />
             Quitar filtros
           </button>
-          <button type="button" class="btn btn--ghost" @click="emit('propose')">
+          <button type="button" class="btn btn--ghost btn--sm" @click="emit('propose')">
             <Plus aria-hidden="true" />
             Proponer lugar
           </button>
@@ -285,47 +285,6 @@ function onSort(event: Event) {
   justify-content: center;
   gap: 7px;
   margin-top: 10px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 13px;
-  border-radius: 11px;
-  border: 1px solid transparent;
-  font-size: 12.5px;
-  font-weight: 600;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.btn svg {
-  width: 14px;
-  height: 14px;
-}
-
-.btn--primary {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.btn--primary:hover {
-  background: #171717;
-}
-
-.btn--ghost {
-  border-color: var(--color-line-strong);
-  background: transparent;
-  color: var(--color-ink-soft);
-}
-
-.btn--ghost:hover {
-  background: var(--color-paper-2);
-  color: var(--color-ink);
 }
 
 @media (max-width: 1023px) {

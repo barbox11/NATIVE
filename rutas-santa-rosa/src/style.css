@@ -70,7 +70,7 @@
   --color-night-3: #2c2c2c;
   --color-night-line: rgba(255, 254, 254, 0.15);
   --color-night-soft: rgba(255, 254, 254, 0.72);
-  --color-night-mute: rgba(255, 254, 254, 0.52);
+  --color-night-mute: rgba(255, 254, 254, 0.62);
 
   /* Colores fijos: no cambian con el tema. Sirven para texto sobre
      superficies nocturnas y para píldoras claras sobre el hero. */
@@ -145,11 +145,11 @@
   --color-night-3: #1b1b1b;
   --color-night-line: rgba(255, 254, 254, 0.14);
   --color-night-soft: rgba(255, 254, 254, 0.72);
-  --color-night-mute: rgba(255, 254, 254, 0.5);
+  --color-night-mute: rgba(255, 254, 254, 0.62);
 
   --color-overlay-ink: #fffefe;
   --color-overlay-soft: rgba(255, 254, 254, 0.72);
-  --color-overlay-mute: rgba(255, 254, 254, 0.52);
+  --color-overlay-mute: rgba(255, 254, 254, 0.62);
   --color-overlay-line: rgba(255, 254, 254, 0.22);
   --color-overlay-wash: rgba(255, 254, 254, 0.1);
 }
@@ -259,7 +259,9 @@ body::before {
    deslumbrar cuando el resto de la interfaz está en oscuro. */
 :root[data-theme='dark'] .map-shell .maplibregl-canvas,
 :root[data-theme='dark'] .route-map .maplibregl-canvas {
-  filter: invert(1) hue-rotate(180deg) saturate(0.45) brightness(0.86) contrast(0.95);
+  /* Inversión parcial: el mapa se vuelve nocturno sin perder las curvas de
+     nivel ni las etiquetas. */
+  filter: invert(0.9) hue-rotate(180deg) saturate(0.55) brightness(1.08);
 }
 
 :root[data-theme='dark'] .map-shell .maplibregl-ctrl-group,
@@ -664,6 +666,17 @@ main:focus {
 /* ------------------------------------------------------------------
    MapLibre: controles y acabado
 ------------------------------------------------------------------ */
+/* MapLibre inyecta su propia tipografía (Helvetica) en el contenedor y los
+   controles. Se alinea con el sistema sin tocar el canvas ni los pines. */
+div.maplibregl-map {
+  font-family: var(--font-sans);
+}
+
+.map-shell .maplibregl-ctrl-attrib,
+.route-map .maplibregl-ctrl-attrib {
+  font-family: var(--font-mono);
+}
+
 .map-shell .maplibregl-canvas {
   filter: saturate(0.78) contrast(0.97) sepia(0.12) brightness(1.04);
 }

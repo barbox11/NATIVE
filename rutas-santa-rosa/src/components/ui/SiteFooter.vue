@@ -175,7 +175,7 @@ import { ArrowUpRight } from '@lucide/vue'
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.03em;
-  color: rgba(255, 254, 254, 0.5);
+  color: rgba(255, 254, 254, 0.62);
 }
 
 .foot__base-mark {

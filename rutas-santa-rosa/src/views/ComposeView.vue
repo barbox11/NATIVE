@@ -724,7 +724,7 @@ function submit() {
   border-radius: 9px;
   background: var(--color-paper);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -741,7 +741,7 @@ function submit() {
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--color-moss-soft);
-  font-size: 7.5px;
+  font-size: 9px;
   font-weight: 600;
   color: var(--color-moss-dark);
 }
@@ -801,7 +801,7 @@ function submit() {
 
 .report-picker__option small {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -998,7 +998,7 @@ function submit() {
 
 .compose__summary span {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 

@@ -236,7 +236,7 @@ const rules = [
 .countdown span,
 .countdown small {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -372,7 +372,7 @@ const rules = [
 
 .podium__base small {
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -383,7 +383,7 @@ const rules = [
 
 .league__hint {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -409,7 +409,7 @@ const rules = [
 
 .challenges__head span {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -555,7 +555,7 @@ const rules = [
 
 .myweek__who span {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -579,7 +579,7 @@ const rules = [
 
 .myweek__score span {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -599,7 +599,7 @@ const rules = [
   padding-top: 10px;
   border-top: 1px dashed var(--color-line);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
@@ -669,7 +669,7 @@ const rules = [
   padding-top: 10px;
   border-top: 1px dashed var(--color-line);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -681,7 +681,7 @@ const rules = [
 
 .rail-cta__kicker {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
@@ -713,7 +713,7 @@ const rules = [
   }
 
   .podium__score {
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .countdown {

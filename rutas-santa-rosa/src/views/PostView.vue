@@ -606,7 +606,7 @@ function submitComment() {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -688,7 +688,7 @@ function submitComment() {
 
 .report__head time {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
@@ -708,7 +708,7 @@ function submitComment() {
   padding-top: 7px;
   border-top: 1px dashed color-mix(in srgb, var(--rep) 26%, transparent);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -729,7 +729,7 @@ function submitComment() {
 
 .report__confirm.is-on {
   background: var(--rep);
-  color: #f8f5f2;
+  color: var(--color-on-moss);
 }
 
 .report__confirm:disabled {
@@ -844,7 +844,7 @@ function submitComment() {
 
 .gallery__item figcaption span {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-moss-dark);
 }
 
@@ -890,7 +890,7 @@ function submitComment() {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1001,7 +1001,7 @@ function submitComment() {
 
 .comments__meta time {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -1079,7 +1079,7 @@ function submitComment() {
 
 .author__head p {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -1096,7 +1096,7 @@ function submitComment() {
   padding-top: 10px;
   border-top: 1px dashed var(--color-line);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -1139,7 +1139,7 @@ function submitComment() {
 
 .trail__body small {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -1170,7 +1170,7 @@ function submitComment() {
 
 .place__stats dt {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1228,7 +1228,7 @@ function submitComment() {
 
 .related__body small {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 

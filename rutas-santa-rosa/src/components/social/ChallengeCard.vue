@@ -126,7 +126,7 @@ function claim() {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -143,7 +143,7 @@ function claim() {
   align-items: center;
   gap: 3px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 

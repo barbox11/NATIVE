@@ -406,10 +406,10 @@ function toggleFollow() {
 
 .cover__kicker {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 254, 254, 0.52);
+  color: rgba(255, 254, 254, 0.62);
 }
 
 .cover h1 {
@@ -427,7 +427,7 @@ function toggleFollow() {
   gap: 4px;
   margin-top: 5px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   color: rgba(255, 254, 254, 0.6);
 }
 
@@ -490,7 +490,7 @@ function toggleFollow() {
 
 .passport__top {
   font-family: var(--font-mono);
-  font-size: 6.5px;
+  font-size: 9px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -509,7 +509,7 @@ function toggleFollow() {
 
 .passport__label {
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 9px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -520,7 +520,7 @@ function toggleFollow() {
   padding-top: 6px;
   border-top: 1px dashed var(--color-line);
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
@@ -551,7 +551,7 @@ function toggleFollow() {
 
 .stats dt {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -571,7 +571,7 @@ function toggleFollow() {
 .stats dd small {
   margin-left: 2px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 500;
   color: var(--color-ink-mute);
 }
@@ -585,7 +585,7 @@ function toggleFollow() {
 
 .edit__hint {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -634,7 +634,7 @@ function toggleFollow() {
 
 .bitacora__head span {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -655,7 +655,7 @@ function toggleFollow() {
 .reward__kind {
   display: block;
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -771,7 +771,7 @@ function toggleFollow() {
 
 .rail-cta__kicker {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);

@@ -541,7 +541,7 @@ function onViewportChange(event: MediaQueryListEvent) {
 .profile__mark {
   flex: none;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--color-ink-mute);
@@ -670,7 +670,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   top: 3px;
   left: 50%;
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--color-clay);

@@ -172,6 +172,23 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    /* El motor del mapa supera los 500 kB, pero ya no se carga en la portada:
+       vive en un chunk bajo demanda. */
+    chunkSizeWarningLimit: 1100,
+    rollupOptions: {
+      output: {
+        /**
+         * MapLibre pesa más de 1 MB y solo lo usan el mapa y las fichas de
+         * ruta. Sin separarlo, Rollup lo agrupa con StarRating (compartido por
+         * la portada) y la portada acaba descargando el motor del mapa.
+         */
+        manualChunks(id: string) {
+          if (id.includes('node_modules/maplibre-gl')) return 'maplibre'
+        },
+      },
+    },
+  },
   // MapLibre v6 carga su worker desde `import.meta.url`; si Vite lo preempaqueta,
   // la ruta del worker se rompe. Excluirlo mantiene el worker junto al paquete.
   optimizeDeps: {

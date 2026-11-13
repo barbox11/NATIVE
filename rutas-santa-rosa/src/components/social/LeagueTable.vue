@@ -83,7 +83,7 @@ thead th {
   padding: 0 6px 8px;
   border-bottom: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -175,7 +175,7 @@ tbody tr:nth-child(3) .lt__medal {
 
 .lt__name small {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 400;
   color: var(--color-ink-mute);
 }
@@ -205,7 +205,7 @@ tbody tr:nth-child(3) .lt__medal {
 .lt__score small {
   display: block;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-ink-mute);

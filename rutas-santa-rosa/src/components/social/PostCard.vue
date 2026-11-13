@@ -391,7 +391,7 @@ async function share() {
   border-radius: 999px;
   background: color-mix(in srgb, var(--cat) 9%, transparent);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -483,7 +483,7 @@ async function share() {
   border-radius: 999px;
   background: var(--color-paper-2);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -513,7 +513,7 @@ async function share() {
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -527,7 +527,7 @@ async function share() {
 
 .report__head time {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
@@ -547,7 +547,7 @@ async function share() {
   padding-top: 6px;
   border-top: 1px dashed color-mix(in srgb, var(--rep) 26%, transparent);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 
@@ -568,7 +568,7 @@ async function share() {
 
 .report__confirm.is-on {
   background: var(--rep);
-  color: #f8f5f2;
+  color: var(--color-on-moss);
 }
 
 .report__confirm:disabled {
@@ -614,7 +614,7 @@ async function share() {
   left: 12px;
   z-index: 3;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.08em;
   color: rgba(248, 245, 242, 0.74);
 }
@@ -676,7 +676,7 @@ async function share() {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -707,7 +707,7 @@ async function share() {
 
 .post__tags li {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.02em;
   color: var(--color-river-ink);
 }
@@ -810,7 +810,7 @@ async function share() {
 .post__allcomments {
   width: fit-content;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   color: var(--color-ink-mute);
   text-decoration: none;

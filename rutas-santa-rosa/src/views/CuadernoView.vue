@@ -434,7 +434,7 @@ function announce(message: string) {
 .stats dt {
   order: 2;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -583,7 +583,7 @@ function announce(message: string) {
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);

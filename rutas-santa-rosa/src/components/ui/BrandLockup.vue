@@ -106,7 +106,7 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 }
 
 .brand--compact .brand__text small {
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.14em;
 }
 

@@ -150,6 +150,29 @@ usePageMeta(() => ({
     'La ruta que buscas no está en el cuaderno. Vuelve al índice de NATIVE para elegir un recorrido disponible.',
   type: 'article',
   noindex: !trail.value,
+  jsonLd: trail.value
+    ? {
+        '@type': 'TouristTrip',
+        name: trail.value.name,
+        description: trail.value.summary,
+        touristType: 'Senderismo',
+        provider: { '@type': 'Organization', name: 'NATIVE' },
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: trail.value.path[0][1],
+          longitude: trail.value.path[0][0],
+        },
+        itinerary: {
+          '@type': 'ItemList',
+          numberOfItems: trail.value.stops.length,
+          itemListElement: trail.value.stops.map((stop, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: stop.note,
+          })),
+        },
+      }
+    : null,
 }))
 
 onBeforeUnmount(() => {
@@ -595,7 +618,7 @@ watch(
 
 .quick dt {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -809,7 +832,7 @@ watch(
 
 .stop__kind {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-amber-ink);
@@ -855,7 +878,7 @@ watch(
   border: 1px solid var(--color-line);
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.02em;
   color: var(--color-ink-soft);
 }
@@ -940,7 +963,7 @@ watch(
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -977,7 +1000,7 @@ watch(
 
 .side__note-label {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-amber-ink);
@@ -1027,7 +1050,7 @@ watch(
 
 .side__memo-hint {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   color: var(--color-ink-mute);
 }

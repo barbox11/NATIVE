@@ -58,7 +58,7 @@ const ICONS: Record<RankIcon, Component> = {
   border-radius: 999px;
   background: var(--rank-soft);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
