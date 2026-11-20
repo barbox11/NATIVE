@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowUpRight, Compass, Plus, Sparkles, Trophy, Users } from '@lucide/vue'
 import ChallengeCard from '@/components/social/ChallengeCard.vue'
 import LeagueTable from '@/components/social/LeagueTable.vue'
@@ -30,9 +30,87 @@ const reset = computed(() => timeUntil(social.nextReset))
 const activeChallenges = computed(() => social.state.challenges.filter((item) => !item.claimed).slice(0, 2))
 const routes = computed(() => ROUTES.slice(0, 3))
 
+const PAGE_SIZE = 5
+const LOAD_DELAY = 300
+
+const visibleCount = ref(PAGE_SIZE)
+const loadingMore = ref(false)
+const liveMessage = ref('')
+const sentinel = ref<HTMLElement | null>(null)
+
+let observer: IntersectionObserver | null = null
+let loadTimer = 0
+
+const totalPosts = computed(() => social.feedPosts.length)
+const visiblePosts = computed(() => social.feedPosts.slice(0, visibleCount.value))
+const hasMore = computed(() => visibleCount.value < totalPosts.value)
+const remaining = computed(() => Math.max(totalPosts.value - visibleCount.value, 0))
+const countLabel = computed(() => {
+  if (!totalPosts.value) return 'Sin entradas'
+  if (!hasMore.value) {
+    return `${totalPosts.value} ${totalPosts.value === 1 ? 'entrada' : 'entradas'}`
+  }
+  return `${visiblePosts.value.length} de ${totalPosts.value}`
+})
+
 function setFilter(id: FeedFilter) {
+  if (social.feedFilter === id) return
   social.feedFilter = id
+  resetFeed()
+  void nextTick(() => {
+    observeSentinel()
+    const feed = document.getElementById('feed')
+    if (feed && feed.getBoundingClientRect().top < 0) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      feed.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    }
+  })
 }
+
+function resetFeed() {
+  window.clearTimeout(loadTimer)
+  loadingMore.value = false
+  visibleCount.value = PAGE_SIZE
+  liveMessage.value = ''
+}
+
+function loadMore() {
+  if (!hasMore.value || loadingMore.value) return
+  loadingMore.value = true
+  loadTimer = window.setTimeout(() => {
+    const before = visiblePosts.value.length
+    visibleCount.value = Math.min(visibleCount.value + PAGE_SIZE, totalPosts.value)
+    loadingMore.value = false
+    const loaded = visiblePosts.value.length - before
+    liveMessage.value =
+      loaded === 1
+        ? `Se cargó 1 entrada más. ${visibleCount.value} de ${totalPosts.value}.`
+        : `Se cargaron ${loaded} entradas más. ${visibleCount.value} de ${totalPosts.value}.`
+    void nextTick(observeSentinel)
+  }, LOAD_DELAY)
+}
+
+function observeSentinel() {
+  observer?.disconnect()
+  if (observer && sentinel.value) observer.observe(sentinel.value)
+}
+
+onMounted(() => {
+  if (typeof IntersectionObserver === 'undefined') return
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) loadMore()
+    },
+    { rootMargin: '480px 0px' },
+  )
+  observeSentinel()
+})
+
+onBeforeUnmount(() => {
+  window.clearTimeout(loadTimer)
+  observer?.disconnect()
+  observer = null
+})
 </script>
 
 <template>
@@ -111,28 +189,58 @@ function setFilter(id: FeedFilter) {
     </RouterLink>
 
     <div id="feed" class="feedbar">
-      <div class="feedbar__tabs" role="tablist" aria-label="Filtrar publicaciones">
+      <div class="feedbar__tabs" role="group" aria-label="Filtrar publicaciones">
         <button
           v-for="tab in FEED_TABS"
           :key="tab.id"
           type="button"
-          role="tab"
-          :aria-selected="social.feedFilter === tab.id"
+          :aria-pressed="social.feedFilter === tab.id"
           :class="{ 'is-active': social.feedFilter === tab.id }"
           @click="setFilter(tab.id)"
         >
           {{ tab.label }}
         </button>
       </div>
-      <span class="feedbar__count">
-        {{ social.feedPosts.length }}
-        {{ social.feedPosts.length === 1 ? 'entrada' : 'entradas' }}
-      </span>
+      <span class="feedbar__count">{{ countLabel }}</span>
     </div>
 
-    <TransitionGroup name="card" tag="div" class="feed">
-      <PostCard v-for="post in social.feedPosts" :key="post.id" :post="post" />
+    <TransitionGroup name="card" tag="div" class="feed" :aria-busy="loadingMore">
+      <PostCard v-for="post in visiblePosts" :key="post.id" :post="post" />
     </TransitionGroup>
+
+    <div ref="sentinel" class="feed-sentinel" aria-hidden="true" />
+
+    <div v-if="loadingMore" class="feed-loading" role="status">
+      <div class="feed-skeleton" aria-hidden="true">
+        <div v-for="n in 2" :key="n" class="feed-skeleton__card">
+          <span class="feed-skeleton__avatar" />
+          <div class="feed-skeleton__body">
+            <span class="feed-skeleton__line feed-skeleton__line--short" />
+            <span class="feed-skeleton__line" />
+            <span class="feed-skeleton__line feed-skeleton__line--medium" />
+          </div>
+        </div>
+      </div>
+      <p class="feed-loading__label">
+        <span class="feed-loading__track" aria-hidden="true"><i /><i /><i /></span>
+        Cargando más del monte…
+      </p>
+    </div>
+
+    <div v-else-if="hasMore" class="feed-more">
+      <button type="button" class="btn btn--ghost btn--sm" @click="loadMore">
+        Cargar más entradas
+      </button>
+      <small>Quedan {{ remaining }} por descubrir</small>
+    </div>
+
+    <p v-else-if="totalPosts" class="feed-end">
+      <span aria-hidden="true">—</span>
+      Estás al día. {{ totalPosts }} {{ totalPosts === 1 ? 'entrada leída' : 'entradas leídas' }}.
+      <a href="#feed">Volver al inicio del feed</a>
+    </p>
+
+    <p class="sr-only" aria-live="polite">{{ liveMessage }}</p>
 
     <div v-if="!social.feedPosts.length" class="s-empty">
       <Compass aria-hidden="true" />
@@ -497,6 +605,184 @@ function setFilter(id: FeedFilter) {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+#feed {
+  scroll-margin-top: 88px;
+}
+
+.feed-loading {
+  margin-top: 14px;
+}
+
+.feed-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.feed-skeleton__card {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-card);
+}
+
+.feed-skeleton__avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-paper-3);
+  animation: feed-pulse 1.6s ease-in-out infinite;
+}
+
+.feed-skeleton__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 4px;
+}
+
+.feed-skeleton__line {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-paper-3);
+  animation: feed-pulse 1.6s ease-in-out infinite;
+}
+
+.feed-skeleton__line--short {
+  width: 32%;
+}
+
+.feed-skeleton__line--medium {
+  width: 64%;
+}
+
+.feed-loading__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.feed-loading__track {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.feed-loading__track i {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-moss);
+  animation: feed-dot 1.1s ease-in-out infinite;
+}
+
+.feed-loading__track i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.feed-loading__track i:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+.feed-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 22px 0 4px;
+}
+
+.feed-more small {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.feed-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 8px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px dashed color-mix(in srgb, var(--color-line) 85%, transparent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.feed-end span {
+  color: var(--color-moss);
+}
+
+.feed-end a {
+  color: var(--color-moss-ink);
+  text-underline-offset: 3px;
+}
+
+.feed-end a:hover {
+  color: var(--color-ink);
+}
+
+.feed-sentinel {
+  width: 100%;
+  height: 1px;
+}
+
+@keyframes feed-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes feed-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-skeleton__avatar,
+  .feed-skeleton__line,
+  .feed-loading__track i {
+    animation: none;
+  }
+
+  .feed-skeleton__avatar,
+  .feed-skeleton__line {
+    opacity: 0.6;
+  }
 }
 
 .me {
