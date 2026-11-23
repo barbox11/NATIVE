@@ -6,10 +6,12 @@ import {
   Marker,
   NavigationControl,
   ScaleControl,
+  type GeoJSONSource,
 } from 'maplibre-gl'
 import { MAP_STYLE, SANTA_ROSA } from '@/lib/maplibre'
 import { CATEGORY_META } from '@/data/categories'
-import { CircleAlert, LoaderCircle, TriangleAlert } from '@lucide/vue'
+import { LOS_NEVADOS } from '@/data/protected-areas'
+import { CircleAlert, LoaderCircle, ShieldCheck, TriangleAlert } from '@lucide/vue'
 import type { MapReadout, Place } from '@/types'
 import type { LatLng } from '@/utils/geo'
 
@@ -39,6 +41,7 @@ let frame = 0
 let tileErrors = 0
 
 const markers = new Map<string, { marker: Marker; el: HTMLButtonElement }>()
+const parkMarkers: Marker[] = []
 
 function pinElement(place: Place): HTMLButtonElement {
   const meta = CATEGORY_META[place.category]
@@ -101,6 +104,92 @@ function syncHover() {
   }
 }
 
+function addProtectedArea() {
+  if (!map) return
+
+  const data = {
+    type: 'Feature' as const,
+    properties: { name: LOS_NEVADOS.name },
+    geometry: {
+      type: 'Polygon' as const,
+      coordinates: [LOS_NEVADOS.boundary],
+    },
+  }
+
+  const source = map.getSource('protected-area')
+  if (source) {
+    ;(source as GeoJSONSource).setData(data)
+    return
+  }
+
+  map.addSource('protected-area', { type: 'geojson', data })
+
+  map.addLayer({
+    id: 'protected-area-fill',
+    type: 'fill',
+    source: 'protected-area',
+    paint: { 'fill-color': '#078080', 'fill-opacity': 0.1 },
+  })
+
+  map.addLayer({
+    id: 'protected-area-line',
+    type: 'line',
+    source: 'protected-area',
+    paint: {
+      'line-color': '#056464',
+      'line-width': 2.2,
+      'line-dasharray': [2, 1.6],
+      'line-opacity': 0.85,
+    },
+  })
+}
+
+function addParkEntries() {
+  if (!map) return
+
+  for (const marker of parkMarkers) marker.remove()
+  parkMarkers.length = 0
+
+  for (const entry of LOS_NEVADOS.entryPoints) {
+    const el = document.createElement('div')
+    el.className = `park-entry${entry.authorized ? '' : ' is-closed'}`
+    el.setAttribute('role', 'img')
+    el.setAttribute(
+      'aria-label',
+      `${entry.name}: ${entry.authorized ? 'entrada autorizada' : 'entrada no autorizada'}. ${entry.note}`,
+    )
+    el.title = `${entry.name} · ${entry.authorized ? 'Entrada autorizada' : 'No autorizada'}`
+    el.innerHTML = `<span class="park-entry__dot"></span><span class="park-entry__label">${entry.name}</span>`
+
+    parkMarkers.push(
+      new Marker({ element: el, anchor: 'left' })
+        .setLngLat(entry.coordinates)
+        .addTo(map as MapLibreMap),
+    )
+  }
+
+  const label = document.createElement('div')
+  label.className = 'park-area-label'
+  label.setAttribute('role', 'img')
+  label.setAttribute(
+    'aria-label',
+    `${LOS_NEVADOS.name}. Perímetro demostrativo, no es la delimitación oficial.`,
+  )
+  label.innerHTML = '<span aria-hidden="true"></span>PNN Los Nevados · perímetro demostrativo'
+  parkMarkers.push(
+    new Marker({ element: label, anchor: 'center' })
+      .setLngLat([-75.43, 4.862])
+      .addTo(map as MapLibreMap),
+  )
+}
+
+function focusPark() {
+  if (!map) return
+  const bounds = new LngLatBounds()
+  for (const [lng, lat] of LOS_NEVADOS.boundary) bounds.extend([lng, lat])
+  map.fitBounds(bounds, { padding: mapPadding(), maxZoom: 11.4, duration: 1100 })
+}
+
 function syncSelected() {
   for (const [id, entry] of markers) {
     entry.el.classList.toggle('is-selected', id === props.selectedId)
@@ -153,7 +242,7 @@ function mapPadding() {
   if (window.matchMedia('(max-width: 1023px)').matches) {
     return {
       top: 150,
-      bottom: Math.round(window.innerHeight * 0.42),
+      bottom: Math.round(window.innerHeight * 0.6),
       left: 24,
       right: 24,
     }
@@ -207,6 +296,9 @@ onMounted(() => {
     })
 
     map = instance
+    if (import.meta.env.DEV) {
+      ;(window as unknown as { __nativeMap?: MapLibreMap }).__nativeMap = instance
+    }
 
     instance.on('load', () => {
       loading.value = false
@@ -228,6 +320,8 @@ onMounted(() => {
         fitAll()
         syncUserMarker()
       }
+      addProtectedArea()
+      addParkEntries()
       syncMarkers(props.places)
       emitReadout()
     })
@@ -286,6 +380,7 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   resizeObserver = null
   markers.clear()
+  parkMarkers.length = 0
   userMarker = null
   map?.remove()
   map = null
@@ -295,6 +390,17 @@ onBeforeUnmount(() => {
 <template>
   <div class="map-shell">
     <div ref="container" class="map-shell__canvas"></div>
+
+    <button
+      type="button"
+      class="map-park"
+      :aria-label="`Ver el perímetro de ${LOS_NEVADOS.name}`"
+      :title="`${LOS_NEVADOS.name} · perímetro demostrativo`"
+      @click="focusPark"
+    >
+      <ShieldCheck aria-hidden="true" />
+      PNN Los Nevados
+    </button>
 
     <p v-if="loading && !failed" class="map-loading" role="status">
       <LoaderCircle aria-hidden="true" />
@@ -324,6 +430,44 @@ onBeforeUnmount(() => {
 .map-shell__canvas {
   position: absolute;
   inset: 0;
+}
+
+.map-park {
+  position: absolute;
+  top: 82px;
+  left: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px dashed color-mix(in srgb, var(--color-moss) 45%, var(--color-line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-card) 92%, transparent);
+  box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--color-moss-dark);
+  white-space: nowrap;
+}
+
+.map-park svg {
+  width: 13px;
+  height: 13px;
+}
+
+.map-park:hover {
+  border-color: var(--color-moss);
+  background: var(--color-card);
+  color: var(--color-ink);
+}
+
+.map-park:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 2px;
 }
 
 .map-fallback {
@@ -440,6 +584,11 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 620px) {
+  .map-park {
+    top: 152px;
+    left: 10px;
+  }
+
   .map-warning {
     top: auto;
     bottom: calc(env(safe-area-inset-bottom) + 190px);

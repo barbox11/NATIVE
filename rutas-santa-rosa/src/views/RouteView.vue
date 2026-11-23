@@ -4,17 +4,20 @@ import { useRoute } from 'vue-router'
 import {
   ArrowLeft,
   Bookmark,
+  CalendarClock,
   Clock,
   Download,
   Droplets,
   Footprints,
   MapPin,
   Mountain,
+  ShieldCheck,
   Share2,
   Star,
   WifiOff,
 } from '@lucide/vue'
 import ElevationProfile from '@/components/routes/ElevationProfile.vue'
+import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import RouteCard from '@/components/routes/RouteCard.vue'
 import RouteMap from '@/components/routes/RouteMap.vue'
 import SiteFooter from '@/components/ui/SiteFooter.vue'
@@ -22,9 +25,11 @@ import SiteHeader from '@/components/ui/SiteHeader.vue'
 import StarRating from '@/components/ui/StarRating.vue'
 import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
+import { GUIDE_REQUIREMENTS, protectedAreaById } from '@/data/protected-areas'
 import { ROUTES, getRoute, routeIndex, routeElevation } from '@/data/routes'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useCuadernoStore } from '@/stores/cuaderno'
+import { useGuidesStore } from '@/stores/guides'
 import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatKm, formatNumber } from '@/utils/format'
 
 const current = useRoute()
@@ -33,6 +38,11 @@ const trail = computed(() => getRoute(String(current.params.slug ?? '')))
 const index = computed(() => (trail.value ? routeIndex(trail.value) : 0))
 const meta = computed(() => (trail.value ? CATEGORY_META[trail.value.category] : null))
 const elevation = computed(() => (trail.value ? routeElevation(trail.value) : { min: 0, max: 0 }))
+const area = computed(() => protectedAreaById(trail.value?.protectedAreaId))
+const guides = useGuidesStore()
+const guideApproved = computed(() =>
+  area.value ? guides.canPublishFor(area.value.id) : false,
+)
 
 const stops = computed(() =>
   (trail.value?.stops ?? []).map((stop) => ({
@@ -242,6 +252,92 @@ watch(
           </div>
         </dl>
       </header>
+
+      <section v-if="area" class="park" aria-labelledby="park-title">
+        <div class="park__head">
+          <span class="park__icon" aria-hidden="true"><ShieldCheck /></span>
+          <div class="park__id">
+            <p class="park__kicker">Área protegida · Ingreso regulado</p>
+            <h2 id="park-title">{{ area.name }}</h2>
+            <p class="park__lede">
+              Esta ruta está dentro del área protegida. El ingreso exige guía u operador con
+              aval vigente, registro previo y cupo. El perímetro del mapa es demostrativo:
+              la autorización real se tramita con {{ area.authority }}.
+            </p>
+          </div>
+          <ProtectedAreaBadge :area-id="area.id" />
+        </div>
+
+        <dl class="park__facts">
+          <div>
+            <dt>Guía</dt>
+            <dd>{{ area.requiresAuthorizedGuide ? 'Obligatorio y avalado' : 'Recomendado' }}</dd>
+          </div>
+          <div>
+            <dt>Registro previo</dt>
+            <dd>{{ area.bookingLeadDays }} días</dd>
+          </div>
+          <div>
+            <dt>Cupo máximo</dt>
+            <dd>{{ area.maxGroupSize }} personas</dd>
+          </div>
+          <div>
+            <dt>Permiso</dt>
+            <dd>{{ trail.permitRequired ? 'Sí, del parque' : 'Consultar' }}</dd>
+          </div>
+        </dl>
+
+        <div class="park__grid">
+          <div class="park__entries">
+            <h3>Puntos de entrada</h3>
+            <ul>
+              <li v-for="entry in area.entryPoints" :key="entry.id">
+                <span
+                  class="park__dot"
+                  :class="{ 'is-closed': !entry.authorized }"
+                  aria-hidden="true"
+                />
+                <span>
+                  <strong>{{ entry.name }}</strong>
+                  <small>{{ entry.authorized ? 'Entrada autorizada' : 'No autorizada' }} · {{ entry.note }}</small>
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <details class="park__req">
+            <summary>Qué debe tener quien guía</summary>
+            <div v-for="group in GUIDE_REQUIREMENTS" :key="group.title" class="park__req-group">
+              <h3>{{ group.title }}</h3>
+              <p>{{ group.lead }}</p>
+              <ul>
+                <li v-for="item in group.items" :key="item">{{ item }}</li>
+              </ul>
+            </div>
+            <p class="park__source">
+              Requisitos de referencia. Cada convocatoria y cada área pueden cambiarlos.
+              <a :href="area.officialUrl" target="_blank" rel="noopener">Consultar la fuente oficial</a>.
+            </p>
+          </details>
+        </div>
+
+        <div class="park__foot">
+          <RouterLink to="/aval" class="btn btn--primary btn--sm">
+            <ShieldCheck aria-hidden="true" />
+            {{ guideApproved ? 'Revisar mi aval' : 'Solicitar aval de guía' }}
+          </RouterLink>
+          <span v-if="guideApproved" class="park__ok">
+            Tu aval está vigente para este parque en este dispositivo.
+          </span>
+          <span v-else class="park__pending">
+            Publicar una salida aquí exige un aval aprobado.
+          </span>
+          <span class="park__updated">
+            <CalendarClock aria-hidden="true" />
+            {{ area.boundaryNote }} Actualizado {{ area.updatedAt }}.
+          </span>
+        </div>
+      </section>
 
       <section class="board">
         <div ref="mapBlock" class="board__map">
@@ -1229,6 +1325,285 @@ watch(
 
   .more__grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* --- Aviso de área protegida --- */
+.park {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid color-mix(in srgb, var(--color-moss) 30%, var(--color-line));
+  border-radius: 18px;
+  background:
+    radial-gradient(90% 120% at 96% 0%, color-mix(in srgb, var(--color-moss-soft) 72%, transparent), transparent 58%),
+    var(--color-card);
+}
+
+.park__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.park__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--color-moss) 35%, var(--color-line));
+  border-radius: 999px;
+  background: var(--color-moss-soft);
+  color: var(--color-moss-dark);
+}
+
+.park__icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.park__id {
+  flex: 1;
+  min-width: 0;
+}
+
+.park__kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+}
+
+.park__head h2 {
+  margin-top: 2px;
+  font-size: clamp(20px, 2.6vw, 26px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.park__lede {
+  max-width: 78ch;
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+.park__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in srgb, var(--color-moss) 26%, var(--color-line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+}
+
+.park__facts dt {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.park__facts dd {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+.park__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.park__entries h3,
+.park__req-group h3 {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-ink);
+}
+
+.park__entries ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.park__entries li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.park__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--color-moss);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-moss) 18%, transparent);
+}
+
+.park__dot.is-closed {
+  background: var(--color-clay);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-clay) 16%, transparent);
+}
+
+.park__entries li span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.park__entries strong {
+  font-size: 11.5px;
+  color: var(--color-ink);
+}
+
+.park__entries small {
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--color-ink-mute);
+}
+
+.park__req summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+  cursor: pointer;
+}
+
+.park__req summary:hover {
+  border-color: var(--color-line-strong);
+  color: var(--color-ink);
+}
+
+.park__req summary:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 2px;
+}
+
+.park__req-group {
+  margin-top: 12px;
+}
+
+.park__req-group p {
+  margin: 2px 0 6px;
+  font-size: 10.5px;
+  color: var(--color-ink-mute);
+}
+
+.park__req-group ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+
+.park__source {
+  margin-top: 10px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--color-ink-mute);
+}
+
+.park__source a {
+  color: var(--color-moss-ink);
+  text-underline-offset: 3px;
+}
+
+.park__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--color-line) 80%, transparent);
+}
+
+.park__ok,
+.park__pending {
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.park__ok {
+  color: var(--color-moss-dark);
+}
+
+.park__pending {
+  color: var(--color-clay-ink);
+}
+
+.park__updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.5;
+  color: var(--color-ink-mute);
+}
+
+.park__updated svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+@media (max-width: 860px) {
+  .park__facts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .park__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .park__updated {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .park__head {
+    flex-wrap: wrap;
+  }
+
+  .park__head > :last-child {
+    margin-left: 52px;
   }
 }
 </style>

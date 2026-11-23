@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   LngLatBounds,
   Map as MapLibreMap,
@@ -11,6 +11,7 @@ import {
 import { Maximize2 } from '@lucide/vue'
 import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
+import { protectedAreaById } from '@/data/protected-areas'
 import type { TrailRoute } from '@/data/routes'
 import { MAP_STYLE, SANTA_ROSA } from '@/lib/maplibre'
 import { formatDecimal } from '@/utils/format'
@@ -30,8 +31,82 @@ const failed = ref(false)
 let map: MapLibreMap | null = null
 let resizeObserver: ResizeObserver | null = null
 const stopMarkers: Array<{ marker: Marker; el: HTMLButtonElement; index: number }> = []
+const parkMarkers: Marker[] = []
 
 const color = () => CATEGORY_META[props.route.category].color
+const area = computed(() => protectedAreaById(props.route.protectedAreaId))
+
+function addProtectedArea() {
+  if (!map) return
+  const protectedArea = area.value
+  if (!protectedArea) return
+
+  const data = {
+    type: 'Feature' as const,
+    properties: { name: protectedArea.name },
+    geometry: {
+      type: 'Polygon' as const,
+      coordinates: [protectedArea.boundary],
+    },
+  }
+
+  const source = map.getSource('protected-area')
+  if (source) {
+    ;(source as GeoJSONSource).setData(data)
+    return
+  }
+
+  map.addSource('protected-area', { type: 'geojson', data })
+
+  map.addLayer({
+    id: 'protected-area-fill',
+    type: 'fill',
+    source: 'protected-area',
+    paint: {
+      'fill-color': '#078080',
+      'fill-opacity': 0.08,
+    },
+  })
+
+  map.addLayer({
+    id: 'protected-area-line',
+    type: 'line',
+    source: 'protected-area',
+    paint: {
+      'line-color': '#056464',
+      'line-width': 1.8,
+      'line-dasharray': [2, 2],
+      'line-opacity': 0.72,
+    },
+  })
+}
+
+function addParkEntries() {
+  if (!map) return
+  const protectedArea = area.value
+  if (!protectedArea) return
+
+  for (const marker of parkMarkers) marker.remove()
+  parkMarkers.length = 0
+
+  for (const entry of protectedArea.entryPoints) {
+    const el = document.createElement('div')
+    el.className = `park-entry${entry.authorized ? '' : ' is-closed'}`
+    el.setAttribute('role', 'img')
+    el.setAttribute(
+      'aria-label',
+      `${entry.name}: ${entry.authorized ? 'entrada autorizada' : 'entrada no autorizada'}. ${entry.note}`,
+    )
+    el.title = `${entry.name} · ${entry.authorized ? 'Entrada autorizada' : 'No autorizada'}`
+    el.innerHTML = `<span class="park-entry__dot"></span><span class="park-entry__label">${entry.name}</span>`
+
+    const marker = new Marker({ element: el, anchor: 'left' })
+      .setLngLat(entry.coordinates)
+      .addTo(map as MapLibreMap)
+
+    parkMarkers.push(marker)
+  }
+}
 
 function placeOf(placeId: string) {
   return PLACES.find((place) => place.id === placeId)
@@ -146,6 +221,10 @@ function fit() {
   if (!map) return
   const bounds = new LngLatBounds()
   for (const [lng, lat] of props.route.path) bounds.extend([lng, lat])
+  const protectedArea = area.value
+  if (protectedArea) {
+    for (const [lng, lat] of protectedArea.boundary) bounds.extend([lng, lat])
+  }
   if (bounds.isEmpty()) return
   map.fitBounds(bounds, { padding: padding(), maxZoom: 14.8, duration: 700 })
 }
@@ -174,8 +253,10 @@ function focusOnStop(index: number) {
 
 function render() {
   if (!map) return
+  addProtectedArea()
   addTrail()
   addStops()
+  addParkEntries()
   fit()
 }
 
@@ -236,6 +317,7 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   resizeObserver = null
   stopMarkers.length = 0
+  parkMarkers.length = 0
   map?.remove()
   map = null
 })
@@ -249,6 +331,11 @@ onBeforeUnmount(() => {
       <span class="route-map__swatch" :style="{ background: color() }" />
       <span class="route-map__legend-text">Traza verificada</span>
       <span class="route-map__legend-km">{{ formatDecimal(route.distanceKm) }} km</span>
+    </div>
+
+    <div v-if="area" class="route-map__park" aria-hidden="true">
+      <span class="route-map__park-line" />
+      {{ area.name.replace('Parque Nacional Natural ', 'PNN ') }} · perímetro demostrativo
     </div>
 
     <button type="button" class="route-map__fit" aria-label="Ajustar la ruta" @click="fit">
@@ -309,7 +396,35 @@ onBeforeUnmount(() => {
   font-weight: 600;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
-}.route-map__fit {
+}
+
+.route-map__park {
+  position: absolute;
+  top: 46px;
+  left: 14px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px dashed color-mix(in srgb, var(--color-moss) 45%, var(--color-line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-moss-soft) 80%, transparent);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  color: var(--color-moss-dark);
+  pointer-events: none;
+}
+
+.route-map__park-line {
+  width: 16px;
+  height: 0;
+  border-top: 2px dashed var(--color-moss);
+}
+
+.route-map__fit {
   position: absolute;
   right: 14px;
   bottom: 36px;
@@ -367,6 +482,15 @@ onBeforeUnmount(() => {
     top: 10px;
     left: 10px;
     font-size: 9px;
+  }
+
+  .route-map__park {
+    top: 42px;
+    left: 10px;
+    max-width: calc(100% - 70px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .route-map__fit {

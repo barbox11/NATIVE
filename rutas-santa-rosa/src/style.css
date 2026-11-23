@@ -652,6 +652,69 @@ main:focus {
   animation: user-pulse 2.4s ease-out infinite;
 }
 
+/* Entradas del área protegida: se dibujan fuera del árbol de Vue. */
+.park-entry {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.park-entry__dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--color-moss);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-moss) 32%, transparent);
+}
+
+.park-entry__label {
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, var(--color-line) 82%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-card) 92%, transparent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+  box-shadow: 0 4px 10px -8px rgba(35, 35, 35, 0.8);
+}
+
+.park-entry.is-closed .park-entry__dot {
+  background: var(--color-clay);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-clay) 28%, transparent);
+}
+
+.park-entry.is-closed .park-entry__label {
+  border-style: dashed;
+  color: var(--color-ink-mute);
+}
+
+.park-area-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px dashed color-mix(in srgb, var(--color-moss) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-moss-soft) 82%, transparent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  color: var(--color-moss-dark);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.park-area-label span {
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed var(--color-moss);
+}
+
 @keyframes user-pulse {
   0% {
     transform: scale(0.6);

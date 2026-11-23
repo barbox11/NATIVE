@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { ArrowUpRight } from '@lucide/vue'
 import ElevationProfile from '@/components/routes/ElevationProfile.vue'
 import RouteArt from '@/components/routes/RouteArt.vue'
+import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import { CATEGORY_META } from '@/data/categories'
 import type { TrailRoute } from '@/data/routes'
 import { DIFFICULTY_LABEL, formatDuration, formatKm } from '@/utils/format'
@@ -48,6 +49,13 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 
     <div class="rcard__body">
       <p class="rcard__kicker">{{ route.kicker }}</p>
+
+      <ProtectedAreaBadge
+        v-if="route.protectedAreaId"
+        class="rcard__park"
+        :area-id="route.protectedAreaId"
+        compact
+      />
 
       <h3 class="rcard__title">
         <RouterLink :to="`/rutas/${route.slug}`">{{ route.name }}</RouterLink>
@@ -114,6 +122,10 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 
 .rcard--flip .rcard__media {
   order: 2;
+}
+
+.rcard__park {
+  margin-bottom: 7px;
 }
 
 .rcard__media {

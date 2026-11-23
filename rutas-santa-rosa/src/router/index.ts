@@ -35,6 +35,18 @@ const router = createRouter({
       meta: { scrollPage: true },
     },
     {
+      path: '/explorar',
+      name: 'explorar',
+      component: () => import('@/views/SocialExploreView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
+      path: '/aval',
+      name: 'aval',
+      component: () => import('@/views/AvalView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
       path: '/comunidad/:id',
       name: 'publicacion',
       component: () => import('@/views/PostView.vue'),

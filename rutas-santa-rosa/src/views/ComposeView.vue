@@ -12,6 +12,7 @@ import {
   MapPin,
   Pencil,
   Send,
+  ShieldCheck,
   Sparkles,
   TriangleAlert,
   X,
@@ -22,16 +23,19 @@ import UserAvatar from '@/components/social/UserAvatar.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
+import { protectedAreaById } from '@/data/protected-areas'
 import { rankFor } from '@/data/ranks'
 import { REPORT_SEVERITY_LABEL, REPORT_STATUSES, reportStatusById } from '@/data/reports'
 import { ROUTES } from '@/data/routes'
 import { scorePost } from '@/lib/points'
+import { useGuidesStore } from '@/stores/guides'
 import { useSocialStore } from '@/stores/social'
 import { formatDecimal, formatNumber } from '@/utils/format'
 import { compressImage, randomSeed } from '@/utils/image'
 import type { PostPhoto, PostType, ReportStatusId } from '@/types/social'
 
 const social = useSocialStore()
+const guides = useGuidesStore()
 const router = useRouter()
 
 usePageMeta(() => ({
@@ -114,6 +118,17 @@ const reportMeta = computed(() =>
   type.value === 'reporte' ? reportStatusById(reportStatus.value) : undefined,
 )
 
+/** Solo las salidas dentro de un área protegida exigen aval de guía. */
+const parkArea = computed(() =>
+  type.value === 'salida' ? protectedAreaById(selectedRoute.value?.protectedAreaId) : undefined,
+)
+
+const parkApproved = computed(() =>
+  parkArea.value ? guides.canPublishFor(parkArea.value.id) : true,
+)
+
+const parkGuideName = computed(() => guides.application.legalName.trim())
+
 const isNewRoute = computed(
   () =>
     Boolean(selectedRoute.value) &&
@@ -144,12 +159,16 @@ const canSubmit = computed(
     (type.value !== 'salida' || Boolean(selectedRoute.value)) &&
     (type.value !== 'hallazgo' || Boolean(selectedPlace.value)) &&
     (type.value !== 'reporte' || Boolean(selectedPlace.value) || Boolean(selectedRoute.value)) &&
+    parkApproved.value &&
     !uploading.value,
 )
 
 /** Explica por qué el botón está apagado: un disabled mudo no dice nada. */
 const missingHint = computed(() => {
   if (uploading.value) return ''
+  if (!parkApproved.value && parkArea.value) {
+    return `Esta salida entra a ${parkArea.value.name}. Necesitas un aval de guía aprobado y vigente para publicarla.`
+  }
   const missingTitle = 6 - title.value.trim().length
   if (missingTitle > 0) {
     return `Faltan ${missingTitle} ${missingTitle === 1 ? 'carácter' : 'caracteres'} en el titular.`
@@ -213,7 +232,9 @@ function removePhoto(index: number) {
 function submit() {
   error.value = ''
   if (!canSubmit.value) {
-    error.value = 'Completa el titular, el relato y el lugar o la ruta antes de publicar.'
+    error.value = parkArea.value && !parkApproved.value
+      ? 'Sin aval de guía vigente no se puede publicar una salida en el parque.'
+      : 'Completa el titular, el relato y el lugar o la ruta antes de publicar.'
     return
   }
 
@@ -226,6 +247,15 @@ function submit() {
     photos: photos.value,
     visibility: visibility.value,
     reportStatus: type.value === 'reporte' ? reportStatus.value : undefined,
+    protectedAreaId: parkArea.value?.id,
+    guide:
+      parkArea.value && parkApproved.value
+        ? {
+            name: parkGuideName.value || social.me.name,
+            credentialId: guides.application.id,
+            kind: guides.application.kind,
+          }
+        : undefined,
   })
 
   router.push(`/comunidad/${result.post.id}`)
@@ -396,6 +426,48 @@ function submit() {
             <span :style="{ background: reportMeta.color }" aria-hidden="true" />
             {{ reportMeta.label }} · {{ REPORT_SEVERITY_LABEL[reportMeta.severity] }}
           </p>
+
+          <section v-if="parkArea" class="park-gate" :class="{ 'is-ok': parkApproved }">
+            <div class="park-gate__head">
+              <span class="park-gate__icon" aria-hidden="true"><ShieldCheck /></span>
+              <div>
+                <p class="park-gate__kicker">Área protegida · Ingreso regulado</p>
+                <h2 class="park-gate__title">{{ parkArea.name }}</h2>
+              </div>
+              <span class="park-gate__status" :class="{ 'is-pending': !parkApproved }">
+                {{ parkApproved ? 'Aval vigente' : 'Aval pendiente' }}
+              </span>
+            </div>
+
+            <p class="park-gate__text">
+              <template v-if="parkApproved">
+                Tu aval está aprobado para este parque. La entrada mostrará tu nombre y el
+                número de radicado. El registro y el cupo se siguen tramitando con
+                {{ parkArea.authority }}.
+              </template>
+              <template v-else>
+                Publicar una salida aquí exige un guía u operador con aval vigente del parque.
+                El aval es una revisión de demostración en este dispositivo: no reemplaza el
+                permiso oficial de {{ parkArea.authority }}.
+              </template>
+            </p>
+
+            <div class="park-gate__actions">
+              <RouterLink to="/aval" class="btn btn--primary btn--sm">
+                <ShieldCheck aria-hidden="true" />
+                {{ parkApproved ? 'Revisar mi aval' : 'Solicitar aval de guía' }}
+              </RouterLink>
+              <span class="park-gate__rule">
+                Registro previo {{ parkArea.bookingLeadDays }} días · cupo {{ parkArea.maxGroupSize }}
+              </span>
+            </div>
+
+            <p v-if="!parkApproved" class="park-gate__warn">
+              <TriangleAlert aria-hidden="true" />
+              Mientras no haya aval, el botón de publicar queda bloqueado para las salidas en
+              este parque. Las notas, preguntas o reportes de otros lugares siguen disponibles.
+            </p>
+          </section>
 
           <div class="s-field">
             <label for="titulo">Titular de la entrada</label>
@@ -581,6 +653,10 @@ function submit() {
               <li v-if="type === 'reporte'" :class="{ 'is-done': true }">
                 <Check aria-hidden="true" />
                 Estado del camino marcado
+              </li>
+              <li v-if="parkArea" :class="{ 'is-done': parkApproved }">
+                <Check aria-hidden="true" />
+                Aval de guía vigente para el parque
               </li>
             </ul>
           </section>
@@ -1192,6 +1268,118 @@ function submit() {
 
 .compose__note strong {
   color: var(--color-ink-soft);
+}
+
+/* --- Compuerta de área protegida --- */
+.park-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-clay) 34%, var(--color-line));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--color-clay-soft, var(--color-paper)) 22%, var(--color-card));
+}
+
+.park-gate.is-ok {
+  border-color: color-mix(in srgb, var(--color-moss) 36%, var(--color-line));
+  background: color-mix(in srgb, var(--color-moss-soft) 32%, var(--color-card));
+}
+
+.park-gate__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.park-gate__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-card) 70%, transparent);
+  color: var(--color-clay-ink);
+}
+
+.park-gate.is-ok .park-gate__icon {
+  color: var(--color-moss-dark);
+}
+
+.park-gate__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.park-gate__kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.park-gate__title {
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.park-gate__status {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--color-moss-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+  white-space: nowrap;
+}
+
+.park-gate__status.is-pending {
+  background: color-mix(in srgb, var(--color-clay) 14%, var(--color-card));
+  color: var(--color-clay-ink);
+}
+
+.park-gate__text {
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.park-gate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.park-gate__rule {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  color: var(--color-ink-mute);
+}
+
+.park-gate__warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--color-clay-ink);
+}
+
+.park-gate__warn svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  margin-top: 1px;
 }
 
 @media (max-width: 1023px) {

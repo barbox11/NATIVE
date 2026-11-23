@@ -34,6 +34,14 @@ export interface TrailRoute {
   signal: string
   bestTime: string
   terrain: string
+  /** Área protegida a la que pertenece la ruta, si aplica. */
+  protectedAreaId?: string
+  /** El ingreso exige guía u operador con aval vigente del parque. */
+  requiresAuthorizedGuide?: boolean
+  /** Se necesita permiso o registro previo con la autoridad del área. */
+  permitRequired?: boolean
+  bookingLeadDays?: number
+  maxGroupSize?: number
   /** Coordenadas `[lng, lat]` de la traza, ya suavizada. */
   path: [number, number][]
   /** Muestras de altitud para el perfil, de inicio a fin. */
@@ -547,6 +555,84 @@ export const ROUTES: TrailRoute[] = [
       'No es una ruta para hacer solo: avisa tu trazado y hora estimada.',
     ],
     seed: 67,
+  },
+  {
+    id: 'r07',
+    slug: 'laguna-del-otun',
+    name: 'Laguna del Otún',
+    kicker: 'Área protegida · PNN Los Nevados',
+    category: 'sendero',
+    summary:
+      'Dos días de páramo hasta la laguna glacial del Otún, dentro del PNN Los Nevados y solo con guía u operador avalado.',
+    intro: [
+      'La ruta entra al Parque Nacional Natural Los Nevados por el borde occidental. El paisaje cambia rápido: del bosque altoandino al pajonal, de la piedra suelta al silencio blanco del páramo. La laguna aparece al final de una ladera larga, con el nevado de fondo cuando el cielo está limpio.',
+      'No es una salida libre. El parque exige registro previo, cupo y acompañamiento de un guía o de un operador con aval vigente para los senderos autorizados. NATIVE muestra el perímetro y los puntos de entrada, pero la autorización real se tramita con Parques Nacionales Naturales.',
+    ],
+    distanceKm: 24.8,
+    elevationGainM: 1250,
+    elevationLossM: 1250,
+    durationMin: 1320,
+    durationLabel: '2 días · 1 noche',
+    difficulty: 'extrema',
+    rating: 4.9,
+    reviews: 58,
+    season: 'Diciembre a marzo',
+    access:
+      'Solo por el borde occidental, con guía u operador avalado. Registro con al menos 15 días de anticipación.',
+    water: 'Laguna del Otún y quebradas del páramo. Trata el agua antes de consumirla.',
+    signal: 'Nula desde el borde del parque.',
+    bestTime: 'Temporada seca, con salida antes de las 6:00.',
+    terrain: 'Páramo, piedra suelta y tramos sin sendero definido',
+    protectedAreaId: 'pnn-los-nevados',
+    requiresAuthorizedGuide: true,
+    permitRequired: true,
+    bookingLeadDays: 15,
+    maxGroupSize: 12,
+    path: trace(
+      [
+        [-75.552, 4.9],
+        [-75.535, 4.888],
+        [-75.515, 4.872],
+        [-75.498, 4.852],
+        [-75.478, 4.838],
+        [-75.458, 4.822],
+        [-75.44, 4.806],
+        [-75.428, 4.796],
+        [-75.42, 4.789],
+      ],
+      79,
+    ),
+    profile: [
+      2920, 3018, 3124, 3240, 3362, 3480, 3596, 3708, 3796, 3862, 3904, 3928, 3936, 3922, 3888,
+      3840, 3782, 3718, 3650, 3586, 3524, 3468, 3420, 3384,
+    ],
+    stops: [
+      {
+        placeId: 'borde-occidental-nevados',
+        km: 0,
+        kind: 'inicio',
+        note: 'Control de registro y verificación del aval. Sin guía autorizado no se sigue.',
+      },
+      {
+        placeId: 'mirador-laguna-otun',
+        km: 11.2,
+        kind: 'mirador',
+        note: 'Primera vista de la laguna y del glaciar. Zona de viento fuerte.',
+      },
+      {
+        placeId: 'laguna-del-otun',
+        km: 24.8,
+        kind: 'fin',
+        note: 'Ribera de la laguna. Regreso por el mismo sendero con hora de corte.',
+      },
+    ],
+    tips: [
+      'Lleva tarjeta profesional y RNT del guía, además del aval del parque.',
+      'El registro y el cupo se tramitan con Parques Nacionales, no en la app.',
+      'Sobre 3.800 m el clima cambia en minutos: capa seca y cortavientos siempre.',
+      'No publiques ubicaciones exactas de fauna o de sitios frágiles.',
+    ],
+    seed: 79,
   },
 ]
 
