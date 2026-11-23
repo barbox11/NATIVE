@@ -5,8 +5,8 @@ import { ROUTES, getRoute, routeElevation, routeIndex } from './routes'
 const placeIds = new Set(PLACES.map((place) => place.id))
 
 describe('catálogo de rutas', () => {
-  it('tiene seis rutas con ids y slugs únicos', () => {
-    expect(ROUTES).toHaveLength(6)
+  it('tiene siete rutas con ids y slugs únicos', () => {
+    expect(ROUTES).toHaveLength(7)
     expect(new Set(ROUTES.map((route) => route.id)).size).toBe(ROUTES.length)
     expect(new Set(ROUTES.map((route) => route.slug)).size).toBe(ROUTES.length)
   })
@@ -16,7 +16,7 @@ describe('catálogo de rutas', () => {
     expect(getRoute(first.slug)).toBe(first)
     expect(getRoute('no-existe')).toBeUndefined()
     expect(routeIndex(first)).toBe(1)
-    expect(routeIndex(ROUTES[5])).toBe(6)
+    expect(routeIndex(ROUTES[6])).toBe(7)
   })
 
   it('cada ruta trae traza, perfil y paradas coherentes', () => {

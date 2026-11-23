@@ -28,6 +28,7 @@ export const SEED_USERS: SocialUser[] = [
     avatarColor: '#078080',
     joinedAt: '2025-03-12T10:00:00.000Z',
     location: 'Santa Rosa de Cabal',
+    followers: 128,
     stats: { outings: 12, distanceKm: 148.6, elevationGainM: 6240 },
   },
   {
@@ -40,6 +41,7 @@ export const SEED_USERS: SocialUser[] = [
     avatarColor: '#3d5c66',
     joinedAt: '2024-08-02T10:00:00.000Z',
     location: 'Vereda Termales',
+    followers: 1840,
     stats: { outings: 41, distanceKm: 512.4, elevationGainM: 28400 },
   },
   {
@@ -52,6 +54,7 @@ export const SEED_USERS: SocialUser[] = [
     avatarColor: '#f45d48',
     joinedAt: '2024-11-18T10:00:00.000Z',
     location: 'Santa Rosa de Cabal',
+    followers: 920,
     stats: { outings: 33, distanceKm: 1860, elevationGainM: 19700 },
   },
   {
@@ -64,6 +67,7 @@ export const SEED_USERS: SocialUser[] = [
     avatarColor: '#056464',
     joinedAt: '2024-06-21T10:00:00.000Z',
     location: 'Pereira',
+    followers: 610,
     stats: { outings: 28, distanceKm: 402.8, elevationGainM: 21100 },
   },
   {
@@ -76,6 +80,7 @@ export const SEED_USERS: SocialUser[] = [
     avatarColor: '#2f6f7f',
     joinedAt: '2025-01-09T10:00:00.000Z',
     location: 'Vereda La Florida',
+    followers: 745,
     stats: { outings: 24, distanceKm: 286.2, elevationGainM: 13200 },
   },
   {
@@ -88,6 +93,7 @@ export const SEED_USERS: SocialUser[] = [
     avatarColor: '#6b5547',
     joinedAt: '2024-02-14T10:00:00.000Z',
     location: 'Vereda San Juan',
+    followers: 2310,
     stats: { outings: 57, distanceKm: 690.5, elevationGainM: 36200 },
   },
   {
@@ -100,6 +106,7 @@ export const SEED_USERS: SocialUser[] = [
     avatarColor: '#2f444d',
     joinedAt: '2025-04-03T10:00:00.000Z',
     location: 'Vereda El Español',
+    followers: 304,
     stats: { outings: 17, distanceKm: 201.4, elevationGainM: 9800 },
   },
   {
@@ -112,6 +119,7 @@ export const SEED_USERS: SocialUser[] = [
     avatarColor: '#b93b2c',
     joinedAt: '2025-06-17T10:00:00.000Z',
     location: 'Santa Rosa de Cabal',
+    followers: 180,
     stats: { outings: 9, distanceKm: 78.3, elevationGainM: 3400 },
   },
   {
@@ -124,6 +132,7 @@ export const SEED_USERS: SocialUser[] = [
     avatarColor: '#6d7171',
     joinedAt: '2026-09-28T10:00:00.000Z',
     location: 'Santa Rosa de Cabal',
+    followers: 412,
     stats: { outings: 3, distanceKm: 22.1, elevationGainM: 900 },
   },
 ]
@@ -765,6 +774,43 @@ export const SEED_POSTS: Post[] = [
     tags: ['Sendero', 'Árbol caído', 'Precaución'],
     verified: true,
     visibility: 'publico',
+  },
+  {
+    id: 'p23',
+    authorId: 'u-andres',
+    type: 'salida',
+    title: 'La laguna del Otún, con el aval en regla',
+    body: 'Entramos por el borde occidental con el registro del parque y la copia del aval. El guardaparque revisó tarjeta profesional, RNT y la lista del grupo antes de dejarnos pasar. El páramo estaba seco, pero el viento en el mirador no dejaba estar de pie. La laguna sigue inmensa y silenciosa; volvimos con la basura de otro grupo y la sensación de que este lugar no se visita: se pide permiso.',
+    category: 'sendero',
+    routeId: 'r07',
+    location: 'PNN Los Nevados · Laguna del Otún',
+    stats: { distanceKm: 24.8, elevationGainM: 1250, durationMin: 1320 },
+    photos: [
+      { id: 'ph24', alt: 'Laguna del Otún con el nevado al fondo', seed: 211 },
+      { id: 'ph25', alt: 'Pajonal y piedra suelta en el borde occidental del parque', seed: 233 },
+    ],
+    createdAt: hoursAgo(30),
+    useful: ['u-valentina', 'u-mariana', 'u-nicolas', 'u-lachagra', CURRENT_USER_ID],
+    usefulPoints: 10,
+    usefulAwarded: ['u-valentina', 'u-mariana', 'u-nicolas', 'u-lachagra', CURRENT_USER_ID],
+    comments: [
+      {
+        id: 'c24',
+        authorId: 'u-valentina',
+        body: 'Gracias por mostrar el proceso completo. Casi nadie explica que el aval se revisa en la entrada.',
+        createdAt: hoursAgo(26),
+      },
+    ],
+    savedBy: [CURRENT_USER_ID],
+    tags: ['Área protegida', 'Páramo', 'Guía avalado'],
+    verified: true,
+    visibility: 'publico',
+    protectedAreaId: 'pnn-los-nevados',
+    guide: {
+      name: 'Andrés Cárdenas',
+      credentialId: 'NAT-2026-0184',
+      kind: 'persona_natural',
+    },
   },
 ]
 

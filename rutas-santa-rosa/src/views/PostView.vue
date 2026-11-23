@@ -14,9 +14,11 @@ import {
   Ruler,
   Send,
   Share2,
+  ShieldCheck,
   Timer,
   TriangleAlert,
 } from '@lucide/vue'
+import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import RouteArt from '@/components/routes/RouteArt.vue'
 import PostArt from '@/components/social/PostArt.vue'
 import RankBadge from '@/components/social/RankBadge.vue'
@@ -26,6 +28,7 @@ import UserAvatar from '@/components/social/UserAvatar.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
+import { protectedAreaById } from '@/data/protected-areas'
 import { rankFor } from '@/data/ranks'
 import { reportStatusById } from '@/data/reports'
 import { ROUTES } from '@/data/routes'
@@ -54,6 +57,7 @@ const place = computed(() =>
 const category = computed(() =>
   post.value ? CATEGORY_META[post.value.category] : CATEGORY_META.sendero,
 )
+const parkArea = computed(() => protectedAreaById(post.value?.protectedAreaId))
 const usefuled = computed(() => (post.value ? social.isUseful(post.value) : false))
 const saved = computed(() => (post.value ? social.isSaved(post.value) : false))
 const reportMeta = computed(() =>
@@ -229,6 +233,32 @@ function submitComment() {
             {{ post.location }}
             <span v-if="post.visibility === 'seguidores'">· Solo seguidores</span>
           </p>
+
+          <section v-if="parkArea" class="park" aria-labelledby="park-note">
+            <div class="park__head">
+              <span class="park__seal" aria-hidden="true"><ShieldCheck /></span>
+              <div>
+                <p class="park__kicker">Salida dentro de área protegida</p>
+                <h2 id="park-note">{{ parkArea.name }}</h2>
+              </div>
+              <ProtectedAreaBadge :area-id="parkArea.id" compact />
+            </div>
+            <p class="park__text">
+              <template v-if="post.guide">
+                Guía u operador avalado: <strong>{{ post.guide.name }}</strong> ·
+                radicado {{ post.guide.credentialId }}. El aval se revisó en la solicitud de
+                NATIVE; el permiso de ingreso lo expide {{ parkArea.authority }}.
+              </template>
+              <template v-else>
+                Esta salida ocurre dentro del parque. El ingreso exige guía u operador con aval
+                vigente y registro previo con {{ parkArea.authority }}.
+              </template>
+            </p>
+            <RouterLink to="/aval" class="park__link">
+              Cómo funciona el aval de guía
+              <ArrowUpRight aria-hidden="true" />
+            </RouterLink>
+          </section>
 
           <section
             v-if="post.report && reportMeta"
@@ -1266,6 +1296,101 @@ function submitComment() {
   }
 
   .comments__foot {
+    flex-wrap: wrap;
+  }
+}
+
+/* --- Aviso de salida en área protegida --- */
+.park {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-moss) 32%, var(--color-line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-moss-soft) 34%, var(--color-card));
+}
+
+.park__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.park__seal {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-card) 64%, transparent);
+  color: var(--color-moss-dark);
+}
+
+.park__seal svg {
+  width: 15px;
+  height: 15px;
+}
+
+.park__head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.park__kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+}
+
+.park__head h2 {
+  margin-top: 1px;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.park__text {
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.park__text strong {
+  color: var(--color-ink);
+}
+
+.park__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: fit-content;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-moss) 40%, transparent);
+}
+
+.park__link svg {
+  width: 11px;
+  height: 11px;
+}
+
+.park__link:hover {
+  border-color: var(--color-moss);
+  color: var(--color-ink);
+}
+
+@media (max-width: 520px) {
+  .park__head {
     flex-wrap: wrap;
   }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Bell, Check, Menu, Plus, X } from '@lucide/vue'
+import { Bell, Check, Menu, Plus, ShieldCheck, X } from '@lucide/vue'
 import BrandLockup from '@/components/ui/BrandLockup.vue'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import UserAvatar from '@/components/social/UserAvatar.vue'
@@ -90,6 +90,14 @@ onBeforeUnmount(() => {
           Comunidad
         </RouterLink>
         <RouterLink
+          to="/explorar"
+          class="nav__link"
+          active-class="is-active"
+          :aria-current="isCurrent('/explorar') ? 'page' : undefined"
+        >
+          Explorar
+        </RouterLink>
+        <RouterLink
           to="/"
           class="nav__link"
           :class="{ 'is-active': isCurrent('/') }"
@@ -128,6 +136,15 @@ onBeforeUnmount(() => {
         <RouterLink to="/publicar" class="site-head__publish">
           <Plus aria-hidden="true" />
           <span>Publicar</span>
+        </RouterLink>
+
+        <RouterLink
+          to="/aval"
+          class="site-head__icon site-head__aval"
+          aria-label="Aval de guía para parques nacionales"
+          title="Aval de guía"
+        >
+          <ShieldCheck aria-hidden="true" />
         </RouterLink>
 
         <div ref="notifEl" class="site-head__notif">
@@ -204,10 +221,12 @@ onBeforeUnmount(() => {
       <Transition name="menu">
         <nav v-if="menuOpen" id="menu-movil" class="menu-mobile" aria-label="Navegación principal">
           <RouterLink to="/comunidad" active-class="is-active">Comunidad</RouterLink>
+          <RouterLink to="/explorar" active-class="is-active">Explorar</RouterLink>
           <RouterLink to="/" exact-active-class="is-active">Rutas</RouterLink>
           <RouterLink to="/mapa" active-class="is-active">Mapa general</RouterLink>
           <RouterLink to="/liga" active-class="is-active">Liga del mes</RouterLink>
           <RouterLink to="/rangos" active-class="is-active">Rangos y recompensas</RouterLink>
+          <RouterLink to="/aval" active-class="is-active">Aval de guía</RouterLink>
           <RouterLink to="/cuaderno" active-class="is-active">
             Cuaderno
             <span v-if="cuaderno.total" class="nav__count">{{ cuaderno.total }}</span>
@@ -362,6 +381,10 @@ onBeforeUnmount(() => {
 .site-head__icon svg {
   width: 16px;
   height: 16px;
+}
+
+.site-head__aval {
+  text-decoration: none;
 }
 
 .site-head__badge {
@@ -803,6 +826,10 @@ onBeforeUnmount(() => {
   }
 
   .site-head__publish span {
+    display: none;
+  }
+
+  .site-head__aval {
     display: none;
   }
 }

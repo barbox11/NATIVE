@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ArrowUpRight, Download, MapPin, Mountain, Trash2 } from '@lucide/vue'
+import { ArrowUpRight, Bookmark, Download, MapPin, Mountain, Trash2 } from '@lucide/vue'
+import PostArt from '@/components/social/PostArt.vue'
+import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import RouteArt from '@/components/routes/RouteArt.vue'
 import SiteFooter from '@/components/ui/SiteFooter.vue'
 import SiteHeader from '@/components/ui/SiteHeader.vue'
@@ -8,10 +10,12 @@ import { CATEGORY_META } from '@/data/categories'
 import { routeIndex, type TrailRoute } from '@/data/routes'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useCuadernoStore } from '@/stores/cuaderno'
+import { useSocialStore } from '@/stores/social'
 import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatNumber } from '@/utils/format'
 import type { Place } from '@/types'
 
 const cuaderno = useCuadernoStore()
+const social = useSocialStore()
 
 usePageMeta(() => ({
   title: 'Mi cuaderno',
@@ -22,6 +26,7 @@ usePageMeta(() => ({
 const savedRoutes = computed(() => cuaderno.savedRoutes)
 const savedPlaces = computed(() => cuaderno.savedPlaces)
 const notes = computed(() => cuaderno.notes)
+const savedSocial = computed(() => social.savedPosts)
 const total = computed(() => cuaderno.total)
 const confirmClear = ref(false)
 const notice = ref('')
@@ -29,6 +34,7 @@ const notice = ref('')
 const stats = computed(() => [
   { value: String(savedRoutes.value.length).padStart(2, '0'), label: 'rutas' },
   { value: String(savedPlaces.value.length).padStart(2, '0'), label: 'lugares' },
+  { value: String(savedSocial.value.length).padStart(2, '0'), label: 'entradas' },
   { value: String(notes.value.length).padStart(2, '0'), label: 'notas' },
 ])
 
@@ -279,6 +285,50 @@ function announce(message: string) {
         </ul>
       </section>
 
+      <section v-if="savedSocial.length" class="block">
+        <header class="block__head" v-reveal>
+          <h2>Entradas guardadas</h2>
+          <span>{{ String(savedSocial.length).padStart(2, '0') }}</span>
+        </header>
+
+        <ul class="social-saves">
+          <li v-for="post in savedSocial" :key="post.id" v-reveal>
+            <div class="save">
+              <RouterLink :to="`/comunidad/${post.id}`" class="save__link">
+                <span class="save__media">
+                  <PostArt
+                    :seed="post.photos[0]?.seed ?? post.id.length * 17"
+                    :category="post.category"
+                    :alt="post.photos[0]?.alt ?? post.title"
+                    :src="post.photos[0]?.src"
+                    quiet
+                  />
+                </span>
+                <span class="save__body">
+                  <span class="save__kicker">
+                    <ProtectedAreaBadge v-if="post.protectedAreaId" :area-id="post.protectedAreaId" compact />
+                    <template v-else>{{ social.userById(post.authorId).name }}</template>
+                  </span>
+                  <strong>{{ post.title }}</strong>
+                  <small>
+                    <MapPin aria-hidden="true" />
+                    {{ post.location }}
+                  </small>
+                </span>
+              </RouterLink>
+              <button
+                type="button"
+                class="save__remove"
+                :aria-label="`Quitar ${post.title} de guardados`"
+                @click="social.toggleSave(post.id)"
+              >
+                <Bookmark aria-hidden="true" />
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
       <section v-if="notes.length" class="block">
         <header class="block__head" v-reveal>
           <h2>Notas de campo</h2>
@@ -309,7 +359,7 @@ function announce(message: string) {
         </ul>
       </section>
 
-      <section v-if="total === 0" class="empty" v-reveal>
+      <section v-if="total === 0 && savedSocial.length === 0" class="empty" v-reveal>
         <span class="empty__mark" aria-hidden="true">✦</span>
         <h2>Tu cuaderno está en blanco.</h2>
         <p>
@@ -907,6 +957,132 @@ function announce(message: string) {
 
   .row__desc {
     -webkit-line-clamp: 2;
+  }
+}
+
+/* --- Entradas sociales guardadas --- */
+.social-saves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.save {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  height: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 13px;
+  background: var(--color-card);
+  transition:
+    border-color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.save:hover {
+  border-color: var(--color-line-strong);
+  transform: translateY(-1px);
+}
+
+.save__link {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: 11px;
+  min-width: 0;
+  padding-right: 34px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.save__media {
+  position: relative;
+  width: 92px;
+  flex: none;
+  overflow: hidden;
+  background: var(--color-paper-2);
+}
+
+.save__media :deep(.post-art) {
+  position: absolute;
+  inset: 0;
+}
+
+.save__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 11px 0 11px;
+}
+
+.save__kicker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  color: var(--color-ink-mute);
+}
+
+.save__body strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-ink);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.save__body small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  color: var(--color-ink-mute);
+}
+
+.save__body small svg {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.save__remove {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-moss-dark);
+}
+
+.save__remove svg {
+  width: 12px;
+  height: 12px;
+}
+
+.save__remove:hover {
+  border-color: var(--color-clay);
+  color: var(--color-clay-ink);
+}
+
+@media (max-width: 767px) {
+  .social-saves {
+    grid-template-columns: 1fr;
   }
 }
 </style>

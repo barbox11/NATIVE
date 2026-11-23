@@ -1,4 +1,5 @@
 import type { CategoryId } from '@/data/categories'
+import type { GuideKind } from '@/types/guides'
 
 export type PostType = 'salida' | 'hallazgo' | 'reporte' | 'pregunta' | 'nota'
 
@@ -34,6 +35,8 @@ export interface SocialUser {
   avatarColor: string
   joinedAt: string
   location: string
+  /** Seguidores visibles en el perfil. Se ajustan al seguir o dejar de seguir. */
+  followers: number
   stats: {
     outings: number
     distanceKm: number
@@ -62,6 +65,13 @@ export interface PostStats {
   durationMin: number
 }
 
+/** Salida guiada dentro de un área protegida. */
+export interface PostGuide {
+  name: string
+  credentialId: string
+  kind: GuideKind
+}
+
 export interface Post {
   id: string
   authorId: string
@@ -83,6 +93,10 @@ export interface Post {
   usefulAwarded: string[]
   /** Presente solo en publicaciones de tipo `reporte`. */
   report?: PostReport
+  /** Área protegida cuando la salida ocurre dentro de un parque. */
+  protectedAreaId?: string
+  /** Guía u operador avalado que acompaña la salida. */
+  guide?: PostGuide
   comments: PostComment[]
   savedBy: string[]
   tags: string[]
@@ -121,6 +135,8 @@ export interface NewPostInput {
   photos: PostPhoto[]
   visibility: 'publico' | 'seguidores'
   reportStatus?: ReportStatusId
+  protectedAreaId?: string
+  guide?: PostGuide
 }
 
 export interface AddPostResult {

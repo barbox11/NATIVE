@@ -82,6 +82,7 @@ function normalizeUsers(raw: unknown): SocialUser[] {
         typeof user.monthlyHuellas === 'number'
           ? user.monthlyHuellas
           : (user.weeklyHuellas ?? 0),
+      followers: typeof user.followers === 'number' ? user.followers : 0,
       stats: user.stats ?? { outings: 0, distanceKm: 0, elevationGainM: 0 },
     } as SocialUser
   })
@@ -470,9 +471,16 @@ export const useSocialStore = defineStore('social', () => {
 
   function toggleFollow(id: string) {
     if (id === CURRENT_USER_ID) return
+    const target = state.value.users.find((user) => user.id === id)
+    if (!target) return
     const index = state.value.following.indexOf(id)
-    if (index >= 0) state.value.following.splice(index, 1)
-    else state.value.following.unshift(id)
+    if (index >= 0) {
+      state.value.following.splice(index, 1)
+      target.followers = Math.max(0, target.followers - 1)
+    } else {
+      state.value.following.unshift(id)
+      target.followers += 1
+    }
   }
 
   function isUseful(post: Post): boolean {
@@ -665,6 +673,8 @@ export const useSocialStore = defineStore('social', () => {
       tags: [],
       verified: false,
       visibility: input.visibility,
+      protectedAreaId: input.protectedAreaId,
+      guide: input.guide,
     }
 
     if (input.type === 'reporte' && status) {

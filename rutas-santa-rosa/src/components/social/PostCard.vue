@@ -14,6 +14,7 @@ import {
   TriangleAlert,
 } from '@lucide/vue'
 import PostArt from '@/components/social/PostArt.vue'
+import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import RankBadge from '@/components/social/RankBadge.vue'
 import UserAvatar from '@/components/social/UserAvatar.vue'
 import { CATEGORY_META } from '@/data/categories'
@@ -165,6 +166,11 @@ async function share() {
       <RouterLink v-if="route" :to="`/rutas/${route.slug}`">{{ post.location }}</RouterLink>
       <span v-else>{{ post.location }}</span>
       <span v-if="post.visibility === 'seguidores'" class="post__private">Solo seguidores</span>
+    </p>
+
+    <p v-if="post.protectedAreaId" class="post__park">
+      <ProtectedAreaBadge :area-id="post.protectedAreaId" compact />
+      <span>{{ post.guide ? `Guía avalado: ${post.guide.name}` : 'Ingreso con guía avalado' }}</span>
     </p>
 
     <section
@@ -475,6 +481,16 @@ async function share() {
 
 .post__where a:hover {
   border-color: var(--color-ink);
+}
+
+.post__park {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--color-ink-soft);
 }
 
 .post__private {

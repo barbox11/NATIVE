@@ -5,17 +5,20 @@ import {
   ArrowUpRight,
   Award,
   BadgeCheck,
+  Bookmark,
   Camera,
   Compass,
   Crown,
   Footprints,
+  Grid3x3,
   MapPin,
   Mountain,
   Pencil,
   Route as RouteIcon,
   Sprout,
 } from '@lucide/vue'
-import PostCard from '@/components/social/PostCard.vue'
+import PostArt from '@/components/social/PostArt.vue'
+import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import RankBadge from '@/components/social/RankBadge.vue'
 import RankProgress from '@/components/social/RankProgress.vue'
 import SocialShell from '@/components/social/SocialShell.vue'
@@ -44,6 +47,17 @@ const posts = computed(() => {
     .filter((post) => post.authorId === user.value?.id)
     .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
 })
+
+const tab = ref<'entradas' | 'guardadas'>('entradas')
+
+const saved = computed(() => {
+  if (!user.value) return []
+  return social.state.posts
+    .filter((post) => post.savedBy.includes(user.value?.id ?? ''))
+    .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
+})
+
+const visiblePosts = computed(() => (tab.value === 'guardadas' ? saved.value : posts.value))
 
 const monthlyPosition = computed(() => {
   if (!user.value) return 0
@@ -171,6 +185,8 @@ function toggleFollow() {
             <p class="cover__meta">
               <span>@{{ user.handle }}</span>
               <span aria-hidden="true">·</span>
+              <span>{{ formatNumber(user.followers) }} seguidores</span>
+              <span aria-hidden="true">·</span>
               <MapPin aria-hidden="true" />
               <span>{{ user.location }}</span>
               <span aria-hidden="true">·</span>
@@ -274,19 +290,74 @@ function toggleFollow() {
           <span>{{ posts.length }} {{ posts.length === 1 ? 'entrada' : 'entradas' }}</span>
         </header>
 
-        <div v-if="posts.length" class="bitacora__list">
-          <PostCard v-for="post in posts" :key="post.id" :post="post" dense />
+        <div v-if="isMe" class="bitacora__tabs" role="tablist" aria-label="Contenido del perfil">
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="tab === 'entradas'"
+            :class="{ 'is-active': tab === 'entradas' }"
+            @click="tab = 'entradas'"
+          >
+            <Grid3x3 aria-hidden="true" />
+            Entradas
+            <span>{{ posts.length }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="tab === 'guardadas'"
+            :class="{ 'is-active': tab === 'guardadas' }"
+            @click="tab = 'guardadas'"
+          >
+            <Bookmark aria-hidden="true" />
+            Guardadas
+            <span>{{ saved.length }}</span>
+          </button>
+        </div>
+
+        <div v-if="visiblePosts.length" class="grid" role="list">
+          <RouterLink
+            v-for="post in visiblePosts"
+            :key="post.id"
+            :to="`/comunidad/${post.id}`"
+            class="tile"
+            role="listitem"
+            :aria-label="`Abrir ${post.title}`"
+          >
+            <PostArt
+              :seed="post.photos[0]?.seed ?? post.id.length * 17"
+              :category="post.category"
+              :alt="post.photos[0]?.alt ?? post.title"
+              :src="post.photos[0]?.src"
+              quiet
+            />
+            <span class="tile__shade" aria-hidden="true" />
+            <span class="tile__top">
+              <ProtectedAreaBadge v-if="post.protectedAreaId" :area-id="post.protectedAreaId" compact />
+              <BadgeCheck v-if="post.verified" aria-label="Publicación verificada" />
+            </span>
+            <span class="tile__foot">
+              <strong>{{ post.title }}</strong>
+              <small>{{ post.location }}</small>
+            </span>
+          </RouterLink>
         </div>
 
         <div v-else class="s-empty">
-          <Footprints aria-hidden="true" />
-          <h2>Todavía no hay entradas.</h2>
-          <p v-if="isMe">
+          <component :is="tab === 'guardadas' ? Bookmark : Footprints" aria-hidden="true" />
+          <h2>{{ tab === 'guardadas' ? 'Todavía no guardaste nada.' : 'Todavía no hay entradas.' }}</h2>
+          <p v-if="tab === 'guardadas'">
+            Lo que guardes en la comunidad aparece aquí, como una colección privada.
+          </p>
+          <p v-else-if="isMe">
             Tu primera salida abre la bitácora y te acerca al siguiente rango.
           </p>
           <p v-else>Cuando publique una salida, aparecerá aquí.</p>
-          <RouterLink v-if="isMe" to="/publicar" class="btn btn--primary btn--sm">
+          <RouterLink v-if="tab === 'entradas' && isMe" to="/publicar" class="btn btn--primary btn--sm">
             Registrar mi primera salida
+          </RouterLink>
+          <RouterLink v-else-if="tab === 'guardadas'" to="/explorar" class="btn btn--primary btn--sm">
+            Explorar la comunidad
           </RouterLink>
         </div>
       </section>
@@ -644,6 +715,173 @@ function toggleFollow() {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.bitacora__tabs {
+  display: flex;
+  gap: 3px;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 3px;
+  border: 1px solid var(--color-line);
+  border-radius: 11px;
+  background: var(--color-paper-2);
+}
+
+.bitacora__tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-ink-mute);
+}
+
+.bitacora__tabs button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.bitacora__tabs button span {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-line) 55%, transparent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.bitacora__tabs button.is-active {
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: 0 1px 3px rgba(35, 35, 35, 0.14);
+}
+
+.bitacora__tabs button:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 9px;
+  background: var(--color-paper-2);
+  text-decoration: none;
+}
+
+.tile > :deep(.post-art) {
+  position: absolute;
+  inset: 0;
+}
+
+.tile__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 20, 20, 0.32) 0%, transparent 34%, transparent 52%, rgba(20, 20, 20, 0.78) 100%);
+  opacity: 0.86;
+  transition: opacity 0.18s ease;
+}
+
+.tile:hover .tile__shade {
+  opacity: 1;
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 2px;
+}
+
+.tile__top {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #fffffe;
+}
+
+.tile__top svg {
+  width: 13px;
+  height: 13px;
+}
+
+.tile__top :deep(.park-badge) {
+  border-color: rgba(255, 254, 254, 0.34);
+  background: rgba(20, 40, 40, 0.6);
+  color: #fffffe;
+  backdrop-filter: blur(4px);
+}
+
+.tile__foot {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.tile__foot strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fffffe;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tile__foot small {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: rgba(255, 254, 254, 0.78);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .grid {
+    gap: 4px;
+  }
+
+  .tile {
+    border-radius: 6px;
+  }
+
+  .tile__foot {
+    right: 5px;
+    bottom: 4px;
+    left: 5px;
+  }
+
+  .tile__foot strong {
+    font-size: 9.5px;
+    -webkit-line-clamp: 1;
+  }
+
+  .tile__foot small {
+    display: none;
+  }
 }
 
 .reward {
