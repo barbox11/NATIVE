@@ -355,7 +355,7 @@ function onViewportChange(event: MediaQueryListEvent) {
 .app {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(360px, 30vw) minmax(0, 1fr);
+  grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
   background: var(--color-paper);

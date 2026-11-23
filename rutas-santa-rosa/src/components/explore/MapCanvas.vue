@@ -434,23 +434,23 @@ onBeforeUnmount(() => {
 
 .map-park {
   position: absolute;
-  top: 82px;
-  left: 12px;
-  z-index: 5;
+  top: 16px;
+  left: 16px;
+  z-index: 15;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 11px;
-  border: 1px dashed color-mix(in srgb, var(--color-moss) 45%, var(--color-line));
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-card) 92%, transparent);
+  background: var(--color-card);
   box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
   backdrop-filter: blur(8px);
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.04em;
-  color: var(--color-moss-dark);
+  color: var(--color-ink-soft);
   white-space: nowrap;
 }
 
