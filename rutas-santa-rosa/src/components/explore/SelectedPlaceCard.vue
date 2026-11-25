@@ -6,6 +6,7 @@ import {
   Clock,
   Mountain,
   Navigation,
+  Route as RouteIcon,
   Share2,
   WifiOff,
   X,
@@ -20,6 +21,8 @@ const props = defineProps<{
   index: number
   saved: boolean
   distanceKm: number
+  /** Ruta completa a la que pertenece el lugar, si forma parte de una. */
+  route?: { slug: string; name: string; stops: number }
 }>()
 
 const emit = defineEmits<{
@@ -80,6 +83,18 @@ const number = computed(() => String(props.index).padStart(2, '0'))
           <dd>{{ formatDuration(place.durationMin) }}</dd>
         </div>
       </dl>
+
+      <RouterLink v-if="route" :to="`/rutas/${route.slug}`" class="spot__route">
+        <RouteIcon aria-hidden="true" />
+        <span class="spot__route-text">
+          <span class="spot__route-kicker">Parte de la ruta</span>
+          <span class="spot__route-name">{{ route.name }}</span>
+        </span>
+        <span class="spot__route-go">
+          Ver recorrido
+          <ArrowUpRight aria-hidden="true" />
+        </span>
+      </RouterLink>
 
       <div class="spot__actions">
         <button type="button" class="spot__cta" @click="emit('open', place.id)">
@@ -318,6 +333,73 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
+}
+
+.spot__route {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 2px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--color-moss) 28%, var(--color-line));
+  border-radius: 12px;
+  background: var(--color-moss-soft);
+  color: var(--color-ink);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.spot__route:hover {
+  border-color: var(--color-moss);
+  background: color-mix(in srgb, var(--color-moss-soft) 72%, var(--color-card));
+}
+
+.spot__route > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-moss-dark);
+}
+
+.spot__route-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.spot__route-kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+}
+
+.spot__route-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spot__route-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-moss-dark);
+}
+
+.spot__route-go svg {
+  width: 13px;
+  height: 13px;
 }
 
 .spot__actions {

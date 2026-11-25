@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
-import { Compass, LoaderCircle, LocateFixed } from '@lucide/vue'
+import { Compass, LoaderCircle, LocateFixed, PanelLeft, PanelLeftClose, X } from '@lucide/vue'
 import BrandLockup from '@/components/ui/BrandLockup.vue'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import ToastStack from '@/components/ui/ToastStack.vue'
@@ -16,6 +16,7 @@ import { useGeolocation } from '@/composables/useGeolocation'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useToast } from '@/composables/useToast'
 import { useExploreStore } from '@/stores/explore'
+import { ROUTES } from '@/data/routes'
 import type { MapReadout } from '@/types'
 
 usePageMeta(() => ({
@@ -43,8 +44,13 @@ const {
 const { push } = useToast()
 const { status: geoStatus, error: geoError, request: requestLocation } = useGeolocation()
 
+const panelOpen = ref(true)
 const filterOpen = ref(false)
 const sheetExpanded = ref(false)
+
+function togglePanel() {
+  panelOpen.value = !panelOpen.value
+}
 const isMobile = ref(
   typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
 )
@@ -53,6 +59,15 @@ let mobileQuery: MediaQueryList | null = null
 
 const latLabel = computed(() => formatCoord(readout.value.lat, 'lat'))
 const lngLabel = computed(() => formatCoord(readout.value.lng, 'lng'))
+
+/** Ruta completa a la que pertenece el lugar seleccionado, si existe. */
+const selectedRoute = computed(() => {
+  const place = selected.value
+  if (!place) return undefined
+  const match = ROUTES.find((item) => item.stops.some((stop) => stop.placeId === place.id))
+  if (!match) return undefined
+  return { slug: match.slug, name: match.name, stops: match.stops.length }
+})
 
 function formatCoord(value: number, axis: 'lat' | 'lng'): string {
   const hemisphere =
@@ -190,8 +205,26 @@ function onViewportChange(event: MediaQueryListEvent) {
 </script>
 
 <template>
-  <div class="app" :class="{ 'has-selection': !!selected, 'is-expanded': sheetExpanded }">
-    <aside class="panel" :class="{ 'is-expanded': sheetExpanded }">
+  <div
+    class="app"
+    :class="{
+      'has-selection': !!selected,
+      'is-expanded': sheetExpanded,
+      'panel-closed': !panelOpen,
+    }"
+  >
+    <aside class="panel" :class="{ 'is-expanded': sheetExpanded, 'panel--closed': !panelOpen }">
+      <button
+        type="button"
+        class="panel__close"
+        v-if="isMobile && !panelOpen"
+        aria-label="Ver lista de lugares"
+        @click="togglePanel"
+      >
+        <span class="close__bars" aria-hidden="true" />
+        <span class="close__label">Ver lugares</span>
+      </button>
+
       <button
         type="button"
         class="panel__grip"
@@ -217,6 +250,15 @@ function onViewportChange(event: MediaQueryListEvent) {
             <span v-if="savedIds.size" class="head__count">{{ savedIds.size }}</span>
           </RouterLink>
           <button type="button" class="head__cta" @click="notifyAuth">Entrar</button>
+          <button
+            type="button"
+            class="head__collapse"
+            aria-label="Ocultar la lista de lugares"
+            title="Ocultar la lista"
+            @click="togglePanel"
+          >
+            <PanelLeftClose aria-hidden="true" />
+          </button>
           <ThemeToggle />
         </div>
       </header>
@@ -256,7 +298,18 @@ function onViewportChange(event: MediaQueryListEvent) {
       <div class="panel__tools">
         <div class="tools__top">
           <BrandLockup class="brand-mobile" compact />
-          <ThemeToggle />
+          <div class="tools__actions">
+            <button
+              type="button"
+              class="tools__close"
+              aria-label="Cerrar la lista y ver el mapa completo"
+              title="Cerrar la lista"
+              @click="togglePanel"
+            >
+              <X aria-hidden="true" />
+            </button>
+            <ThemeToggle />
+          </div>
         </div>
         <SearchBar v-model="query" />
         <CategoryFilters v-model="category" :counts="categoryCounts" />
@@ -273,6 +326,16 @@ function onViewportChange(event: MediaQueryListEvent) {
     </aside>
 
     <main id="contenido" tabindex="-1" class="map-area">
+      <button
+        v-if="!isMobile && !panelOpen"
+        type="button"
+        class="reopen-panel"
+        @click="togglePanel"
+      >
+        <PanelLeft aria-hidden="true" />
+        Ver lugares
+      </button>
+
       <MapCanvas
         :places="filtered"
         :selected-id="selectedId"
@@ -336,6 +399,7 @@ function onViewportChange(event: MediaQueryListEvent) {
             :index="indexById[selected.id] ?? 0"
             :saved="savedIds.has(selected.id)"
             :distance-km="explore.distanceOf(selected)"
+            :route="selectedRoute"
             @close="explore.select(null)"
             @save="handleSave"
             @share="notifyShare"
@@ -382,6 +446,91 @@ function onViewportChange(event: MediaQueryListEvent) {
   background: linear-gradient(90deg, rgba(35, 35, 35, 0.05), transparent);
   pointer-events: none;
   z-index: 2;
+}
+
+/* Botón de abrir/cerrar lista (solo móvil) */
+.panel__close {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transform: translateX(-50%);
+  box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
+  backdrop-filter: blur(8px);
+}
+
+.panel__close:hover {
+  border-color: var(--color-moss);
+  color: var(--color-moss);
+}
+
+.panel__close svg {
+  width: 14px;
+  height: 14px;
+}
+
+.panel__close--open {
+  left: auto;
+  right: 12px;
+  transform: none;
+  padding: 0 10px;
+  height: 36px;
+}
+
+.panel__close--open .close__label {
+  display: none;
+}
+
+/* Panel cerrado: en móvil se reduce a una barra; en escritorio desaparece. */
+@media (max-width: 1023px) {
+  .panel--closed {
+    height: 48px !important;
+    min-height: 48px;
+    grid-template-rows: 48px !important;
+    overflow: hidden;
+    border: 0;
+    box-shadow: 0 -10px 30px -14px rgba(35, 35, 35, 0.5);
+  }
+
+  .panel--closed .panel__head,
+  .panel--closed .panel__intro,
+  .panel--closed .panel__tools,
+  .panel--closed .panel__foot,
+  .panel--closed .list,
+  .panel--closed .panel__selection {
+    display: none !important;
+  }
+
+  .panel--closed .panel__grip {
+    display: none !important;
+  }
+
+  .panel--closed .panel__close--open {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app.panel-closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app.panel-closed .panel {
+    display: none;
+  }
 }
 
 .panel__grip {
@@ -464,6 +613,72 @@ function onViewportChange(event: MediaQueryListEvent) {
   background: var(--color-ink);
   border-color: var(--color-ink);
   color: var(--color-paper);
+}
+
+.head__collapse {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink-mute);
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.head__collapse:hover {
+  border-color: var(--color-moss);
+  color: var(--color-moss);
+}
+
+.head__collapse svg {
+  width: 15px;
+  height: 15px;
+}
+
+.reopen-panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
+  backdrop-filter: blur(8px);
+}
+
+.reopen-panel:hover {
+  border-color: var(--color-moss);
+  color: var(--color-moss);
+}
+
+.reopen-panel svg {
+  width: 15px;
+  height: 15px;
+  color: var(--color-moss);
+}
+
+@media (min-width: 1024px) {
+  .app.panel-closed :deep(.map-park) {
+    left: 148px;
+  }
+
+  .app.panel-closed .map-readout {
+    display: none;
+  }
 }
 
 .panel__intro {
@@ -563,6 +778,33 @@ function onViewportChange(event: MediaQueryListEvent) {
 
 .tools__top {
   display: none;
+}
+
+.tools__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tools__close {
+  display: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink-mute);
+}
+
+.tools__close:hover {
+  border-color: var(--color-moss);
+  color: var(--color-moss);
+}
+
+.tools__close svg {
+  width: 15px;
+  height: 15px;
 }
 
 .brand-mobile {
@@ -838,6 +1080,14 @@ function onViewportChange(event: MediaQueryListEvent) {
     gap: 10px;
   }
 
+  .tools__close {
+    display: grid;
+  }
+
+  .head__collapse {
+    display: none;
+  }
+
   .map-readout {
     display: none;
   }
@@ -868,6 +1118,11 @@ function onViewportChange(event: MediaQueryListEvent) {
     opacity: 0;
     transform: scale(0.92);
     pointer-events: none;
+  }
+
+  /* Con la lista cerrada el mapa ocupa toda la pantalla: el botón baja. */
+  .app.panel-closed .locate {
+    bottom: calc(48px + 16px + var(--snav-space));
   }
 
   .selection {

@@ -605,6 +605,20 @@ main:focus {
   opacity: 0.55;
 }
 
+/* Con una ruta activa, el resto de pines baja el tono: la traza manda. */
+.pin.is-dimmed {
+  opacity: 0.34;
+  filter: saturate(0.55);
+  transition:
+    opacity 0.25s ease,
+    filter 0.25s ease;
+}
+
+.pin.is-dimmed:hover {
+  opacity: 0.85;
+  filter: none;
+}
+
 @keyframes pin-pulse {
   0% {
     transform: translateX(-50%) scale(0.62);

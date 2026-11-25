@@ -13,7 +13,7 @@ import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
 import { protectedAreaById } from '@/data/protected-areas'
 import type { TrailRoute } from '@/data/routes'
-import { MAP_STYLE, SANTA_ROSA } from '@/lib/maplibre'
+import { MAP_STYLE, SANTA_ROSA, addRouteArrow } from '@/lib/maplibre'
 import { formatDecimal } from '@/utils/format'
 
 const props = defineProps<{
@@ -138,8 +138,8 @@ function addTrail() {
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': '#f8f5f2',
-        'line-width': 9,
-        'line-opacity': 0.82,
+        'line-width': 11,
+        'line-opacity': 0.9,
       },
     })
 
@@ -150,7 +150,7 @@ function addTrail() {
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': color(),
-        'line-width': 4.2,
+        'line-width': 5.4,
       },
     })
 
@@ -163,6 +163,24 @@ function addTrail() {
         'line-color': '#f8f5f2',
         'line-width': 2.1,
         'line-dasharray': [0.2, 2.4],
+        'line-opacity': 0.75,
+      },
+    })
+
+    /* Flechas de sentido sobre la traza: se lee el recorrido de un vistazo. */
+    addRouteArrow(map)
+    map.addLayer({
+      id: 'trail-arrows',
+      type: 'symbol',
+      source: 'trail',
+      layout: {
+        'symbol-placement': 'line',
+        'symbol-spacing': 76,
+        'icon-image': 'route-arrow',
+        'icon-size': 0.7,
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-rotation-alignment': 'map',
       },
     })
   }
@@ -213,7 +231,7 @@ function addStops() {
 function padding() {
   const mobile = window.matchMedia('(max-width: 767px)').matches
   return mobile
-    ? { top: 44, bottom: 44, left: 28, right: 28 }
+    ? { top: 54, bottom: 66, left: 30, right: 44 }
     : { top: 56, bottom: 64, left: 64, right: 64 }
 }
 
@@ -221,11 +239,9 @@ function fit() {
   if (!map) return
   const bounds = new LngLatBounds()
   for (const [lng, lat] of props.route.path) bounds.extend([lng, lat])
-  const protectedArea = area.value
-  if (protectedArea) {
-    for (const [lng, lat] of protectedArea.boundary) bounds.extend([lng, lat])
-  }
   if (bounds.isEmpty()) return
+  /* Encuadra la traza, no el perímetro completo del parque: la ruta debe
+     ocupar el mapa y leerse de un vistazo. */
   map.fitBounds(bounds, { padding: padding(), maxZoom: 14.8, duration: 700 })
 }
 
@@ -255,8 +271,8 @@ function render() {
   if (!map) return
   addProtectedArea()
   addTrail()
-  addStops()
   addParkEntries()
+  addStops()
   fit()
 }
 

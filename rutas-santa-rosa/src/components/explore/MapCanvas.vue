@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   LngLatBounds,
   Map as MapLibreMap,
@@ -8,9 +8,10 @@ import {
   ScaleControl,
   type GeoJSONSource,
 } from 'maplibre-gl'
-import { MAP_STYLE, SANTA_ROSA } from '@/lib/maplibre'
+import { MAP_STYLE, SANTA_ROSA, addRouteArrow } from '@/lib/maplibre'
 import { CATEGORY_META } from '@/data/categories'
 import { LOS_NEVADOS } from '@/data/protected-areas'
+import { ROUTES } from '@/data/routes'
 import { CircleAlert, LoaderCircle, ShieldCheck, TriangleAlert } from '@lucide/vue'
 import type { MapReadout, Place } from '@/types'
 import type { LatLng } from '@/utils/geo'
@@ -42,6 +43,12 @@ let tileErrors = 0
 
 const markers = new Map<string, { marker: Marker; el: HTMLButtonElement }>()
 const parkMarkers: Marker[] = []
+
+/** Ruta a la que pertenece el lugar seleccionado, si existe. */
+const activeRoute = computed(() => {
+  if (!props.selectedId) return undefined
+  return ROUTES.find((route) => route.stops.some((stop) => stop.placeId === props.selectedId))
+})
 
 function pinElement(place: Place): HTMLButtonElement {
   const meta = CATEGORY_META[place.category]
@@ -190,12 +197,103 @@ function focusPark() {
   map.fitBounds(bounds, { padding: mapPadding(), maxZoom: 11.4, duration: 1100 })
 }
 
-function syncSelected() {
-  for (const [id, entry] of markers) {
-    entry.el.classList.toggle('is-selected', id === props.selectedId)
+function syncTrail() {
+  if (!map) return
+
+  const route = activeRoute.value
+  const source = map.getSource('selected-trail') as GeoJSONSource | undefined
+
+  if (!route) {
+    if (source) {
+      source.setData({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'LineString', coordinates: [] },
+      })
+    }
+    return
   }
 
-  if (!map || !props.selectedId) return
+  const data = {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: {
+      type: 'LineString' as const,
+      coordinates: route.path,
+    },
+  }
+
+  if (source) {
+    source.setData(data)
+    map.setPaintProperty('selected-trail-line', 'line-color', CATEGORY_META[route.category].color)
+    return
+  }
+
+  map.addSource('selected-trail', { type: 'geojson', data })
+
+  map.addLayer({
+    id: 'selected-trail-casing',
+    type: 'line',
+    source: 'selected-trail',
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': '#f8f5f2',
+      'line-width': 10,
+      'line-opacity': 0.9,
+    },
+  })
+
+  map.addLayer({
+    id: 'selected-trail-line',
+    type: 'line',
+    source: 'selected-trail',
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': CATEGORY_META[route.category].color,
+      'line-width': 5,
+    },
+  })
+
+  addRouteArrow(map)
+  map.addLayer({
+    id: 'selected-trail-arrows',
+    type: 'symbol',
+    source: 'selected-trail',
+    layout: {
+      'symbol-placement': 'line',
+      'symbol-spacing': 58,
+      'icon-image': 'route-arrow',
+      'icon-size': 0.55,
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'icon-rotation-alignment': 'map',
+    },
+  })
+}
+
+function syncSelected() {
+  const routeStops = activeRoute.value
+    ? new Set(activeRoute.value.stops.map((stop) => stop.placeId))
+    : null
+
+  for (const [id, entry] of markers) {
+    entry.el.classList.toggle('is-selected', id === props.selectedId)
+    entry.el.classList.toggle('is-dimmed', Boolean(routeStops) && !routeStops?.has(id))
+  }
+
+  if (!map) return
+
+  syncTrail()
+
+  const route = activeRoute.value
+  if (route) {
+    const bounds = new LngLatBounds()
+    for (const [lng, lat] of route.path) bounds.extend([lng, lat])
+    map.fitBounds(bounds, { padding: mapPadding(), maxZoom: 14, duration: 950 })
+    return
+  }
+
+  if (!props.selectedId) return
   const place = props.places.find((item) => item.id === props.selectedId)
   if (!place) return
 
@@ -404,7 +502,7 @@ onBeforeUnmount(() => {
 
     <p v-if="loading && !failed" class="map-loading" role="status">
       <LoaderCircle aria-hidden="true" />
-      Cargando el mapa topográfico…
+      Cargando el mapa…
     </p>
 
     <div v-if="tilesFailed && !failed" class="map-warning" role="status">
@@ -434,7 +532,7 @@ onBeforeUnmount(() => {
 
 .map-park {
   position: absolute;
-  top: 16px;
+  top: 56px;
   left: 16px;
   z-index: 15;
   display: inline-flex;
