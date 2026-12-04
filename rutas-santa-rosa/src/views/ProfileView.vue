@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, type Component } from 'vue'
+import { computed, onMounted, reactive, ref, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowUpRight,
@@ -155,6 +155,15 @@ function save() {
 function toggleFollow() {
   if (user.value) social.toggleFollow(user.value.id)
 }
+
+/* Enlace profundo ?editar=1 (botón «Entrar» del mapa): abre el formulario de
+   perfil local y limpia la URL para que no reabra al volver. */
+onMounted(() => {
+  if (route.query.editar && isMe.value) {
+    startEdit()
+    void router.replace({ query: {} })
+  }
+})
 </script>
 
 <template>

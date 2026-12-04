@@ -365,7 +365,9 @@ function submitComment() {
           </dl>
 
           <ul v-if="post.tags.length" class="entry__tags">
-            <li v-for="tag in post.tags" :key="tag">#{{ tag }}</li>
+            <li v-for="tag in post.tags" :key="tag">
+              <RouterLink :to="{ path: '/explorar', query: { tag } }">#{{ tag }}</RouterLink>
+            </li>
           </ul>
         </div>
 
@@ -961,6 +963,16 @@ function submitComment() {
   font-family: var(--font-mono);
   font-size: 9px;
   color: var(--color-river-ink);
+}
+
+.entry__tags a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.entry__tags a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .comments {

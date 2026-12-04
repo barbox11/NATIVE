@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   BadgeCheck,
   Bookmark,
@@ -23,6 +24,8 @@ import { formatNumber } from '@/utils/format'
 import type { Post, SocialUser } from '@/types/social'
 
 const social = useSocialStore()
+const route = useRoute()
+const router = useRouter()
 
 usePageMeta(() => ({
   title: 'Explorar la comunidad',
@@ -116,6 +119,26 @@ function setTag(label: string) {
   activeTag.value = activeTag.value === label ? '' : label
   tab.value = 'entradas'
 }
+
+/* Enlaces profundos ?tag= (los #tag del feed y de la ficha apuntan aquí):
+   al montar se aplica el filtro y, mientras se usa, la URL queda en
+   sincronía para poder compartirla. */
+onMounted(() => {
+  const tag = route.query.tag
+  if (typeof tag === 'string' && tag) {
+    activeTag.value = tag
+    tab.value = 'entradas'
+  }
+})
+
+watch(activeTag, (value) => {
+  const current = typeof route.query.tag === 'string' ? route.query.tag : ''
+  if (value === current) return
+  const nextQuery = { ...route.query }
+  if (value) nextQuery.tag = value
+  else delete nextQuery.tag
+  void router.replace({ query: nextQuery })
+})
 </script>
 
 <template>

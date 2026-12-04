@@ -101,20 +101,59 @@ function handleSave(id: string) {
   )
 }
 
-function notifyAuth() {
-  push('El registro llega en el siguiente flujo. Por ahora explora libremente.', 'info')
+/* «Entrar»: abre el perfil local editable. Es el registro local de la fase;
+   la cuenta real (con backend) llega después. */
+function openSignIn() {
+  void router.push({ path: '/perfil', query: { editar: '1' } })
 }
 
-function notifyPropose() {
-  push('Proponer un lugar llega en el flujo 11 del proyecto.', 'info')
+/* «Proponer un lugar»: abre el compositor en modo hallazgo, que es la
+   entrada para sugerir algo nuevo en el mapa. */
+function openPropose() {
+  void router.push({ path: '/publicar', query: { proponer: '1' } })
 }
 
-function notifyDetail() {
-  push('La ficha completa del lugar llega en el flujo 3.', 'info')
+/* «Ver detalle»: lleva a la ficha completa de la ruta que contiene el lugar.
+   Si el lugar no pertenece a ninguna ruta, lo decimos con honestidad en vez
+   de prometer una ficha que no existe. */
+function openDetail(id: string) {
+  const match = ROUTES.find((item) => item.stops.some((stop) => stop.placeId === id))
+  if (match) {
+    void router.push(`/rutas/${match.slug}`)
+    return
+  }
+  const place = explore.places.find((item) => item.id === id)
+  push(
+    `${place?.name ?? 'Este lugar'} es una parada del mapa: aún no tiene ficha propia.`,
+    'info',
+  )
 }
 
-function notifyShare() {
-  push('Compartir se activa cuando exista la ficha del lugar.', 'info')
+/* «Compartir lugar»: enlace profundo a la ficha en el mapa (?lugar=). */
+async function sharePlace(id: string) {
+  const place = explore.places.find((item) => item.id === id)
+  const url = `${window.location.origin}/mapa?lugar=${id}`
+  const title = place?.name ?? 'Lugar NATIVE'
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url })
+      push('Enlace compartido.', 'success')
+    } catch (error) {
+      /* Cancelar el diálogo nativo no es un error. */
+      if ((error as Error).name !== 'AbortError') {
+        push('No pudimos abrir el compartir.', 'error')
+      }
+    }
+    return
+  }
+
+  try {
+    await navigator.clipboard.writeText(url)
+    push('Enlace copiado al portapapeles.', 'success')
+  } catch {
+    push('No pudimos copiar el enlace.', 'error')
+  }
 }
 
 let gripStartY = 0
@@ -264,7 +303,7 @@ function onViewportChange(event: MediaQueryListEvent) {
             Cuaderno
             <span v-if="savedIds.size" class="head__count">{{ savedIds.size }}</span>
           </RouterLink>
-          <button type="button" class="head__cta" @click="notifyAuth">Entrar</button>
+          <button type="button" class="head__cta" @click="openSignIn">Entrar</button>
         </nav>
       </div>
 
@@ -320,7 +359,7 @@ function onViewportChange(event: MediaQueryListEvent) {
         <CategoryFilters v-model="category" :counts="categoryCounts" />
       </div>
 
-      <PlaceList @open-filters="filterOpen = true" @propose="notifyPropose" />
+      <PlaceList @open-filters="filterOpen = true" @propose="openPropose" />
 
       <footer class="panel__foot">
         <span class="panel__foot-dot" aria-hidden="true" />
@@ -407,8 +446,8 @@ function onViewportChange(event: MediaQueryListEvent) {
             :route="selectedRoute"
             @close="explore.select(null)"
             @save="handleSave"
-            @share="notifyShare"
-            @open="notifyDetail"
+            @share="sharePlace"
+            @open="openDetail"
           />
         </Transition>
       </Teleport>

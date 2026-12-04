@@ -42,6 +42,7 @@ const route = computed(() =>
 const category = computed(() => CATEGORY_META[props.post.category])
 const saved = computed(() => social.isSaved(props.post))
 const usefuled = computed(() => social.isUseful(props.post))
+const following = computed(() => social.isFollowing(props.post.authorId))
 const reportMeta = computed(() =>
   props.post.report ? reportStatusById(props.post.report.status) : undefined,
 )
@@ -101,6 +102,16 @@ function toggleSave() {
   announce(saved.value ? 'Guardado en tu cuaderno.' : 'Quitado de tu cuaderno.')
 }
 
+/* Seguir desde el feed: el bucle más barato del grafo, sin abrir la ficha. */
+function toggleFollow() {
+  social.toggleFollow(props.post.authorId)
+  announce(
+    following.value
+      ? `Sigues a ${author.value.name}.`
+      : `Dejaste de seguir a ${author.value.name}.`,
+  )
+}
+
 async function share() {
   const url = `${window.location.origin}${href.value}`
   try {
@@ -137,6 +148,17 @@ async function share() {
           <span class="post__type">{{ typeLabel }}</span>
         </p>
       </div>
+
+      <button
+        v-if="author.id !== social.me.id"
+        type="button"
+        class="post__follow"
+        :class="{ 'is-on': following }"
+        :aria-pressed="following"
+        @click="toggleFollow"
+      >
+        {{ following ? 'Siguiendo' : 'Seguir' }}
+      </button>
 
       <RouterLink :to="href" class="post__open" :aria-label="`Abrir ${post.title}`">
         <span
@@ -249,7 +271,9 @@ async function share() {
     </dl>
 
     <ul v-if="post.tags.length" class="post__tags">
-      <li v-for="tag in post.tags" :key="tag">#{{ tag }}</li>
+      <li v-for="tag in post.tags" :key="tag">
+        <RouterLink :to="{ path: '/explorar', query: { tag } }">#{{ tag }}</RouterLink>
+      </li>
     </ul>
 
     <div class="post__actions">
@@ -381,6 +405,36 @@ async function share() {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--cat) 70%, var(--color-ink));
+}
+
+.post__follow {
+  flex: none;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.post__follow:hover {
+  border-color: var(--color-ink);
+}
+
+.post__follow.is-on {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 
 .post__open {
@@ -726,6 +780,16 @@ async function share() {
   font-size: 9px;
   letter-spacing: 0.02em;
   color: var(--color-river-ink);
+}
+
+.post__tags a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.post__tags a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .post__actions {

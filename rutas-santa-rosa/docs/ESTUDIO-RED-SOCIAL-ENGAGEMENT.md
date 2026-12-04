@@ -74,9 +74,11 @@ diseño»: es **cerrar promesas, dar cara al grafo y conectar comunidad↔territ
 **P0.2 · Que «Para ti» signifique algo**
 - *Evidencia:* `feedFilter === 'parati'` no filtra nada
   (`stores/social.ts:290-303`).
-- *Acción mínima (S):* ranking híbrido — posts de quienes sigo (peso alto) + más
-  «Útil» recientes (peso medio) + recientes (resto), con deduplicación. Si no se
-  implementa ya, **renombrar la pestaña a «Recientes»** para no prometer lo que no hay.
+- *Acción implementada (S):* ranking por **conversación + recencia** — lo que
+  más «Útil» y comentarios acumula, con preferencia por lo reciente (ventana de
+  3 días). Es un orden distinto al cronológico y **estable**: seguir o dejar de
+  seguir no reordena la lista bajo el cursor (la relevancia de la red la cubre
+  la pestaña «Siguiendo»). Test `social.test.ts` cubre ambos criterios.
 - La skill `ux` es explícita: las promesas de UI incumplidas son anti-patrón.
 
 **P0.3 · Todo botón social responde de verdad**
@@ -207,13 +209,12 @@ Para no perder el foco — esto ya está y funciona bien:
 ### Fase A — «Que no mienta» (≈1-2 días)
 > Sin backend, todo local. Cierra las promesas rotas.
 
-1. P0.1 filtrar `visibility` en el feed. **S**
-2. P0.2 «Para ti» con ranking mínimo (o renombrar a «Recientes»). **S**
-3. P0.3 reemplazar los 4 toasts simulados de `/mapa` por acciones reales. **S-M**
-4. P1.4 hashtags clicables → `/explorar?tag=`. **S**
-5. P1.2 botón «Seguir» en `PostCard`. **S**
-6. Fix rápido relacionado: verificar que toda acción social confirme (toasts del
-   sistema `useToast`, 3-5 s, ya implementado).
+1. ✅ P0.1 filtrar `visibility` en el feed. **S**
+2. ✅ P0.2 «Para ti» con ranking mínimo (conversación + recencia, estable). **S**
+3. ✅ P0.3 reemplazar los 4 toasts simulados de `/mapa` por acciones reales. **S-M**
+4. ✅ P1.4 hashtags clicables → `/explorar?tag=`. **S**
+5. ✅ P1.2 botón «Seguir» en `PostCard`. **S**
+6. ✅ Test unitario nuevo: `src/stores/social.test.ts` (visibilidad + ranking).
 
 **Criterio de salida:** ningún botón promete algo que no hace; QA 48/48 + `vue-tsc`.
 

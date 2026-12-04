@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   Camera,
   Check,
@@ -36,6 +36,7 @@ import type { PostPhoto, PostType, ReportStatusId } from '@/types/social'
 
 const social = useSocialStore()
 const guides = useGuidesStore()
+const route = useRoute()
 const router = useRouter()
 
 usePageMeta(() => ({
@@ -190,6 +191,12 @@ function setType(next: PostType) {
   type.value = next
   error.value = ''
 }
+
+/* Enlace profundo ?proponer=1 («Proponer un lugar» del mapa): abre el
+   compositor en modo hallazgo, la entrada para sugerir algo nuevo. */
+onMounted(() => {
+  if (route.query.proponer) setType('hallazgo')
+})
 
 function pickPhotos() {
   fileInput.value?.click()

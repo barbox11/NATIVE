@@ -288,7 +288,16 @@ export const useSocialStore = defineStore('social', () => {
     [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
 
   const feedPosts = computed<Post[]>(() => {
-    let list = state.value.posts
+    /* Visibilidad: una entrada "para seguidores" solo se muestra en el feed si
+       es mía o de quien sigo. Sin este filtro, la opción del compositor
+       promete una privacidad que no cumple. */
+    let list = state.value.posts.filter(
+      (post) =>
+        post.visibility !== 'seguidores' ||
+        post.authorId === CURRENT_USER_ID ||
+        state.value.following.includes(post.authorId),
+    )
+
     if (feedFilter.value === 'siguiendo') {
       list = list.filter(
         (post) =>
@@ -298,6 +307,20 @@ export const useSocialStore = defineStore('social', () => {
       list = list.filter((post) => post.type === 'salida')
     } else if (feedFilter.value === 'reportes') {
       list = list.filter((post) => post.type === 'reporte')
+    } else if (feedFilter.value === 'parati') {
+      /* "Para ti" con criterio mínimo y honesto: lo que más conversa (útiles +
+         comentarios) y con preferencia por lo reciente. Es un ranking, no un
+         orden cronológico con otro nombre — y es estable: seguir o dejar de
+         seguir no reordena la lista bajo el cursor del lector. */
+      const DAY = 86_400_000
+      const now = Date.now()
+      const score = (post: Post) => {
+        const buzz = Math.min(post.useful.length, 20) + post.comments.length * 2
+        const ageDays = (now - +new Date(post.createdAt)) / DAY
+        const fresh = Math.max(0, 3 - ageDays)
+        return buzz * 2 + fresh * 10
+      }
+      return [...list].sort((a, b) => score(b) - score(a))
     }
     return sortedByRecent(list)
   })
@@ -799,6 +822,21 @@ export const useSocialStore = defineStore('social', () => {
     state.value = emptyState()
     feedFilter.value = 'parati'
     persist()
+  }
+
+  /* Ayuda de QA en desarrollo: expone el estado social en la consola del
+     navegador (mismo patrón que `window.__nativeMap` en MapCanvas). */
+  if (import.meta.env.DEV) {
+    ;(window as unknown as {
+      __nativeSocial?: { state: SocialState; feedPosts: Post[] }
+    }).__nativeSocial = {
+      get state() {
+        return state.value
+      },
+      get feedPosts() {
+        return feedPosts.value
+      },
+    }
   }
 
   return {

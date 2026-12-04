@@ -36,6 +36,7 @@ const loading = ref(true)
 const tilesFailed = ref(false)
 
 let map: MapLibreMap | null = null
+let styleReady = false
 let userMarker: Marker | null = null
 let resizeObserver: ResizeObserver | null = null
 let frame = 0
@@ -199,7 +200,11 @@ function focusPark() {
 }
 
 function syncTrail() {
-  if (!map) return
+  /* MapLibre lanza si se añaden fuentes/capas antes de que cargue el estilo.
+     Un enlace ?lugar= selecciona en el mount, todavía sin estilo, y la
+     excepción abortaba el render de la ficha entera. El handler de 'load'
+     vuelve a sincronizar con el estado ya elegido. */
+  if (!map || !styleReady) return
 
   for (const marker of endpointMarkers) marker.remove()
   endpointMarkers.length = 0
@@ -409,6 +414,7 @@ onMounted(() => {
 
     instance.on('load', () => {
       loading.value = false
+      styleReady = true
       instance.addControl(new NavigationControl({ showCompass: false }), 'top-right')
       instance.addControl(new ScaleControl({ maxWidth: 82, unit: 'metric' }), 'bottom-left')
 
@@ -492,6 +498,7 @@ onBeforeUnmount(() => {
   userMarker = null
   map?.remove()
   map = null
+  styleReady = false
 })
 </script>
 
