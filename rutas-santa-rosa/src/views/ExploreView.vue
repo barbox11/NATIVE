@@ -241,27 +241,32 @@ function onViewportChange(event: MediaQueryListEvent) {
 
       <div id="sheet-selection" class="panel__selection"></div>
 
-      <header class="panel__head">
-        <BrandLockup />
-        <div class="head__actions">
+      <div class="panel__top">
+        <header class="panel__head">
+          <BrandLockup />
+          <div class="head__actions">
+            <button
+              type="button"
+              class="head__collapse"
+              aria-label="Ocultar la lista de lugares"
+              title="Ocultar la lista"
+              @click="togglePanel"
+            >
+              <PanelLeftClose aria-hidden="true" />
+            </button>
+            <ThemeToggle />
+          </div>
+        </header>
+
+        <nav class="head__nav" aria-label="Navegación principal">
           <RouterLink to="/" class="head__link">Rutas</RouterLink>
           <RouterLink to="/cuaderno" class="head__link head__link--saved">
             Cuaderno
             <span v-if="savedIds.size" class="head__count">{{ savedIds.size }}</span>
           </RouterLink>
           <button type="button" class="head__cta" @click="notifyAuth">Entrar</button>
-          <button
-            type="button"
-            class="head__collapse"
-            aria-label="Ocultar la lista de lugares"
-            title="Ocultar la lista"
-            @click="togglePanel"
-          >
-            <PanelLeftClose aria-hidden="true" />
-          </button>
-          <ThemeToggle />
-        </div>
-      </header>
+        </nav>
+      </div>
 
       <div class="panel__intro">
         <svg class="hero__topo" viewBox="0 0 320 190" fill="none" aria-hidden="true">
@@ -505,6 +510,7 @@ function onViewportChange(event: MediaQueryListEvent) {
     box-shadow: 0 -10px 30px -14px rgba(35, 35, 35, 0.5);
   }
 
+  .panel--closed .panel__top,
   .panel--closed .panel__head,
   .panel--closed .panel__intro,
   .panel--closed .panel__tools,
@@ -519,7 +525,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   }
 
   .panel--closed .panel__close--open {
-    display: none !important;
+    display: block !important;
   }
 }
 
@@ -541,12 +547,25 @@ function onViewportChange(event: MediaQueryListEvent) {
   display: none;
 }
 
+.panel__top {
+  min-width: 0;
+}
+
 .panel__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 20px 10px;
+  min-width: 0;
+  padding: 16px 20px 4px;
+}
+
+.head__nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 20px 14px;
 }
 
 .head__actions {
@@ -1031,7 +1050,7 @@ function onViewportChange(event: MediaQueryListEvent) {
     background: var(--color-ink-mute);
   }
 
-  .panel__head,
+  .panel__top,
   .panel__intro,
   .panel__foot {
     display: none;

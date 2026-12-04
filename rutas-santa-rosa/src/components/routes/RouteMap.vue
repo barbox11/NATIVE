@@ -13,7 +13,7 @@ import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
 import { protectedAreaById } from '@/data/protected-areas'
 import type { TrailRoute } from '@/data/routes'
-import { MAP_STYLE, SANTA_ROSA, addRouteArrow } from '@/lib/maplibre'
+import { MAP_STYLE, SANTA_ROSA, addRouteArrow, createRouteEndpoint } from '@/lib/maplibre'
 import { formatDecimal } from '@/utils/format'
 
 const props = defineProps<{
@@ -32,6 +32,7 @@ let map: MapLibreMap | null = null
 let resizeObserver: ResizeObserver | null = null
 const stopMarkers: Array<{ marker: Marker; el: HTMLButtonElement; index: number }> = []
 const parkMarkers: Marker[] = []
+const endpointMarkers: Marker[] = []
 
 const color = () => CATEGORY_META[props.route.category].color
 const area = computed(() => protectedAreaById(props.route.protectedAreaId))
@@ -167,7 +168,8 @@ function addTrail() {
       },
     })
 
-    /* Flechas de sentido sobre la traza: se lee el recorrido de un vistazo. */
+    /* Íconos y flechas de sentido sobre la traza: se lee el recorrido de
+       un vistazo, con extremos marcados por separado (addEndpoints). */
     addRouteArrow(map)
     map.addLayer({
       id: 'trail-arrows',
@@ -273,7 +275,22 @@ function render() {
   addTrail()
   addParkEntries()
   addStops()
+  addEndpoints()
   fit()
+}
+
+/** Extremos de la traza: punto de inicio (teal) y punto final (coral). */
+function addEndpoints() {
+  if (!map) return
+
+  for (const marker of endpointMarkers) marker.remove()
+  endpointMarkers.length = 0
+
+  const path = props.route.path
+  if (path.length < 2) return
+
+  endpointMarkers.push(createRouteEndpoint('start', path[0]).addTo(map))
+  endpointMarkers.push(createRouteEndpoint('finish', path[path.length - 1]).addTo(map))
 }
 
 onMounted(() => {
@@ -334,6 +351,7 @@ onBeforeUnmount(() => {
   resizeObserver = null
   stopMarkers.length = 0
   parkMarkers.length = 0
+  endpointMarkers.length = 0
   map?.remove()
   map = null
 })

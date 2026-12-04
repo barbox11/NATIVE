@@ -729,6 +729,71 @@ main:focus {
   border-top: 2px dashed var(--color-moss);
 }
 
+/* Extremos de ruta (inicio/fin): se dibujan fuera del árbol de Vue.
+   El punto queda anclado sobre la coordenada; la etiqueta flota encima. */
+.route-endpoint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.route-endpoint__label {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--color-line) 82%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-card) 94%, transparent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -10px rgba(35, 35, 35, 0.9);
+  backdrop-filter: blur(4px);
+}
+
+.route-endpoint__dot {
+  width: 13px;
+  height: 13px;
+  border: 2.5px solid #fffffe;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--endpoint) 45%, transparent),
+    0 4px 10px -4px rgba(35, 35, 35, 0.55);
+}
+
+.route-endpoint--start {
+  --endpoint: var(--color-moss);
+}
+
+.route-endpoint--start .route-endpoint__dot {
+  background: var(--color-moss);
+}
+
+.route-endpoint--start .route-endpoint__label {
+  color: var(--color-moss-dark);
+  border-color: color-mix(in srgb, var(--color-moss) 34%, transparent);
+  background: color-mix(in srgb, var(--color-moss-soft) 88%, transparent);
+}
+
+.route-endpoint--finish {
+  --endpoint: var(--color-clay);
+}
+
+.route-endpoint--finish .route-endpoint__dot {
+  background: var(--color-clay);
+}
+
+.route-endpoint--finish .route-endpoint__label {
+  color: var(--color-clay);
+  border-color: color-mix(in srgb, var(--color-clay) 34%, transparent);
+  background: color-mix(in srgb, var(--color-clay-soft) 88%, transparent);
+}
+
 @keyframes user-pulse {
   0% {
     transform: scale(0.6);

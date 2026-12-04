@@ -8,7 +8,7 @@ import {
   ScaleControl,
   type GeoJSONSource,
 } from 'maplibre-gl'
-import { MAP_STYLE, SANTA_ROSA, addRouteArrow } from '@/lib/maplibre'
+import { MAP_STYLE, SANTA_ROSA, addRouteArrow, createRouteEndpoint } from '@/lib/maplibre'
 import { CATEGORY_META } from '@/data/categories'
 import { LOS_NEVADOS } from '@/data/protected-areas'
 import { ROUTES } from '@/data/routes'
@@ -43,6 +43,7 @@ let tileErrors = 0
 
 const markers = new Map<string, { marker: Marker; el: HTMLButtonElement }>()
 const parkMarkers: Marker[] = []
+const endpointMarkers: Marker[] = []
 
 /** Ruta a la que pertenece el lugar seleccionado, si existe. */
 const activeRoute = computed(() => {
@@ -200,6 +201,9 @@ function focusPark() {
 function syncTrail() {
   if (!map) return
 
+  for (const marker of endpointMarkers) marker.remove()
+  endpointMarkers.length = 0
+
   const route = activeRoute.value
   const source = map.getSource('selected-trail') as GeoJSONSource | undefined
 
@@ -226,49 +230,54 @@ function syncTrail() {
   if (source) {
     source.setData(data)
     map.setPaintProperty('selected-trail-line', 'line-color', CATEGORY_META[route.category].color)
-    return
+  } else {
+    map.addSource('selected-trail', { type: 'geojson', data })
+
+    map.addLayer({
+      id: 'selected-trail-casing',
+      type: 'line',
+      source: 'selected-trail',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': '#f8f5f2',
+        'line-width': 10,
+        'line-opacity': 0.9,
+      },
+    })
+
+    map.addLayer({
+      id: 'selected-trail-line',
+      type: 'line',
+      source: 'selected-trail',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': CATEGORY_META[route.category].color,
+        'line-width': 5,
+      },
+    })
+
+    addRouteArrow(map)
+    map.addLayer({
+      id: 'selected-trail-arrows',
+      type: 'symbol',
+      source: 'selected-trail',
+      layout: {
+        'symbol-placement': 'line',
+        'symbol-spacing': 58,
+        'icon-image': 'route-arrow',
+        'icon-size': 0.55,
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-rotation-alignment': 'map',
+      },
+    })
   }
 
-  map.addSource('selected-trail', { type: 'geojson', data })
-
-  map.addLayer({
-    id: 'selected-trail-casing',
-    type: 'line',
-    source: 'selected-trail',
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: {
-      'line-color': '#f8f5f2',
-      'line-width': 10,
-      'line-opacity': 0.9,
-    },
-  })
-
-  map.addLayer({
-    id: 'selected-trail-line',
-    type: 'line',
-    source: 'selected-trail',
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: {
-      'line-color': CATEGORY_META[route.category].color,
-      'line-width': 5,
-    },
-  })
-
-  addRouteArrow(map)
-  map.addLayer({
-    id: 'selected-trail-arrows',
-    type: 'symbol',
-    source: 'selected-trail',
-    layout: {
-      'symbol-placement': 'line',
-      'symbol-spacing': 58,
-      'icon-image': 'route-arrow',
-      'icon-size': 0.55,
-      'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
-      'icon-rotation-alignment': 'map',
-    },
-  })
+  /* Extremos marcados: punto de inicio (teal) y punto final (coral). */
+  if (route.path.length >= 2) {
+    endpointMarkers.push(createRouteEndpoint('start', route.path[0]).addTo(map))
+    endpointMarkers.push(createRouteEndpoint('finish', route.path[route.path.length - 1]).addTo(map))
+  }
 }
 
 function syncSelected() {
@@ -479,6 +488,7 @@ onBeforeUnmount(() => {
   resizeObserver = null
   markers.clear()
   parkMarkers.length = 0
+  endpointMarkers.length = 0
   userMarker = null
   map?.remove()
   map = null

@@ -1,4 +1,4 @@
-import { setWorkerUrl, type Map as MapLibreMap, type StyleSpecification } from 'maplibre-gl'
+import { Marker, setWorkerUrl, type Map as MapLibreMap, type StyleSpecification } from 'maplibre-gl'
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
@@ -63,4 +63,32 @@ export function addRouteArrow(map: MapLibreMap, id = 'route-arrow') {
 
   const image = ctx.getImageData(0, 0, size, size)
   map.addImage(id, image, { pixelRatio: 2 })
+}
+
+/**
+ * Marcador de extremo de ruta: un punto de color con etiqueta, al estilo de
+ * las apps de navegación. El punto (abajo) queda exactamente sobre la
+ * coordenada; la etiqueta flota encima.
+ *
+ * - `start`: punto teal con la etiqueta "Inicio".
+ * - `finish`: punto coral con la etiqueta "Fin".
+ *
+ * El caller es el encargado de `addTo(map)` y de removerlo.
+ */
+export function createRouteEndpoint(
+  kind: 'start' | 'finish',
+  coordinates: [number, number],
+): Marker {
+  const label = kind === 'start' ? 'Inicio' : 'Fin'
+  const el = document.createElement('div')
+  el.className = `route-endpoint route-endpoint--${kind}`
+  el.setAttribute('role', 'img')
+  el.setAttribute(
+    'aria-label',
+    kind === 'start' ? 'Punto de inicio de la ruta' : 'Punto final de la ruta',
+  )
+  el.title = label
+  el.innerHTML = `<span class="route-endpoint__label" aria-hidden="true">${label}</span><span class="route-endpoint__dot" aria-hidden="true"></span>`
+
+  return new Marker({ element: el, anchor: 'bottom' }).setLngLat(coordinates)
 }
