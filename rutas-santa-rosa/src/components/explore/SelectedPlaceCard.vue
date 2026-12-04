@@ -167,9 +167,14 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   width: 96px;
   height: 96px;
   opacity: 0.28;
+  /* Decorativo: nunca debe interceptar clics (tapaba la X de cerrar). */
+  pointer-events: none;
 }
 
 .spot__scene-top {
+  position: relative;
+  /* Por encima del glifo decorativo, que es absoluto y pintaría encima. */
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
