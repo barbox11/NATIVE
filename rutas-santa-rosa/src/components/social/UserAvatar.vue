@@ -25,12 +25,18 @@ const style = computed(() => ({
   background: `linear-gradient(150deg, ${props.user.avatarColor} 0%, color-mix(in srgb, ${props.user.avatarColor} 62%, #1b1b1b) 100%)`,
   fontSize: `${Math.max(9, Math.round(props.size * 0.34))}px`,
 }))
+
+/* Si la persona subió foto, manda la foto; si no, la inicial como siempre. */
+const photo = computed(() => props.user.avatarSrc ?? '')
 </script>
 
 <template>
   <span class="avatar" :class="{ 'avatar--ring': ring }" :style="style" aria-hidden="true">
-    <span class="avatar__topo" />
-    <span>{{ initials }}</span>
+    <img v-if="photo" class="avatar__photo" :src="photo" alt="" />
+    <template v-else>
+      <span class="avatar__topo" />
+      <span>{{ initials }}</span>
+    </template>
   </span>
 </template>
 
@@ -62,6 +68,14 @@ const style = computed(() => ({
   border: 1px solid rgba(255, 254, 254, 0.28);
   border-radius: 999px;
   clip-path: polygon(0 55%, 100% 0, 100% 100%, 0 100%);
+}
+
+.avatar__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .avatar > span:last-child {

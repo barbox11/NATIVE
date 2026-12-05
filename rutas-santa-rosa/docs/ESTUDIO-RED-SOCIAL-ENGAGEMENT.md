@@ -242,15 +242,32 @@ volver al día siguiente con algo nuevo que ver. ✓ QA: `vue-tsc`, 53/53,
 build OK, navegador sin errores y sin desbordes (390/1090/1440).
 
 ### Fase C — «Que se una a la guía» (≈1 semana)
-1. P1.5 bitácora en `RouteView` + «Publicar sobre esta ruta» + entradas en la ficha
-   del lugar.
-2. P1.3 comentarios con respuestas y orden.
-3. P2.2 moderación básica.
-4. P2.4 fotos en IndexedDB.
-5. P2.3 avatar con foto.
+1. ✅ P1.5 bitácora en `RouteView` + «Publicar sobre esta ruta» (`/publicar?ruta=slug`
+   preselecciona la ruta) + entradas en la ficha del lugar (contador «N entradas aquí»
+   → `/comunidad?lugar=`). Chip de ámbito en `/comunidad?ruta=`/`?lugar=` con
+   «Quitar filtro» y rail «Cerca de ti» con las rutas del Cuaderno.
+2. ✅ P1.3 comentarios con respuestas de un nivel (responder a una respuesta
+   vuelve al hilo principal), orden Recientes/Mejores y borrado propio en dos
+   pasos; al borrar un hilo sus respuestas suben en lugar de perderse.
+3. ✅ P2.2 moderación básica. Botón «Reportar» con motivo en un toque (entradas
+   y perfiles), cola `/moderacion` con estados (en cola / oculta / descartada),
+   acciones Ocultar/Descartar/Restaurar y puerta por rango (índice ≥ 2); enlace
+   desde `/rangos` y notificación a quien reporta y a quien es ocultado.
+4. ✅ P2.4 fotos en IndexedDB (`src/lib/photos-db.ts`). El estado en memoria
+   conserva la foto; en localStorage solo viaja el texto, así la cuota no se
+   llena con base64. Al cargar se vuelven a unir; si no hay IndexedDB sigue
+   funcionando como antes. Reinicio del demo limpia el almacén.
+5. ✅ P2.3 avatar con foto. `SocialUser.avatarSrc` + subida desde la edición de
+   perfil con `compressImage(file, 320, 0.78)` (se recorta en el dispositivo),
+   «Cambiar foto»/«Quitar foto» y persistencia en IndexedDB. `UserAvatar` pinta
+   la foto si existe y la inicial si no.
 
 **Criterio de salida:** el circuito **ruta → entrada → comunidad → ruta** cierra en
-ambos sentidos; es la historia que no pueden copiar Instagram ni Strava.
+ambos sentidos; es la historia que no pueden copiar Instagram ni Strava. ✓ QA:
+`vue-tsc`, 64/64, build OK, navegador sin errores y sin desbordes (390/1440,
+claro y oscuro) — bitácora, preselección de ruta, filtros de feed, respuestas,
+cola de moderación con puerta, fotos en IndexedDB y avatar recargados en el
+navegador.
 
 ---
 

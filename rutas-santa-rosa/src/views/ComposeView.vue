@@ -192,10 +192,19 @@ function setType(next: PostType) {
   error.value = ''
 }
 
-/* Enlace profundo ?proponer=1 («Proponer un lugar» del mapa): abre el
-   compositor en modo hallazgo, la entrada para sugerir algo nuevo. */
+/* Enlaces profundos: ?proponer=1 («Proponer un lugar» del mapa) abre el
+   compositor en modo hallazgo; ?ruta=slug («Publicar sobre esta ruta» de
+   la ficha) preselecciona esa ruta como contexto de la salida. */
 onMounted(() => {
   if (route.query.proponer) setType('hallazgo')
+  const slug = String(route.query.ruta ?? '')
+  if (!slug) return
+  const found = ROUTES.find((item) => item.slug === slug || item.id === slug)
+  if (found) {
+    routeId.value = found.id
+    linkTarget.value = 'ruta'
+    setType('salida')
+  }
 })
 
 function pickPhotos() {

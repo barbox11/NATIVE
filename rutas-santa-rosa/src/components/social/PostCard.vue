@@ -59,7 +59,15 @@ const typeLabel = computed(
       nota: 'Nota de campo',
     })[props.post.type],
 )
-const previewComments = computed(() => props.post.comments.slice(-2))
+const previewComments = computed(() => {
+  const comments = props.post.comments
+  /* La vista previa muestra hilos principales: una respuesta suelta en el
+     feed se lee sin contexto. */
+  const roots = comments.filter((item) => !item.parentId)
+  return (roots.length ? roots : comments).slice(-2)
+})
+
+const replyCount = computed(() => props.post.comments.filter((item) => item.parentId).length)
 const hasLongBody = computed(() => props.post.body.length > 240)
 
 function announce(message: string) {
@@ -322,6 +330,7 @@ async function share() {
       </div>
       <RouterLink :to="href" class="post__allcomments">
         Ver {{ post.comments.length === 1 ? 'el comentario' : `los ${post.comments.length} comentarios` }}
+        <template v-if="replyCount"> · {{ replyCount }} {{ replyCount === 1 ? 'respuesta' : 'respuestas' }}</template>
       </RouterLink>
     </div>
 

@@ -10,6 +10,7 @@ import {
   Gift,
   Mountain,
   PawPrint,
+  ShieldCheck,
   Sparkles,
   Sprout,
   Trees,
@@ -100,6 +101,10 @@ function claim(rank: Rank) {
             Ganar mis primeras huellas
           </RouterLink>
           <RouterLink to="/liga" class="btn btn--ghost">Ver la liga</RouterLink>
+          <RouterLink v-if="social.canModerate" to="/moderacion" class="btn btn--ghost">
+            <ShieldCheck aria-hidden="true" />
+            Revisar la cola
+          </RouterLink>
         </div>
       </div>
 

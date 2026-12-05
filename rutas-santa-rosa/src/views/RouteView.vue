@@ -11,6 +11,7 @@ import {
   Footprints,
   MapPin,
   Mountain,
+  Plus,
   ShieldCheck,
   Share2,
   Star,
@@ -18,6 +19,7 @@ import {
 } from '@lucide/vue'
 import ElevationProfile from '@/components/routes/ElevationProfile.vue'
 import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
+import PostCard from '@/components/social/PostCard.vue'
 import RouteCard from '@/components/routes/RouteCard.vue'
 import RouteMap from '@/components/routes/RouteMap.vue'
 import SiteFooter from '@/components/ui/SiteFooter.vue'
@@ -30,6 +32,7 @@ import { ROUTES, getRoute, routeIndex, routeElevation } from '@/data/routes'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useCuadernoStore } from '@/stores/cuaderno'
 import { useGuidesStore } from '@/stores/guides'
+import { useSocialStore } from '@/stores/social'
 import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatKm, formatNumber } from '@/utils/format'
 
 const current = useRoute()
@@ -54,6 +57,14 @@ const stops = computed(() =>
 const others = computed(() =>
   ROUTES.filter((route) => route.id !== trail.value?.id).slice(0, 3),
 )
+
+/* Bitácora de la ruta: el enlace inverso ruta → entrada que cierra el
+   circuito territorio → comunidad → territorio. */
+const social = useSocialStore()
+const allRoutePosts = computed(() =>
+  trail.value ? social.visiblePostsForRoute(trail.value.id) : [],
+)
+const routePosts = computed(() => allRoutePosts.value.slice(0, 3))
 
 const hoveredStop = ref<number | null>(null)
 const mapBlock = ref<HTMLElement | null>(null)
@@ -493,6 +504,42 @@ watch(
           </div>
         </aside>
       </div>
+
+      <section v-if="trail" class="bitacora" aria-labelledby="bitacora-title">
+        <div class="bitacora__head" v-reveal>
+          <div>
+            <p class="eyebrow">De la comunidad</p>
+            <h2 id="bitacora-title">Bitácora de la ruta</h2>
+          </div>
+          <div class="bitacora__actions">
+            <RouterLink :to="`/publicar?ruta=${trail.slug}`" class="btn btn--primary btn--sm">
+              <Plus aria-hidden="true" />
+              Publicar sobre esta ruta
+            </RouterLink>
+            <RouterLink
+              v-if="allRoutePosts.length > 3"
+              :to="`/comunidad?ruta=${trail.slug}`"
+              class="bitacora__link"
+            >
+              Ver todas ({{ allRoutePosts.length }})
+            </RouterLink>
+          </div>
+        </div>
+
+        <div v-if="routePosts.length" class="bitacora__feed">
+          <PostCard v-for="post in routePosts" :key="post.id" :post="post" />
+        </div>
+
+        <div v-else class="bitacora__empty">
+          <p>
+            Nadie ha contado todavía cómo está este recorrido. Si lo caminaste, la próxima
+            persona agradece el aviso.
+          </p>
+          <RouterLink :to="`/publicar?ruta=${trail.slug}`" class="btn btn--ghost btn--sm">
+            Publicar la primera
+          </RouterLink>
+        </div>
+      </section>
 
       <section class="more">
         <div class="more__head" v-reveal>
@@ -1148,6 +1195,85 @@ watch(
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.04em;
+  color: var(--color-ink-mute);
+}
+
+/* ------------------------------------------------------------------
+   Bitácora de la ruta (comunidad)
+------------------------------------------------------------------ */
+.bitacora {
+  margin-top: clamp(44px, 6vw, 80px);
+  padding-top: clamp(28px, 4vw, 44px);
+  border-top: 1px solid var(--color-line);
+}
+
+.bitacora__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.bitacora__head h2 {
+  margin-top: 10px;
+  font-size: clamp(24px, 2.8vw, 38px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.bitacora__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.bitacora__actions .btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bitacora__link {
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--color-line-strong);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+
+.bitacora__link:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.bitacora__feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bitacora__empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(18px, 2.6vw, 26px);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-card) 70%, transparent);
+}
+
+.bitacora__empty p {
+  max-width: 56ch;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
   color: var(--color-ink-mute);
 }
 

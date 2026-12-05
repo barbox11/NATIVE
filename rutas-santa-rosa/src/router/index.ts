@@ -53,6 +53,12 @@ const router = createRouter({
       meta: { scrollPage: true },
     },
     {
+      path: '/moderacion',
+      name: 'moderacion',
+      component: () => import('@/views/ModerationView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
       path: '/aval',
       name: 'aval',
       component: () => import('@/views/AvalView.vue'),

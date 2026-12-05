@@ -29,6 +29,7 @@ import { ROUTES } from '@/data/routes'
 import { rankFor } from '@/data/ranks'
 import { useSocialStore } from '@/stores/social'
 import { formatNumber } from '@/utils/format'
+import { compressImage } from '@/utils/image'
 import type { SocialUser } from '@/types/social'
 
 const route = useRoute()
@@ -146,6 +147,33 @@ function startEdit() {
   editing.value = true
 }
 
+/* --- Foto de perfil: se comprime a 320 px en cliente (sin subir nada a
+       ningún servidor) y se guarda en IndexedDB con el resto del estado. --- */
+const avatarBusy = ref(false)
+
+async function onAvatarPick(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // permite volver a elegir la misma foto
+  if (!file) return
+
+  avatarBusy.value = true
+  editError.value = ''
+  try {
+    const dataUrl = await compressImage(file, 320, 0.78)
+    const result = social.setAvatar(dataUrl)
+    if (!result.ok) {
+      editError.value = result.error ?? 'No pudimos usar esa imagen.'
+      return
+    }
+    notice.value = 'Foto de perfil actualizada.'
+  } catch (error) {
+    editError.value = error instanceof Error ? error.message : 'No pudimos leer la imagen.'
+  } finally {
+    avatarBusy.value = false
+  }
+}
+
 function save() {
   const result = social.updateProfile({ ...form })
   if (!result.ok) {
@@ -161,6 +189,28 @@ function save() {
 
 function toggleFollow() {
   if (user.value) social.toggleFollow(user.value.id)
+}
+
+/* Denuncia de usuario: mismo motivo-en-un-toque que en las entradas. */
+const reportOpen = ref(false)
+const REPORT_REASONS = [
+  'Spam o publicidad',
+  'Contenido ofensivo',
+  'Perfil falso',
+  'Acoso a la comunidad',
+]
+
+function sendReport(reason: string) {
+  if (!user.value) return
+  const result = social.reportContent('user', user.value.id, reason)
+  reportOpen.value = false
+  if (!result.ok) {
+    notice.value = result.error ?? 'No pudimos enviar el reporte.'
+    return
+  }
+  notice.value = result.already
+    ? 'Ya habías reportado este perfil: está en la cola.'
+    : 'Reporte enviado. Los rangos altos lo revisarán.'
 }
 
 /* Enlace profundo ?editar=1 (botón «Entrar» del mapa): abre el formulario de
@@ -225,7 +275,42 @@ onMounted(() => {
                 {{ social.isFollowing(user.id) ? 'Siguiendo' : 'Seguir' }}
               </button>
               <RouterLink to="/comunidad" class="btn cover__ghost btn--sm">Comunidad</RouterLink>
+              <button
+                type="button"
+                class="btn cover__ghost btn--sm"
+                :aria-expanded="reportOpen"
+                @click="reportOpen = !reportOpen"
+              >
+                Reportar
+              </button>
             </template>
+          </div>
+
+          <div
+            v-if="reportOpen && !isMe"
+            class="cover__report"
+            role="group"
+            aria-label="Motivo de la denuncia"
+          >
+            <p>¿Por qué reportas a @{{ user.handle }}?</p>
+            <div class="cover__report-reasons">
+              <button
+                v-for="reason in REPORT_REASONS"
+                :key="reason"
+                type="button"
+                class="btn btn--ghost btn--sm cover__ghost"
+                @click="sendReport(reason)"
+              >
+                {{ reason }}
+              </button>
+              <button
+                type="button"
+                class="btn btn--sm cover__report-cancel"
+                @click="reportOpen = false"
+              >
+                Cancelar
+              </button>
+            </div>
           </div>
         </div>
 
@@ -268,6 +353,26 @@ onMounted(() => {
             Editar perfil
           </h2>
           <span class="edit__hint">Se guarda en este dispositivo</span>
+        </div>
+
+        <div class="edit__avatar">
+          <UserAvatar :user="social.me" :size="64" />
+          <div class="edit__avatar-actions">
+            <label class="btn btn--ghost btn--sm" :class="{ 'is-busy': avatarBusy }">
+              <Camera aria-hidden="true" />
+              {{ avatarBusy ? 'Procesando…' : social.me.avatarSrc ? 'Cambiar foto' : 'Subir foto' }}
+              <input type="file" accept="image/*" class="sr-only" @change="onAvatarPick" />
+            </label>
+            <button
+              v-if="social.me.avatarSrc"
+              type="button"
+              class="edit__avatar-remove"
+              @click="social.removeAvatar(); notice = 'Foto eliminada.'"
+            >
+              Quitar foto
+            </button>
+            <p class="s-hint">Se recorta a 320 px en tu dispositivo. No sale de aquí.</p>
+          </div>
         </div>
 
         <div class="edit__grid">
@@ -614,6 +719,39 @@ onMounted(() => {
   background: rgba(255, 254, 254, 0.08);
 }
 
+.cover__report {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 254, 254, 0.22);
+  border-radius: 14px;
+  background: rgba(255, 254, 254, 0.07);
+}
+
+.cover__report p {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 254, 254, 0.75);
+}
+
+.cover__report-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cover__report-cancel {
+  border-color: rgba(255, 254, 254, 0.3);
+  background: rgba(255, 254, 254, 0.14);
+  color: var(--color-on-dark);
+}
+
 .passport {
   position: relative;
   flex: none;
@@ -745,6 +883,56 @@ onMounted(() => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.edit__avatar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-paper);
+}
+
+.edit__avatar-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.edit__avatar-actions .btn {
+  cursor: pointer;
+}
+
+.edit__avatar-actions .btn.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.edit__avatar-actions .s-hint {
+  margin: 0;
+}
+
+.edit__avatar-remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.edit__avatar-remove:hover {
+  color: var(--color-amber-ink);
 }
 
 .edit__handle {

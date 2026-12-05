@@ -12,6 +12,7 @@ import {
   SEED_USERS,
 } from '@/data/social'
 import { scorePost } from '@/lib/points'
+import { getAllPhotos, putPhotos, clearPhotos, deletePhoto } from '@/lib/photos-db'
 import {
   isToday,
   isWithinDays,
@@ -23,6 +24,8 @@ import type {
   AddPostResult,
   Challenge,
   FeedFilter,
+  ModerationKind,
+  ModerationReport,
   NewPostInput,
   Post,
   ProfilePatch,
@@ -52,6 +55,8 @@ interface SocialState {
   claimedRewards: string[]
   /** true tras completar (o saltar) la bienvenida de 3 pasos. */
   onboarded: boolean
+  /** Cola de moderación: denuncias de entradas y usuarios. */
+  moderation: ModerationReport[]
 }
 
 export interface UsefulResult {
@@ -76,6 +81,7 @@ function emptyState(): SocialState {
     notifications: clone(SEED_NOTIFICATIONS),
     claimedRewards: [],
     onboarded: false,
+    moderation: [],
   }
 }
 
@@ -92,6 +98,7 @@ function normalizeUsers(raw: unknown): SocialUser[] {
           : (user.weeklyHuellas ?? 0),
       followers: typeof user.followers === 'number' ? user.followers : 0,
       stats: user.stats ?? { outings: 0, distanceKm: 0, elevationGainM: 0 },
+      avatarSrc: typeof user.avatarSrc === 'string' ? user.avatarSrc : undefined,
     } as SocialUser
   })
 
@@ -126,6 +133,7 @@ function normalizePosts(raw: unknown): Post[] {
       tags: Array.isArray(post.tags) ? post.tags : [],
       verified: Boolean(post.verified),
       visibility: post.visibility === 'seguidores' ? 'seguidores' : 'publico',
+      hidden: post.hidden === true,
     } as Post
   })
 }
@@ -151,6 +159,14 @@ function normalizeNotifications(raw: unknown): SocialNotification[] {
           ? 'useful'
           : (notification.kind ?? 'post'),
     } as unknown as SocialNotification
+  })
+}
+
+function normalizeModeration(raw: unknown): ModerationReport[] {
+  if (!Array.isArray(raw)) return []
+  return raw.filter((item): item is ModerationReport => {
+    const report = item as ModerationReport
+    return Boolean(report && report.id && report.targetId && report.status)
   })
 }
 
@@ -186,6 +202,7 @@ function migrateLegacy(parsed: Partial<SocialState> & Record<string, unknown>): 
       ? (parsed.claimedRewards as string[])
       : [],
     onboarded: parsed.onboarded === true,
+    moderation: normalizeModeration(parsed.moderation),
   })
 }
 
@@ -216,6 +233,7 @@ function readStorage(): SocialState {
         ? (parsed.claimedRewards as string[])
         : [],
       onboarded: parsed.onboarded === true,
+      moderation: normalizeModeration(parsed.moderation),
     })
   } catch {
     return emptyState()
@@ -242,6 +260,9 @@ function sanitizeHandle(value: string): string {
 export const useSocialStore = defineStore('social', () => {
   const state = ref<SocialState>(readStorage())
   const feedFilter = ref<FeedFilter>('parati')
+  /* Ámbito territorial del feed: cuando llegas desde una ruta o un lugar,
+     el feed se cierra a ese territorio y puede volver a la vista general. */
+  const feedScope = ref<{ kind: 'ruta' | 'lugar'; id: string } | null>(null)
   /** Rango recién alcanzado: alimenta la tarjeta de ascenso. */
   const rankUpNotice = ref<Rank | null>(null)
   /** Se enciende cuando el navegador ya no acepta más datos (cuota llena). */
@@ -249,16 +270,83 @@ export const useSocialStore = defineStore('social', () => {
 
   let saveTimer = 0
 
+  /* Las fotos (de entradas y avatares) viven en IndexedDB; en localStorage
+     solo queda el texto. Así la cuota deja de llenarse con base64 y las
+     imágenes no se pierden al recargar. Solo se apagan las fotos que ya
+     están escritas allí: si IndexedDB falla, la foto viaja en el estado
+     como antes. Sin IndexedDB se conserva el comportamiento anterior. */
+  const photosInIdb = typeof indexedDB !== 'undefined'
+  /** Ids de fotos confirmadas en IndexedDB: las únicas que no viajan en JSON. */
+  const persistedPhotos = new Set<string>()
+
+  function photoEntries(): Array<{ id: string; src: string }> {
+    const entries: Array<{ id: string; src: string }> = []
+    for (const post of state.value.posts) {
+      for (const photo of post.photos) {
+        if (photo.src) entries.push({ id: photo.id, src: photo.src })
+      }
+    }
+    for (const user of state.value.users) {
+      if (user.avatarSrc) entries.push({ id: `avatar:${user.id}`, src: user.avatarSrc })
+    }
+    return entries
+  }
+
+  /** Estado sin las fotos que IndexedDB ya guardó: lo que cabe en localStorage. */
+  function textOnly() {
+    return {
+      ...state.value,
+      posts: state.value.posts.map((post) => ({
+        ...post,
+        photos: post.photos.map((photo) =>
+          persistedPhotos.has(photo.id) ? { ...photo, src: undefined } : photo,
+        ),
+      })),
+      users: state.value.users.map((user) =>
+        user.avatarSrc && persistedPhotos.has(`avatar:${user.id}`)
+          ? { ...user, avatarSrc: undefined }
+          : user,
+      ),
+    }
+  }
+
+  function writeText() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(textOnly()))
+      storageFull.value = false
+    } catch {
+      // Si ni el texto cabe, la sesión sigue funcionando en memoria.
+      storageFull.value = true
+    }
+  }
+
   function persist() {
     if (typeof window === 'undefined') return
+
+    if (photosInIdb) {
+      const pending = photoEntries().filter((entry) => !persistedPhotos.has(entry.id))
+      writeText()
+      if (pending.length) {
+        void putPhotos(pending)
+          .then((ids) => {
+            if (!ids.length) return
+            for (const id of ids) persistedPhotos.add(id)
+            writeText() // esas fotos ya no necesitan viajar en el JSON
+          })
+          .catch(() => {
+            // IndexedDB no respondió: las fotos siguen en el estado y en JSON.
+          })
+      }
+      return
+    }
+
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.value))
       storageFull.value = false
       return
     } catch {
       // La cuota se llena sobre todo con las fotos en base64. Se reintenta sin
-      // ellas para no perder el texto ni las huellas; las fotos quedan solo en
-      // memoria hasta que exista almacenamiento real.
+      // ellas para no perder el texto ni las huellas.
     }
 
     try {
@@ -272,6 +360,35 @@ export const useSocialStore = defineStore('social', () => {
     }
     storageFull.value = true
   }
+
+  /** Devuelve a las fotos su `src` desde IndexedDB tras cargar el estado. */
+  async function hydratePhotos() {
+    if (!photosInIdb) return
+    const stored = await getAllPhotos()
+    for (const id of stored.keys()) persistedPhotos.add(id)
+    if (!stored.size) return
+
+    let changed = false
+    for (const post of state.value.posts) {
+      for (const photo of post.photos) {
+        if (!photo.src && stored.has(photo.id)) {
+          photo.src = stored.get(photo.id)
+          changed = true
+        }
+      }
+    }
+    for (const user of state.value.users) {
+      const key = `avatar:${user.id}`
+      if (!user.avatarSrc && stored.has(key)) {
+        user.avatarSrc = stored.get(key)
+        changed = true
+      }
+    }
+    /* Solo se repara lo que faltaba: si no cambió nada no se reescribe nada. */
+    if (changed) void persist()
+  }
+
+  void hydratePhotos()
 
   watch(
     state,
@@ -299,16 +416,49 @@ export const useSocialStore = defineStore('social', () => {
   const sortedByRecent = (posts: Post[]) =>
     [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
 
+  /* Visibilidad: una entrada "para seguidores" solo se muestra si es mía o
+     de quien sigo. Sin este filtro, la opción del compositor promete una
+     privacidad que no cumple. Las ocultadas por moderación no aparecen en
+     ninguna lista pública: solo quedan su ficha y el aviso a quien la mira. */
+  const isVisiblePost = (post: Post) =>
+    !post.hidden &&
+    (post.visibility !== 'seguidores' ||
+      post.authorId === CURRENT_USER_ID ||
+      state.value.following.includes(post.authorId))
+
+  /** Entradas visibles de una ruta: alimenta la bitácora de la ficha. */
+  function visiblePostsForRoute(routeId: string): Post[] {
+    return sortedByRecent(
+      state.value.posts.filter((post) => post.routeId === routeId && isVisiblePost(post)),
+    )
+  }
+
+  /** Entradas visibles de un lugar: el contador de la ficha del lugar. */
+  function visiblePostsForPlace(placeId: string): number {
+    return state.value.posts.filter(
+      (post) => post.placeId === placeId && isVisiblePost(post),
+    ).length
+  }
+
+  function setFeedScope(kind: 'ruta' | 'lugar', id: string) {
+    feedScope.value = { kind, id }
+  }
+
+  function clearFeedScope() {
+    feedScope.value = null
+  }
+
   const feedPosts = computed<Post[]>(() => {
     /* Visibilidad: una entrada "para seguidores" solo se muestra en el feed si
        es mía o de quien sigo. Sin este filtro, la opción del compositor
        promete una privacidad que no cumple. */
-    let list = state.value.posts.filter(
-      (post) =>
-        post.visibility !== 'seguidores' ||
-        post.authorId === CURRENT_USER_ID ||
-        state.value.following.includes(post.authorId),
-    )
+    let list = state.value.posts.filter(isVisiblePost)
+
+    if (feedScope.value?.kind === 'ruta') {
+      list = list.filter((post) => post.routeId === feedScope.value?.id)
+    } else if (feedScope.value?.kind === 'lugar') {
+      list = list.filter((post) => post.placeId === feedScope.value?.id)
+    }
 
     if (feedFilter.value === 'siguiendo') {
       list = list.filter(
@@ -338,12 +488,18 @@ export const useSocialStore = defineStore('social', () => {
   })
 
   const myPosts = computed<Post[]>(() =>
-    sortedByRecent(state.value.posts.filter((post) => post.authorId === CURRENT_USER_ID)),
+    sortedByRecent(
+      state.value.posts.filter(
+        (post) => post.authorId === CURRENT_USER_ID && !post.hidden,
+      ),
+    ),
   )
 
   const savedPosts = computed<Post[]>(() =>
     sortedByRecent(
-      state.value.posts.filter((post) => post.savedBy.includes(CURRENT_USER_ID)),
+      state.value.posts.filter(
+        (post) => post.savedBy.includes(CURRENT_USER_ID) && !post.hidden,
+      ),
     ),
   )
 
@@ -645,11 +801,18 @@ export const useSocialStore = defineStore('social', () => {
     rankUpNotice.value = null
   }
 
-  function addComment(postId: string, body: string): number {
+  function addComment(postId: string, body: string, parentId?: string): number {
     const post = postById(postId)
     if (!post) return 0
     const text = body.trim().slice(0, 500)
     if (text.length < 2) return 0
+
+    /* Respuestas de un nivel: si el padre ya es una respuesta, se cuelga
+       del hilo principal para que la conversación no se anide sin fin. */
+    let parent = parentId ? post.comments.find((item) => item.id === parentId) : undefined
+    if (parent?.parentId) {
+      parent = post.comments.find((item) => item.id === parent?.parentId)
+    }
 
     const beforeCount = commentsThisWeek.value
     post.comments.push({
@@ -657,6 +820,7 @@ export const useSocialStore = defineStore('social', () => {
       authorId: CURRENT_USER_ID,
       body: text,
       createdAt: new Date().toISOString(),
+      ...(parent ? { parentId: parent.id } : {}),
     })
 
     let gained = 0
@@ -672,6 +836,24 @@ export const useSocialStore = defineStore('social', () => {
       }
     }
     return gained
+  }
+
+  /**
+   * Borra un comentario propio. Las respuestas ajenas que colgaban de él
+   * no se pierden: suben al hilo principal en lugar de desaparecer.
+   */
+  function deleteComment(postId: string, commentId: string): boolean {
+    const post = postById(postId)
+    if (!post) return false
+    const index = post.comments.findIndex((item) => item.id === commentId)
+    if (index < 0) return false
+    if (post.comments[index].authorId !== CURRENT_USER_ID) return false
+
+    post.comments.splice(index, 1)
+    for (const reply of post.comments) {
+      if (reply.parentId === commentId) reply.parentId = undefined
+    }
+    return true
   }
 
   function addPost(input: NewPostInput): AddPostResult {
@@ -809,6 +991,32 @@ export const useSocialStore = defineStore('social', () => {
     return { ok: true }
   }
 
+  /**
+   * Foto de perfil: ya viene comprimida (320 px). Se guarda también en
+   * IndexedDB vía persist, así que sobrevive a recargar la página.
+   */
+  function setAvatar(dataUrl: string): { ok: boolean; error?: string } {
+    if (!dataUrl.startsWith('data:image/')) {
+      return { ok: false, error: 'Ese archivo no es una imagen.' }
+    }
+    /* 400 KB es un techo generoso para 320 px en JPEG: si pasa, algo salió
+       mal en la compresión y no tiene sentido guardarlo. */
+    if (dataUrl.length > 400_000) {
+      return { ok: false, error: 'La imagen pesa demasiado. Prueba con otra.' }
+    }
+    me.value.avatarSrc = dataUrl
+    /* La clave de IndexedDB es la misma: hay que reescribirla con la foto
+       nueva (si no, seguiría llegando la anterior al recargar). */
+    persistedPhotos.delete(`avatar:${CURRENT_USER_ID}`)
+    return { ok: true }
+  }
+
+  function removeAvatar() {
+    delete me.value.avatarSrc
+    if (photosInIdb) void deletePhoto(`avatar:${CURRENT_USER_ID}`)
+    persistedPhotos.delete(`avatar:${CURRENT_USER_ID}`)
+  }
+
   function updatePost(
     id: string,
     patch: { title: string; body: string; tags: string; visibility: 'publico' | 'seguidores' },
@@ -855,6 +1063,114 @@ export const useSocialStore = defineStore('social', () => {
       text: `Tu entrada “${post.title}” se borró del cuaderno.`,
       href: '/comunidad',
     })
+    return true
+  }
+
+  /* ---------------- Moderación ----------------
+     Cola cooperativa: cualquiera puede denunciar, solo revisan los rangos
+     altos (índice ≥ 2, la misma barrera que desbloquea más fotos). Todo
+     queda registrado con estado, sin borrados silenciosos. */
+
+  const canModerate = computed(() => myRank.value.index >= 2)
+
+  const moderationQueue = computed<ModerationReport[]>(() =>
+    [...state.value.moderation].sort(
+      (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt),
+    ),
+  )
+
+  function reportContent(
+    kind: ModerationKind,
+    targetId: string,
+    reason: string,
+  ): { ok: boolean; already?: boolean; error?: string } {
+    const text = reason.trim().slice(0, 120)
+    if (text.length < 3) return { ok: false, error: 'Escribe un motivo.' }
+
+    let targetLabel = targetId
+    if (kind === 'post') {
+      const post = postById(targetId)
+      if (!post) return { ok: false, error: 'La entrada ya no existe.' }
+      if (post.authorId === CURRENT_USER_ID) {
+        return { ok: false, error: 'No puedes denunciar tu propia entrada.' }
+      }
+      targetLabel = post.title
+    } else {
+      const user = state.value.users.find((item) => item.id === targetId)
+      if (!user) return { ok: false, error: 'Ese usuario no existe.' }
+      if (user.id === CURRENT_USER_ID) {
+        return { ok: false, error: 'No puedes denunciar tu propio perfil.' }
+      }
+      targetLabel = `@${user.handle}`
+    }
+
+    const already = state.value.moderation.find(
+      (report) =>
+        report.targetId === targetId &&
+        report.reporterId === CURRENT_USER_ID &&
+        report.status !== 'descartado',
+    )
+    if (already) return { ok: true, already: true }
+
+    state.value.moderation.unshift({
+      id: uid('m'),
+      kind,
+      targetId,
+      targetLabel,
+      reason: text,
+      reporterId: CURRENT_USER_ID,
+      createdAt: new Date().toISOString(),
+      status: 'pendiente',
+    })
+
+    pushNotification({
+      kind: 'post',
+      text: canModerate.value
+        ? `Reporte enviado sobre “${targetLabel}”. Puedes revisar la cola.`
+        : `Reporte enviado sobre “${targetLabel}”. Los rangos altos lo revisarán.`,
+      href: canModerate.value ? '/moderacion' : '/rangos',
+    })
+    return { ok: true }
+  }
+
+  function moderateReport(
+    reportId: string,
+    action: 'ocultar' | 'descartar' | 'restaurar',
+  ): boolean {
+    if (!canModerate.value) return false
+    const report = state.value.moderation.find((item) => item.id === reportId)
+    if (!report) return false
+    /* Una entrada oculta solo vuelve con «Restaurar»: «Descartar» no puede
+       dejar el post sin aclarar. */
+    if (action === 'descartar' && report.status === 'oculto') return false
+
+    if (report.kind !== 'post') {
+      if (action !== 'descartar') return false
+      report.status = 'descartado'
+      return true
+    }
+
+    const post = postById(report.targetId)
+    if (action === 'ocultar') {
+      if (post && !post.hidden) {
+        post.hidden = true
+        pushNotification({
+          kind: 'post',
+          text: `Tu entrada “${post.title}” fue oculta por moderación. Los rangos altos la revisaron.`,
+          href: post ? `/comunidad/${post.id}` : '/comunidad',
+        })
+      }
+      report.status = 'oculto'
+      return true
+    }
+
+    if (action === 'restaurar') {
+      if (post) post.hidden = false
+      report.status = 'descartado'
+      return true
+    }
+
+    report.status = 'descartado'
     return true
   }
 
@@ -936,6 +1252,10 @@ export const useSocialStore = defineStore('social', () => {
   function resetDemo() {
     state.value = emptyState()
     feedFilter.value = 'parati'
+    feedScope.value = null
+    persistedPhotos.clear()
+    /* Las fotos del demo anterior no sirven para nada: liberar el almacén. */
+    if (photosInIdb) void clearPhotos()
     persist()
   }
 
@@ -960,6 +1280,11 @@ export const useSocialStore = defineStore('social', () => {
   return {
     state,
     feedFilter,
+    feedScope,
+    setFeedScope,
+    clearFeedScope,
+    visiblePostsForRoute,
+    visiblePostsForPlace,
     onboarded,
     rankUpNotice,
     storageFull,
@@ -992,12 +1317,19 @@ export const useSocialStore = defineStore('social', () => {
     isSaved,
     toggleSave,
     addComment,
+    deleteComment,
     addPost,
     updatePost,
     deletePost,
     completeOnboarding,
     chooseFavoriteRoute,
+    canModerate,
+    moderationQueue,
+    reportContent,
+    moderateReport,
     updateProfile,
+    setAvatar,
+    removeAvatar,
     claimChallenge,
     claimReward,
     markNotificationRead,

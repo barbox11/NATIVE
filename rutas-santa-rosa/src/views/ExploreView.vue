@@ -16,6 +16,7 @@ import { useGeolocation } from '@/composables/useGeolocation'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useToast } from '@/composables/useToast'
 import { useExploreStore } from '@/stores/explore'
+import { useSocialStore } from '@/stores/social'
 import { ROUTES } from '@/data/routes'
 import type { MapReadout } from '@/types'
 
@@ -26,6 +27,7 @@ usePageMeta(() => ({
 }))
 
 const explore = useExploreStore()
+const social = useSocialStore()
 const route = useRoute()
 const router = useRouter()
 const {
@@ -444,6 +446,7 @@ function onViewportChange(event: MediaQueryListEvent) {
             :saved="savedIds.has(selected.id)"
             :distance-km="explore.distanceOf(selected)"
             :route="selectedRoute"
+            :entries="social.visiblePostsForPlace(selected.id)"
             @close="explore.select(null)"
             @save="handleSave"
             @share="sharePlace"

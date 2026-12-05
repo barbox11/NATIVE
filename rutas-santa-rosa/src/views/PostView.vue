@@ -7,6 +7,8 @@ import {
   BadgeCheck,
   Bookmark,
   CircleCheck,
+  EyeOff,
+  Flag,
   Lightbulb,
   MapPin,
   MessageCircle,
@@ -37,7 +39,7 @@ import { ROUTES } from '@/data/routes'
 import { useSocialStore } from '@/stores/social'
 import { formatDecimal, formatDuration, formatNumber } from '@/utils/format'
 import { timeAgo } from '@/utils/time'
-import type { Post } from '@/types/social'
+import type { Post, PostComment } from '@/types/social'
 
 const route = useRoute()
 const router = useRouter()
@@ -95,6 +97,103 @@ const typeLabel = computed(
 const commentLength = computed(() => draft.value.trim().length)
 const canComment = computed(() => commentLength.value >= 2)
 const isMine = computed(() => post.value?.authorId === social.me.id)
+
+/* --- Denuncia: motivo en un toque, sin formularios largos. --- */
+const reportOpen = ref(false)
+const REPORT_REASONS = [
+  'Spam o publicidad',
+  'Contenido ofensivo',
+  'Información falsa',
+  'No aporta al territorio',
+]
+
+function sendReport(reason: string) {
+  if (!post.value) return
+  const result = social.reportContent('post', post.value.id, reason)
+  reportOpen.value = false
+  if (!result.ok) {
+    announce(result.error ?? 'No pudimos enviar el reporte.')
+    return
+  }
+  announce(
+    result.already
+      ? 'Ya habías reportado esta entrada: está en la cola.'
+      : 'Reporte enviado. Gracias por cuidar la comunidad.',
+  )
+}
+
+/* --- Conversación de segunda generación: hilos de un nivel, orden y
+       borrado de lo propio. --- */
+const commentSort = ref<'recientes' | 'mejores'>('recientes')
+const replyTo = ref<{ id: string; name: string } | null>(null)
+const replyDraft = ref('')
+const armedComment = ref('')
+
+function rootCommentsOf(current: Post) {
+  const ids = new Set(current.comments.map((item) => item.id))
+  return current.comments.filter((item) => !item.parentId || !ids.has(item.parentId))
+}
+
+function repliesOf(current: Post, rootId: string) {
+  return current.comments
+    .filter((item) => item.parentId === rootId)
+    .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
+}
+
+const sortedRoots = computed<PostComment[]>(() => {
+  const current = post.value
+  if (!current) return []
+  const byRecency = (a: PostComment, b: PostComment) =>
+    +new Date(b.createdAt) - +new Date(a.createdAt)
+  const roots = rootCommentsOf(current)
+  if (commentSort.value === 'recientes') return [...roots].sort(byRecency)
+  /* «Mejores»: los hilos que más gente ha retomado, y a igualdad, lo más
+     reciente. Sin mecanismos ocultos: solo se cuenta conversación. */
+  return [...roots].sort(
+    (a, b) => repliesOf(current, b.id).length - repliesOf(current, a.id).length ||
+      byRecency(a, b),
+  )
+})
+
+function startReply(comment: PostComment) {
+  const current = post.value
+  if (!current) return
+  const ids = new Set(current.comments.map((item) => item.id))
+  /* Responder a una respuesta se cuelga del hilo principal (un nivel). */
+  const rootId = comment.parentId && ids.has(comment.parentId) ? comment.parentId : comment.id
+  replyTo.value = { id: rootId, name: social.userById(comment.authorId).name }
+  replyDraft.value = ''
+  armedComment.value = ''
+}
+
+function cancelReply() {
+  replyTo.value = null
+  replyDraft.value = ''
+}
+
+function submitReply() {
+  const current = post.value
+  const target = replyTo.value
+  if (!current || !target || replyDraft.value.trim().length < 2) return
+  social.addComment(current.id, replyDraft.value, target.id)
+  replyDraft.value = ''
+  replyTo.value = null
+  announce('Respuesta publicada.')
+}
+
+function onDeleteComment(comment: PostComment) {
+  if (!post.value) return
+  if (armedComment.value !== comment.id) {
+    armedComment.value = comment.id
+    announce('Esta acción no se puede deshacer. Pulsa otra vez para borrar.')
+    window.setTimeout(() => {
+      if (armedComment.value === comment.id) armedComment.value = ''
+    }, 4000)
+    return
+  }
+  armedComment.value = ''
+  if (social.deleteComment(post.value.id, comment.id)) announce('Comentario borrado.')
+}
 
 /* Cara al grafo: quién marcó la entrada como útil. */
 const usefulWho = computed(() => {
@@ -264,6 +363,14 @@ function submitComment() {
     </div>
 
     <article v-else class="entry">
+        <p v-if="post.hidden" class="entry__hidden" role="status">
+          <EyeOff aria-hidden="true" />
+          <span>
+            Esta entrada está <strong>oculta por moderación</strong> y no aparece en los
+            feeds. <template v-if="isMine">Los rangos altos revisaron la denuncia.</template>
+          </span>
+        </p>
+
         <header class="entry__head">
           <div class="entry__author">
             <RouterLink :to="`/perfil/${author.handle}`" class="entry__avatar">
@@ -414,6 +521,39 @@ function submitComment() {
                 {{ confirmDelete ? '¿Seguro? Borrar' : 'Borrar' }}
               </button>
             </template>
+            <button
+              v-else-if="!editing"
+              type="button"
+              class="act"
+              :aria-expanded="reportOpen"
+              @click="reportOpen = !reportOpen"
+            >
+              <Flag aria-hidden="true" />
+              Reportar
+            </button>
+          </div>
+
+          <div
+            v-if="reportOpen && !isMine"
+            class="entry__report"
+            role="group"
+            aria-label="Motivo de la denuncia"
+          >
+            <p class="entry__report-kicker">¿Por qué la reportas?</p>
+            <div class="entry__report-reasons">
+              <button
+                v-for="reason in REPORT_REASONS"
+                :key="reason"
+                type="button"
+                class="btn btn--ghost btn--sm"
+                @click="sendReport(reason)"
+              >
+                {{ reason }}
+              </button>
+            </div>
+            <button type="button" class="entry__report-cancel" @click="reportOpen = false">
+              Cancelar
+            </button>
           </div>
 
           <form v-if="editing" class="entry__edit" @submit.prevent="saveEdit">
@@ -519,12 +659,30 @@ function submitComment() {
           <header class="comments__head">
             <h2 id="comments-title">Conversación</h2>
             <span>{{ post.comments.length }}</span>
+            <div class="comments__sort" role="group" aria-label="Ordenar la conversación">
+              <button
+                type="button"
+                :aria-pressed="commentSort === 'recientes'"
+                :class="{ 'is-active': commentSort === 'recientes' }"
+                @click="commentSort = 'recientes'"
+              >
+                Recientes
+              </button>
+              <button
+                type="button"
+                :aria-pressed="commentSort === 'mejores'"
+                :class="{ 'is-active': commentSort === 'mejores' }"
+                @click="commentSort = 'mejores'"
+              >
+                Mejores
+              </button>
+            </div>
           </header>
 
           <ul v-if="post.comments.length" class="comments__list">
-            <li v-for="comment in post.comments" :key="comment.id">
+            <li v-for="comment in sortedRoots" :key="comment.id" class="comments__item">
               <UserAvatar :user="social.userById(comment.authorId)" :size="32" />
-              <div>
+              <div class="comments__thread">
                 <p class="comments__meta">
                   <RouterLink :to="`/perfil/${social.userById(comment.authorId).handle}`">
                     {{ social.userById(comment.authorId).name }}
@@ -532,6 +690,79 @@ function submitComment() {
                   <time :datetime="comment.createdAt">{{ timeAgo(comment.createdAt) }}</time>
                 </p>
                 <p class="comments__body">{{ comment.body }}</p>
+
+                <div class="comments__actions">
+                  <button type="button" @click="startReply(comment)">Responder</button>
+                  <button
+                    v-if="comment.authorId === social.me.id"
+                    type="button"
+                    class="comments__danger"
+                    :class="{ 'is-armed': armedComment === comment.id }"
+                    @click="onDeleteComment(comment)"
+                  >
+                    {{ armedComment === comment.id ? '¿Seguro? Borrar' : 'Borrar' }}
+                  </button>
+                </div>
+
+                <form
+                  v-if="replyTo?.id === comment.id"
+                  class="comments__reply"
+                  @submit.prevent="submitReply"
+                >
+                  <label class="sr-only" :for="`reply-${comment.id}`">
+                    Responder a {{ replyTo.name }}
+                  </label>
+                  <textarea
+                    :id="`reply-${comment.id}`"
+                    v-model="replyDraft"
+                    class="s-textarea"
+                    rows="2"
+                    maxlength="500"
+                    :placeholder="`Respondiendo a ${replyTo.name}…`"
+                  />
+                  <div class="comments__foot">
+                    <span class="s-hint">{{ replyDraft.trim().length }}/500</span>
+                    <span class="comments__reply-btns">
+                      <button type="button" class="btn btn--sm comments__cancel" @click="cancelReply">
+                        Cancelar
+                      </button>
+                      <button
+                        type="submit"
+                        class="btn btn--primary btn--sm"
+                        :disabled="replyDraft.trim().length < 2"
+                      >
+                        Responder
+                      </button>
+                    </span>
+                  </div>
+                </form>
+
+                <ul v-if="repliesOf(post, comment.id).length" class="comments__replies">
+                  <li v-for="reply in repliesOf(post, comment.id)" :key="reply.id">
+                    <UserAvatar :user="social.userById(reply.authorId)" :size="26" />
+                    <div class="comments__thread">
+                      <p class="comments__meta">
+                        <RouterLink :to="`/perfil/${social.userById(reply.authorId).handle}`">
+                          {{ social.userById(reply.authorId).name }}
+                        </RouterLink>
+                        <time :datetime="reply.createdAt">{{ timeAgo(reply.createdAt) }}</time>
+                      </p>
+                      <p class="comments__body">{{ reply.body }}</p>
+                      <div class="comments__actions">
+                        <button type="button" @click="startReply(reply)">Responder</button>
+                        <button
+                          v-if="reply.authorId === social.me.id"
+                          type="button"
+                          class="comments__danger"
+                          :class="{ 'is-armed': armedComment === reply.id }"
+                          @click="onDeleteComment(reply)"
+                        >
+                          {{ armedComment === reply.id ? '¿Seguro? Borrar' : 'Borrar' }}
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
               </div>
             </li>
           </ul>
@@ -1121,6 +1352,65 @@ function submitComment() {
   color: var(--color-ink);
 }
 
+.entry__hidden {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 13px;
+  border: 1px solid color-mix(in srgb, var(--color-amber) 40%, transparent);
+  border-radius: 12px;
+  background: var(--color-amber-soft);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-amber-ink);
+}
+
+.entry__hidden svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.entry__hidden strong {
+  font-weight: 700;
+}
+
+.entry__report {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-paper);
+}
+
+.entry__report-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.entry__report-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.entry__report-cancel {
+  align-self: flex-start;
+  border: 1px solid var(--color-line-strong);
+  background: transparent;
+  color: var(--color-ink);
+}
+
 .entry__useful-who {
   display: flex;
   align-items: center;
@@ -1334,6 +1624,124 @@ function submitComment() {
   display: flex;
   align-items: flex-start;
   gap: 9px;
+}
+
+.comments__thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.comments__sort {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-paper-2);
+}
+
+.comments__sort button {
+  height: 22px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+  cursor: pointer;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease;
+}
+
+.comments__sort button:hover {
+  color: var(--color-ink);
+}
+
+.comments__sort button.is-active {
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: 0 2px 6px -2px rgba(35, 35, 35, 0.2);
+}
+
+.comments__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.comments__actions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.comments__actions button:hover {
+  color: var(--color-ink);
+}
+
+.comments__actions .comments__danger.is-armed {
+  color: var(--color-amber);
+}
+
+.comments__replies {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 2px;
+  padding: 10px 0 0 12px;
+  border-left: 2px solid var(--color-line);
+  list-style: none;
+}
+
+.comments__replies li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.comments__reply {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-paper);
+}
+
+.comments__reply .s-textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.comments__reply-btns {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.comments__cancel {
+  border: 1px solid var(--color-line-strong);
+  background: transparent;
+  color: var(--color-ink);
 }
 
 .comments__meta {

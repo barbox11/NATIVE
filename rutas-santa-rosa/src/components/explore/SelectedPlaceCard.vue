@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Bookmark,
   Clock,
+  MessageCircle,
   Mountain,
   Navigation,
   Route as RouteIcon,
@@ -23,6 +24,8 @@ const props = defineProps<{
   distanceKm: number
   /** Ruta completa a la que pertenece el lugar, si forma parte de una. */
   route?: { slug: string; name: string; stops: number }
+  /** Entradas de la comunidad registradas en este lugar. */
+  entries?: number
 }>()
 
 const emit = defineEmits<{
@@ -94,6 +97,15 @@ const number = computed(() => String(props.index).padStart(2, '0'))
           Ver recorrido
           <ArrowUpRight aria-hidden="true" />
         </span>
+      </RouterLink>
+
+      <RouterLink :to="`/comunidad?lugar=${place.id}`" class="spot__entries">
+        <MessageCircle aria-hidden="true" />
+        <span>
+          {{ entries ?? 0 }}
+          {{ (entries ?? 0) === 1 ? 'entrada aquí' : 'entradas aquí' }}
+        </span>
+        <ArrowUpRight aria-hidden="true" />
       </RouterLink>
 
       <div class="spot__actions">
@@ -412,6 +424,44 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   align-items: center;
   gap: 6px;
   margin-top: 4px;
+}
+
+.spot__entries {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px dashed color-mix(in srgb, var(--color-river) 42%, var(--color-line));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--color-river) 6%, transparent);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.spot__entries:hover {
+  border-color: var(--color-river);
+  color: var(--color-river);
+}
+
+.spot__entries svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--color-river);
+}
+
+.spot__entries svg:last-child {
+  margin-left: auto;
 }
 
 .spot__cta {

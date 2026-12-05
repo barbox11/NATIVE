@@ -44,6 +44,8 @@ export interface SocialUser {
   }
   /** Ruta elegida en la bienvenida (paso 2 del onboarding). */
   favoriteRouteId?: string
+  /** Foto de perfil comprimida; sin ella se dibuja la inicial. */
+  avatarSrc?: string
 }
 
 export interface PostPhoto {
@@ -59,6 +61,8 @@ export interface PostComment {
   authorId: string
   body: string
   createdAt: string
+  /** Respuesta a otro comentario (un solo nivel; vacío = hilo principal). */
+  parentId?: string
 }
 
 export interface PostStats {
@@ -104,6 +108,8 @@ export interface Post {
   tags: string[]
   verified: boolean
   visibility: 'publico' | 'seguidores'
+  /** Retirada del feed por moderación: el autor y los rangos altos la ven. */
+  hidden?: boolean
 }
 
 export interface Challenge {
@@ -126,6 +132,22 @@ export interface SocialNotification {
   href?: string
   createdAt: string
   read: boolean
+}
+
+export type ModerationKind = 'post' | 'user'
+export type ModerationStatus = 'pendiente' | 'oculto' | 'descartado'
+
+/** Denuncia de una entrada o un usuario: materia de la cola de moderación. */
+export interface ModerationReport {
+  id: string
+  kind: ModerationKind
+  targetId: string
+  /** Copia del título o usuario denunciado: la cola se lee sin ir a buscarlo. */
+  targetLabel: string
+  reason: string
+  reporterId: string
+  createdAt: string
+  status: ModerationStatus
 }
 
 export interface NewPostInput {

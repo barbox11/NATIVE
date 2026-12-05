@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ArrowUpRight, Compass, Plus, Sparkles, Trophy, Users } from '@lucide/vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute as useRouterLocation, useRouter } from 'vue-router'
+import { ArrowUpRight, Compass, MapPin, Plus, Sparkles, Trophy, Users } from '@lucide/vue'
 import ChallengeCard from '@/components/social/ChallengeCard.vue'
 import LeagueTable from '@/components/social/LeagueTable.vue'
 import PostCard from '@/components/social/PostCard.vue'
@@ -10,14 +11,19 @@ import SocialShell from '@/components/social/SocialShell.vue'
 import UserAvatar from '@/components/social/UserAvatar.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { CATEGORY_META } from '@/data/categories'
+import { PLACES } from '@/data/places'
 import { ROUTES } from '@/data/routes'
 import { FEED_TABS } from '@/data/social'
+import { useCuadernoStore } from '@/stores/cuaderno'
 import { useSocialStore } from '@/stores/social'
 import { formatDecimal, formatNumber } from '@/utils/format'
-import { timeUntil } from '@/utils/time'
+import { timeAgo, timeUntil } from '@/utils/time'
 import type { FeedFilter } from '@/types/social'
 
 const social = useSocialStore()
+const cuaderno = useCuadernoStore()
+const location = useRouterLocation()
+const router = useRouter()
 
 usePageMeta(() => ({
   title: 'Comunidad',
@@ -74,6 +80,52 @@ function resetFeed() {
   liveMessage.value = ''
 }
 
+/* --- Ámbito territorial (deep linking desde la guía) ---
+   /comunidad?ruta=slug y /comunidad?lugar=id cierran el feed a ese
+   territorio; el estado vive en la URL para poder compartirlo. */
+const scopeLabel = computed(() => {
+  const scope = social.feedScope
+  if (!scope) return ''
+  if (scope.kind === 'ruta') return ROUTES.find((item) => item.id === scope.id)?.name ?? ''
+  return PLACES.find((item) => item.id === scope.id)?.name ?? ''
+})
+
+function syncScopeFromQuery() {
+  const slug = String(location.query.ruta ?? '')
+  const placeId = String(location.query.lugar ?? '')
+  const before = social.feedScope ? `${social.feedScope.kind}:${social.feedScope.id}` : ''
+
+  if (slug) {
+    const found = ROUTES.find((item) => item.slug === slug || item.id === slug)
+    if (found) social.setFeedScope('ruta', found.id)
+    else social.clearFeedScope()
+  } else if (placeId && PLACES.some((item) => item.id === placeId)) {
+    social.setFeedScope('lugar', placeId)
+  } else {
+    social.clearFeedScope()
+  }
+
+  const after = social.feedScope ? `${social.feedScope.kind}:${social.feedScope.id}` : ''
+  if (before !== after) resetFeed()
+}
+
+function clearScope() {
+  social.clearFeedScope()
+  void router.replace({ path: '/comunidad' })
+}
+
+/* «Cerca de ti»: las entradas de las rutas que guardaste en el Cuaderno. */
+const nearPosts = computed(() =>
+  cuaderno.savedRouteIds
+    .flatMap((id) => social.visiblePostsForRoute(id))
+    .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
+    .slice(0, 3),
+)
+
+function nearRouteName(post: { routeId?: string }): string {
+  return ROUTES.find((item) => item.id === post.routeId)?.name ?? ''
+}
+
 function loadMore() {
   if (!hasMore.value || loadingMore.value) return
   loadingMore.value = true
@@ -96,6 +148,7 @@ function observeSentinel() {
 }
 
 onMounted(() => {
+  syncScopeFromQuery()
   if (typeof IntersectionObserver === 'undefined') return
   observer = new IntersectionObserver(
     (entries) => {
@@ -105,6 +158,11 @@ onMounted(() => {
   )
   observeSentinel()
 })
+
+watch(
+  () => location.query,
+  () => syncScopeFromQuery(),
+)
 
 onBeforeUnmount(() => {
   window.clearTimeout(loadTimer)
@@ -199,6 +257,14 @@ onBeforeUnmount(() => {
         Publicar
       </span>
     </RouterLink>
+
+    <div v-if="social.feedScope && scopeLabel" class="scope-chip" role="status">
+      <MapPin aria-hidden="true" />
+      <span>
+        Entradas de <strong>{{ scopeLabel }}</strong>
+      </span>
+      <button type="button" @click="clearScope">Quitar filtro</button>
+    </div>
 
     <div id="feed" class="feedbar">
       <div class="feedbar__tabs" role="group" aria-label="Filtrar publicaciones">
@@ -327,6 +393,25 @@ onBeforeUnmount(() => {
           :key="challenge.id"
           :challenge="challenge"
         />
+      </section>
+
+      <section v-if="nearPosts.length" class="s-panel" aria-labelledby="cerca-rail">
+        <div class="s-panel__head">
+          <h2 id="cerca-rail" class="s-panel__title">
+            <MapPin aria-hidden="true" />
+            Cerca de ti
+          </h2>
+          <RouterLink to="/cuaderno" class="s-panel__link">Cuaderno</RouterLink>
+        </div>
+        <ul class="rail-near">
+          <li v-for="post in nearPosts" :key="post.id">
+            <RouterLink :to="`/comunidad/${post.id}`">
+              <small>{{ nearRouteName(post) }}</small>
+              <strong>{{ post.title }}</strong>
+              <span>{{ timeAgo(post.createdAt) }}</span>
+            </RouterLink>
+          </li>
+        </ul>
       </section>
 
       <section class="s-panel" aria-labelledby="rutas-rail">
@@ -1008,6 +1093,105 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.scope-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-river) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-river) 8%, var(--color-main));
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.scope-chip svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--color-river);
+}
+
+.scope-chip strong {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.scope-chip button {
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-main);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color 0.14s ease;
+}
+
+.scope-chip button:hover {
+  border-color: var(--color-ink);
+}
+
+.rail-near {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail-near a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 11px;
+  text-decoration: none;
+  transition:
+    border-color 0.14s ease,
+    background 0.14s ease;
+}
+
+.rail-near a:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-paper);
+}
+
+.rail-near small {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-moss-dark);
+}
+
+.rail-near strong {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rail-near span {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--color-ink-mute);
 }
 
 .rail-routes a {
