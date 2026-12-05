@@ -219,14 +219,27 @@ Para no perder el foco — esto ya está y funciona bien:
 **Criterio de salida:** ningún botón promete algo que no hace; QA 48/48 + `vue-tsc`.
 
 ### Fase B — «Que tenga cara» (≈3-5 días)
-1. P1.1 registro local de perfil (saltable).
-2. P0.4 listas de seguidores/siguiendo + «Le sirvió a…».
-3. P1.6 página `/notificaciones` + notificación al seguir.
-4. P1.7 onboarding de 3 pasos (las misiones del plan ya están definidas).
-5. P2.1 editar/borrar entradas.
+1. ✅ P1.1 registro local de perfil (saltable). Se cierra desde el perfil
+   editable («Entrar» del mapa) o con la bienvenida; guardar el perfil
+   acredita el onboarding.
+2. ✅ P0.4 listas de seguidores/siguiendo + «Le sirvió a…». Pestaña
+   «Gente» en el perfil (quién sigo / me siguen, con botón de seguimiento)
+   y avatares de quienes marcaron útil en la ficha. El contador de mi
+   perfil se sincroniza con la lista real (no miente).
+3. ✅ P1.6 página `/notificaciones` + notificación al seguir. Filtros
+   Todas/Sin leer, marcar leídas, estado vacío honesto y enlace desde el
+   dropdown de la campana; seguir genera notificación con atajo al perfil.
+4. ✅ P1.7 onboarding de 3 pasos (`/bienvenida`): perfil → ruta favorita
+   (se guarda en el cuaderno) → misiones de bienvenida (guardar ruta,
+   registrar salida, comentar), +15 huellas, saltable con «Explorar
+   primero». Banner discreto en `/comunidad` hasta que se complete.
+5. ✅ P2.1 editar/borrar entradas. Editor inline (titular, relato,
+   etiquetas, visibilidad) y borrado en dos pasos con aviso de
+   irreversibilidad; ambas acciones dejan notificación.
 
 **Criterio de salida:** un visitante puede registrarse, seguir, recibir respuesta y
-volver al día siguiente con algo nuevo que ver.
+volver al día siguiente con algo nuevo que ver. ✓ QA: `vue-tsc`, 53/53,
+build OK, navegador sin errores y sin desbordes (390/1090/1440).
 
 ### Fase C — «Que se una a la guía» (≈1 semana)
 1. P1.5 bitácora en `RouteView` + «Publicar sobre esta ruta» + entradas en la ficha

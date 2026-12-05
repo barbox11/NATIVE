@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -11,11 +11,13 @@ import {
   MapPin,
   MessageCircle,
   Mountain,
+  Pencil,
   Ruler,
   Send,
   Share2,
   ShieldCheck,
   Timer,
+  Trash2,
   TriangleAlert,
 } from '@lucide/vue'
 import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
@@ -38,6 +40,7 @@ import { timeAgo } from '@/utils/time'
 import type { Post } from '@/types/social'
 
 const route = useRoute()
+const router = useRouter()
 const social = useSocialStore()
 const draft = ref('')
 const notice = ref('')
@@ -91,6 +94,30 @@ const typeLabel = computed(
 )
 const commentLength = computed(() => draft.value.trim().length)
 const canComment = computed(() => commentLength.value >= 2)
+const isMine = computed(() => post.value?.authorId === social.me.id)
+
+/* Cara al grafo: quién marcó la entrada como útil. */
+const usefulWho = computed(() => {
+  const ids = post.value?.useful ?? []
+  const names = ids.map((id) => social.userById(id).name)
+  if (names.length <= 3) return { faces: ids, label: names.join(', ') }
+  return {
+    faces: ids,
+    label: `${names.slice(0, 3).join(', ')} y ${names.length - 3} más`,
+  }
+})
+
+/* Edición de la entrada propia: titular, relato, etiquetas y visibilidad. */
+const editing = ref(false)
+const editError = ref('')
+const editForm = reactive({
+  title: '',
+  body: '',
+  tags: '',
+  visibility: 'publico' as 'publico' | 'seguidores',
+})
+/* Borrar exige dos pulsaciones: la primera arma, la segunda borra. */
+const confirmDelete = ref(false)
 
 usePageMeta(() => {
   if (!post.value) {
@@ -166,6 +193,50 @@ function announce(message: string) {
   }, 2800)
 }
 
+function startEdit() {
+  if (!post.value) return
+  editForm.title = post.value.title
+  editForm.body = post.value.body
+  editForm.tags = post.value.tags.join(', ')
+  editForm.visibility = post.value.visibility
+  editError.value = ''
+  confirmDelete.value = false
+  editing.value = true
+}
+
+function cancelEdit() {
+  editing.value = false
+  editError.value = ''
+}
+
+function saveEdit() {
+  if (!post.value) return
+  const result = social.updatePost(post.value.id, { ...editForm })
+  if (!result.ok) {
+    editError.value = result.error ?? 'No pudimos guardar los cambios.'
+    return
+  }
+  editing.value = false
+  editError.value = ''
+  announce('Entrada actualizada.')
+}
+
+function onDelete() {
+  if (!post.value || !isMine.value) return
+  if (!confirmDelete.value) {
+    confirmDelete.value = true
+    announce('Esta acción no se puede deshacer. Pulsa otra vez para borrar.')
+    window.setTimeout(() => {
+      if (confirmDelete.value) confirmDelete.value = false
+    }, 4000)
+    return
+  }
+  const title = post.value.title
+  if (social.deletePost(post.value.id)) {
+    void router.push({ path: '/comunidad', query: { borrada: title } })
+  }
+}
+
 function submitComment() {
   if (!post.value || !canComment.value) return
   const gained = social.addComment(post.value.id, draft.value)
@@ -226,7 +297,7 @@ function submitComment() {
             <BadgeCheck v-if="post.verified" aria-label="Verificada por la comunidad" />
           </p>
 
-          <h1>{{ post.title }}</h1>
+          <h1 v-if="!editing">{{ post.title }}</h1>
 
           <p class="entry__where">
             <MapPin aria-hidden="true" />
@@ -323,7 +394,80 @@ function submitComment() {
               <Share2 aria-hidden="true" />
               Compartir
             </button>
+            <template v-if="isMine">
+              <button
+                type="button"
+                class="act"
+                :aria-pressed="editing"
+                @click="editing ? cancelEdit() : startEdit()"
+              >
+                <Pencil aria-hidden="true" />
+                {{ editing ? 'Cancelar edición' : 'Editar' }}
+              </button>
+              <button
+                type="button"
+                class="act act--danger"
+                :class="{ 'is-armed': confirmDelete }"
+                @click="onDelete"
+              >
+                <Trash2 aria-hidden="true" />
+                {{ confirmDelete ? '¿Seguro? Borrar' : 'Borrar' }}
+              </button>
+            </template>
           </div>
+
+          <form v-if="editing" class="entry__edit" @submit.prevent="saveEdit">
+            <p class="entry__edit-kicker">Editando tu entrada</p>
+
+            <label class="entry__edit-field">
+              <span>Titular</span>
+              <input v-model="editForm.title" type="text" maxlength="120" autocomplete="off" />
+            </label>
+
+            <label class="entry__edit-field">
+              <span>Relato</span>
+              <textarea v-model="editForm.body" rows="5" maxlength="1200" />
+            </label>
+
+            <label class="entry__edit-field">
+              <span>Etiquetas <small>separadas por coma, hasta 6</small></span>
+              <input v-model="editForm.tags" type="text" maxlength="120" autocomplete="off" />
+            </label>
+
+            <fieldset class="entry__edit-field entry__edit-visibility">
+              <legend>Quién puede verla</legend>
+              <label :class="{ 'is-active': editForm.visibility === 'publico' }">
+                <input v-model="editForm.visibility" type="radio" value="publico" />
+                Público
+              </label>
+              <label :class="{ 'is-active': editForm.visibility === 'seguidores' }">
+                <input v-model="editForm.visibility" type="radio" value="seguidores" />
+                Solo seguidores
+              </label>
+            </fieldset>
+
+            <p v-if="editError" class="entry__edit-error" role="alert">{{ editError }}</p>
+
+            <div class="entry__edit-actions">
+              <button type="submit" class="btn btn--primary btn--sm">Guardar cambios</button>
+              <button type="button" class="btn btn--sm entry__edit-cancel" @click="cancelEdit">
+                Descartar
+              </button>
+            </div>
+          </form>
+
+          <p v-if="post.useful.length && !editing" class="entry__useful-who">
+            <span class="entry__useful-faces" aria-hidden="true">
+              <UserAvatar
+                v-for="id in usefulWho.faces.slice(0, 5)"
+                :key="id"
+                :user="social.userById(id)"
+                :size="22"
+                :ring="false"
+              />
+            </span>
+            Le sirvió a <strong>{{ usefulWho.label }}</strong>
+          </p>
         </header>
 
         <div v-if="post.photos.length" class="gallery" :class="{ 'gallery--one': post.photos.length === 1 }">
@@ -342,7 +486,7 @@ function submitComment() {
           </figure>
         </div>
 
-        <div class="entry__body">
+        <div v-if="!editing" class="entry__body">
           <p>{{ post.body }}</p>
 
           <dl v-if="post.stats && post.type === 'salida'" class="entry__stats">
@@ -832,6 +976,176 @@ function submitComment() {
 
 .act.is-on svg {
   fill: currentColor;
+}
+
+.act--danger {
+  color: var(--color-clay-ink);
+}
+
+.act--danger:hover {
+  background: color-mix(in srgb, var(--color-clay-soft) 55%, transparent);
+  color: var(--color-clay-ink);
+}
+
+.act--danger.is-armed {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+
+.act--danger.is-armed:hover {
+  background: var(--color-amber);
+  color: var(--color-ink);
+}
+
+.entry__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--color-river) 40%, var(--color-line));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-moss-soft) 26%, var(--color-main));
+}
+
+.entry__edit-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-river);
+}
+
+.entry__edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.entry__edit-field > span,
+.entry__edit-field legend {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.entry__edit-field > span small {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.entry__edit-field input[type='text'],
+.entry__edit-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 11px;
+  background: var(--color-main);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.entry__edit-field input[type='text']:focus-visible,
+.entry__edit-field textarea:focus-visible {
+  outline: 2px solid var(--color-river);
+  outline-offset: 1px;
+}
+
+.entry__edit-visibility {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.entry__edit-visibility legend {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.entry__edit-visibility label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-main);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+  cursor: pointer;
+}
+
+.entry__edit-visibility label.is-active {
+  border-color: var(--color-river);
+  background: color-mix(in srgb, var(--color-river) 12%, var(--color-main));
+  color: var(--color-river);
+}
+
+.entry__edit-visibility input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.entry__edit-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-clay-ink);
+}
+
+.entry__edit-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.entry__edit-cancel {
+  border: 1px solid var(--color-line-strong);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.entry__useful-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--color-ink-mute);
+}
+
+.entry__useful-who strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.entry__useful-faces {
+  display: inline-flex;
+}
+
+.entry__useful-faces :deep(.avatar) {
+  border: 2px solid var(--color-main);
+  margin-left: -7px;
+}
+
+.entry__useful-faces :deep(.avatar:first-child) {
+  margin-left: 0;
 }
 
 .gallery {

@@ -176,6 +176,18 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
+    <RouterLink v-if="!social.onboarded" to="/bienvenida" class="wz-banner">
+      <span class="wz-banner__icon" aria-hidden="true"><Sparkles /></span>
+      <span class="wz-banner__text">
+        <strong>Crea tu perfil y activa tus 3 misiones</strong>
+        <small>Tres pasos, un minuto y +15 huellas de bienvenida.</small>
+      </span>
+      <span class="wz-banner__cta">
+        Empezar
+        <ArrowUpRight aria-hidden="true" />
+      </span>
+    </RouterLink>
+
     <RouterLink to="/publicar" class="quick">
       <UserAvatar :user="social.me" :size="42" />
       <span class="quick__text">
@@ -485,6 +497,83 @@ onBeforeUnmount(() => {
 
 .hero__seal span {
   display: block;
+}
+
+.wz-banner {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 18px;
+  padding: 13px 16px;
+  border: 1px solid color-mix(in srgb, var(--color-river) 45%, transparent);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--color-river) 9%, var(--color-main));
+  text-decoration: none;
+  transition:
+    border-color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.wz-banner:hover {
+  border-color: var(--color-river);
+  transform: translateY(-1px);
+}
+
+.wz-banner__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-river);
+  color: var(--color-main);
+}
+
+.wz-banner__icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.wz-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.wz-banner__text strong {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.wz-banner__text small {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.wz-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-river);
+}
+
+.wz-banner__cta svg {
+  width: 14px;
+  height: 14px;
 }
 
 .quick {

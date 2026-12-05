@@ -16,6 +16,7 @@ import {
   Pencil,
   Route as RouteIcon,
   Sprout,
+  Users,
 } from '@lucide/vue'
 import PostArt from '@/components/social/PostArt.vue'
 import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
@@ -48,7 +49,11 @@ const posts = computed(() => {
     .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
 })
 
-const tab = ref<'entradas' | 'guardadas'>('entradas')
+const tab = ref<'entradas' | 'guardadas' | 'gente'>('entradas')
+
+/* En «Gente» solo caben las listas propias: el grafo de otros usuarios no
+   expone ids, solo su contador de seguidores. */
+const peopleBlock = computed(() => tab.value === 'gente')
 
 const saved = computed(() => {
   if (!user.value) return []
@@ -147,6 +152,8 @@ function save() {
     editError.value = result.error ?? 'No pudimos guardar el perfil.'
     return
   }
+  /* Editar el perfil completo la bienvenida: es registro local real. */
+  social.completeOnboarding()
   editing.value = false
   notice.value = 'Perfil actualizado.'
   void router.replace(`/perfil/${social.me.handle}`)
@@ -322,9 +329,74 @@ onMounted(() => {
             Guardadas
             <span>{{ saved.length }}</span>
           </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="tab === 'gente'"
+            :class="{ 'is-active': tab === 'gente' }"
+            @click="tab = 'gente'"
+          >
+            <Users aria-hidden="true" />
+            Gente
+            <span>{{ social.followingUsers.length + social.followersUsers.length }}</span>
+          </button>
         </div>
 
-        <div v-if="visiblePosts.length" class="grid" role="list">
+        <div v-if="peopleBlock" class="people-blocks">
+          <section class="people-block" aria-labelledby="gente-siguiendo">
+            <h3 id="gente-siguiendo">
+              Quien sigo <span>{{ social.followingUsers.length }}</span>
+            </h3>
+            <ul v-if="social.followingUsers.length" class="people-list">
+              <li v-for="person in social.followingUsers" :key="person.id" class="person-row">
+                <RouterLink :to="`/perfil/${person.handle}`" class="person-row__link">
+                  <UserAvatar :user="person" :size="40" :ring="false" />
+                  <span class="person-row__id">
+                    <strong>{{ person.name }}</strong>
+                    <small>@{{ person.handle }} · {{ formatNumber(person.followers) }} seguidores</small>
+                  </span>
+                </RouterLink>
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--sm person-row__follow"
+                  @click="social.toggleFollow(person.id)"
+                >
+                  {{ social.isFollowing(person.id) ? 'Siguiendo' : 'Seguir' }}
+                </button>
+              </li>
+            </ul>
+            <p v-else class="people-empty">
+              Aún no sigues a nadie. En la comunidad puedes seguir a quien te sirva de guía.
+            </p>
+          </section>
+
+          <section class="people-block" aria-labelledby="gente-seguidores">
+            <h3 id="gente-seguidores">
+              Me siguen <span>{{ social.followersUsers.length }}</span>
+            </h3>
+            <ul v-if="social.followersUsers.length" class="people-list">
+              <li v-for="person in social.followersUsers" :key="person.id" class="person-row">
+                <RouterLink :to="`/perfil/${person.handle}`" class="person-row__link">
+                  <UserAvatar :user="person" :size="40" :ring="false" />
+                  <span class="person-row__id">
+                    <strong>{{ person.name }}</strong>
+                    <small>@{{ person.handle }} · {{ formatNumber(person.followers) }} seguidores</small>
+                  </span>
+                </RouterLink>
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--sm person-row__follow"
+                  @click="social.toggleFollow(person.id)"
+                >
+                  {{ social.isFollowing(person.id) ? 'Siguiendo' : 'Seguir' }}
+                </button>
+              </li>
+            </ul>
+            <p v-else class="people-empty">Todavía nadie te sigue. Publica algo bueno y llegará.</p>
+          </section>
+        </div>
+
+        <div v-if="!peopleBlock && visiblePosts.length" class="grid" role="list">
           <RouterLink
             v-for="post in visiblePosts"
             :key="post.id"
@@ -352,7 +424,7 @@ onMounted(() => {
           </RouterLink>
         </div>
 
-        <div v-else class="s-empty">
+        <div v-else-if="!peopleBlock" class="s-empty">
           <component :is="tab === 'guardadas' ? Bookmark : Footprints" aria-hidden="true" />
           <h2>{{ tab === 'guardadas' ? 'Todavía no guardaste nada.' : 'Todavía no hay entradas.' }}</h2>
           <p v-if="tab === 'guardadas'">
@@ -1082,5 +1154,115 @@ onMounted(() => {
     width: 62px !important;
     height: 62px !important;
   }
+}
+
+.people-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.people-block h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.people-block h3 span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-river) 14%, transparent);
+  color: var(--color-river);
+  font-size: 9px;
+}
+
+.people-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-main);
+  transition: border-color 0.14s ease;
+}
+
+.person-row:hover {
+  border-color: var(--color-line-strong);
+}
+
+.person-row__link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+
+.person-row__id {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.person-row__id strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-row__id small {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  color: var(--color-ink-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-row__follow {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.people-empty {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-ink-mute);
 }
 </style>

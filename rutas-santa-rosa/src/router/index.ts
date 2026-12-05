@@ -41,6 +41,18 @@ const router = createRouter({
       meta: { scrollPage: true },
     },
     {
+      path: '/notificaciones',
+      name: 'notificaciones',
+      component: () => import('@/views/NotificationsView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
+      path: '/bienvenida',
+      name: 'bienvenida',
+      component: () => import('@/views/WelcomeView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
       path: '/aval',
       name: 'aval',
       component: () => import('@/views/AvalView.vue'),

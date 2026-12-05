@@ -34,6 +34,8 @@ const STORAGE_KEY = 'native.social.v2'
 const LEGACY_KEY = 'native.social.v1'
 const SAVE_DELAY = 240
 const DEFAULT_FOLLOWING = ['u-valentina', 'u-mariana', 'u-lachagra']
+/** Quiénes me siguen: da cara al grafo en el sentido inverso. */
+const DEFAULT_FOLLOWERS = ['u-camilo', 'u-julian', 'u-sofia']
 const USEFUL_PER_POST = 20
 
 interface SocialState {
@@ -43,9 +45,13 @@ interface SocialState {
   users: SocialUser[]
   posts: Post[]
   following: string[]
+  /** Ids de quienes me siguen (grafo inverso). */
+  followers: string[]
   challenges: Challenge[]
   notifications: SocialNotification[]
   claimedRewards: string[]
+  /** true tras completar (o saltar) la bienvenida de 3 pasos. */
+  onboarded: boolean
 }
 
 export interface UsefulResult {
@@ -65,9 +71,11 @@ function emptyState(): SocialState {
     users: clone(SEED_USERS),
     posts: clone(SEED_POSTS),
     following: [...DEFAULT_FOLLOWING],
+    followers: [...DEFAULT_FOLLOWERS],
     challenges: clone(SEED_CHALLENGES),
     notifications: clone(SEED_NOTIFICATIONS),
     claimedRewards: [],
+    onboarded: false,
   }
 }
 
@@ -169,6 +177,7 @@ function migrateLegacy(parsed: Partial<SocialState> & Record<string, unknown>): 
     users: normalizeUsers(parsed.users),
     posts: mergeSeedPosts(normalizePosts(parsed.posts)),
     following: Array.isArray(parsed.following) ? parsed.following : [...DEFAULT_FOLLOWING],
+    followers: Array.isArray(parsed.followers) ? parsed.followers : [...DEFAULT_FOLLOWERS],
     challenges: Array.isArray(parsed.challenges)
       ? (parsed.challenges as Challenge[])
       : clone(SEED_CHALLENGES),
@@ -176,6 +185,7 @@ function migrateLegacy(parsed: Partial<SocialState> & Record<string, unknown>): 
     claimedRewards: Array.isArray(parsed.claimedRewards)
       ? (parsed.claimedRewards as string[])
       : [],
+    onboarded: parsed.onboarded === true,
   })
 }
 
@@ -197,6 +207,7 @@ function readStorage(): SocialState {
       users: normalizeUsers(parsed.users),
       posts: mergeSeedPosts(normalizePosts(parsed.posts)),
       following: Array.isArray(parsed.following) ? parsed.following : [...DEFAULT_FOLLOWING],
+      followers: Array.isArray(parsed.followers) ? parsed.followers : [...DEFAULT_FOLLOWERS],
       challenges: Array.isArray(parsed.challenges)
         ? (parsed.challenges as Challenge[])
         : clone(SEED_CHALLENGES),
@@ -204,6 +215,7 @@ function readStorage(): SocialState {
       claimedRewards: Array.isArray(parsed.claimedRewards)
         ? (parsed.claimedRewards as string[])
         : [],
+      onboarded: parsed.onboarded === true,
     })
   } catch {
     return emptyState()
@@ -351,6 +363,22 @@ export const useSocialStore = defineStore('social', () => {
     state.value.following
       .map((id) => state.value.users.find((user) => user.id === id))
       .filter((user): user is SocialUser => Boolean(user)),
+  )
+
+  const followersUsers = computed<SocialUser[]>(() =>
+    state.value.followers
+      .map((id) => state.value.users.find((user) => user.id === id))
+      .filter((user): user is SocialUser => Boolean(user)),
+  )
+
+  /* El contador de mi perfil refleja la lista real de seguidores: si el
+     número y la lista divergen, una de las dos miente en pantalla. */
+  watch(
+    () => state.value.followers,
+    () => {
+      me.value.followers = followersUsers.value.length
+    },
+    { immediate: true },
   )
 
   const commentsThisWeek = computed(() =>
@@ -503,6 +531,13 @@ export const useSocialStore = defineStore('social', () => {
     } else {
       state.value.following.unshift(id)
       target.followers += 1
+      /* Acuse honesto de la acción: confirma el seguimiento y deja un atajo
+         a la bitácora de quien acabas de seguir. */
+      pushNotification({
+        kind: 'follow',
+        text: `Ahora sigues a ${target.name}. Sus entradas aparecen en «Siguiendo».`,
+        href: `/perfil/${target.handle}`,
+      })
     }
   }
 
@@ -774,6 +809,86 @@ export const useSocialStore = defineStore('social', () => {
     return { ok: true }
   }
 
+  function updatePost(
+    id: string,
+    patch: { title: string; body: string; tags: string; visibility: 'publico' | 'seguidores' },
+  ): { ok: boolean; error?: string } {
+    const post = postById(id)
+    if (!post || post.authorId !== CURRENT_USER_ID) {
+      return { ok: false, error: 'Solo puedes editar tus propias entradas.' }
+    }
+
+    const title = patch.title.trim()
+    const body = patch.body.trim()
+    if (title.length < 4) return { ok: false, error: 'El titular necesita al menos 4 caracteres.' }
+    if (body.length < 10) return { ok: false, error: 'El relato necesita al menos 10 caracteres.' }
+
+    post.title = title
+    post.body = body
+    post.tags = patch.tags
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter(Boolean)
+      .slice(0, 6)
+    post.visibility = patch.visibility
+    return { ok: true }
+  }
+
+  /**
+   * Borra una entrada propia. Las huellas que otros entregaron se retiran
+   * para no dejar puntos huérfanos en la liga.
+   */
+  function deletePost(id: string): boolean {
+    const index = state.value.posts.findIndex((post) => post.id === id)
+    if (index < 0) return false
+    const post = state.value.posts[index]
+    if (post.authorId !== CURRENT_USER_ID) return false
+
+    if (post.usefulPoints > 0) {
+      me.value.huellas = Math.max(0, me.value.huellas - post.usefulPoints)
+      me.value.monthlyHuellas = Math.max(0, me.value.monthlyHuellas - post.usefulPoints)
+    }
+
+    state.value.posts.splice(index, 1)
+    pushNotification({
+      kind: 'post',
+      text: `Tu entrada “${post.title}” se borró del cuaderno.`,
+      href: '/comunidad',
+    })
+    return true
+  }
+
+  /**
+   * Cierra la bienvenida una sola vez (al completar o saltar) y acredita
+   * sus 15 huellas. El guard evita repetir la recompensa.
+   */
+  function completeOnboarding(): boolean {
+    if (state.value.onboarded) return false
+    state.value.onboarded = true
+    const rankUp = addPoints(15)
+    pushNotification({
+      kind: 'challenge',
+      text: 'Bienvenida completada. +15 huellas: tus 3 misiones quedaron activas.',
+      href: '/comunidad',
+    })
+    if (rankUp) {
+      pushNotification({
+        kind: 'rank',
+        text: `Subiste a ${rankUp.name} nada más llegar.`,
+        href: '/rangos',
+      })
+    }
+    return true
+  }
+
+  /** Paso 2 de la bienvenida: la ruta elegida queda en el perfil. */
+  function chooseFavoriteRoute(routeId: string): boolean {
+    const route = ROUTES.find((item) => item.id === routeId)
+    if (!route) return false
+    me.value.favoriteRouteId = route.id
+    return true
+  }
+
   function claimChallenge(
     id: string,
   ): { ok: boolean; points: number; rankUp: string | null } {
@@ -839,9 +954,13 @@ export const useSocialStore = defineStore('social', () => {
     }
   }
 
+  /** true tras completar (o saltar) la bienvenida: alimenta el banner. */
+  const onboarded = computed(() => state.value.onboarded)
+
   return {
     state,
     feedFilter,
+    onboarded,
     rankUpNotice,
     storageFull,
     leagueLabel,
@@ -855,6 +974,7 @@ export const useSocialStore = defineStore('social', () => {
     leaderboardAll,
     myMonthlyPosition,
     followingUsers,
+    followersUsers,
     commentsThisWeek,
     dailyPosts,
     unreadCount,
@@ -873,6 +993,10 @@ export const useSocialStore = defineStore('social', () => {
     toggleSave,
     addComment,
     addPost,
+    updatePost,
+    deletePost,
+    completeOnboarding,
+    chooseFavoriteRoute,
     updateProfile,
     claimChallenge,
     claimReward,

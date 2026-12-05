@@ -42,6 +42,8 @@ export interface SocialUser {
     distanceKm: number
     elevationGainM: number
   }
+  /** Ruta elegida en la bienvenida (paso 2 del onboarding). */
+  favoriteRouteId?: string
 }
 
 export interface PostPhoto {

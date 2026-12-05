@@ -194,7 +194,9 @@ onBeforeUnmount(() => {
                 </li>
               </ul>
 
-              <RouterLink to="/comunidad" class="notifs__all">Abrir la comunidad</RouterLink>
+              <RouterLink to="/notificaciones" class="notifs__all">
+                Ver todas las notificaciones
+              </RouterLink>
             </div>
           </Transition>
         </div>
@@ -520,6 +522,10 @@ onBeforeUnmount(() => {
 
 .notifs__dot--post {
   background: var(--color-ink-mute);
+}
+
+.notifs__dot--follow {
+  background: var(--color-river);
 }
 
 .notifs__item > span:last-child {
