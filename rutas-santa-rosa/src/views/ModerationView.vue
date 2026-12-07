@@ -275,7 +275,7 @@ const notice = ref('')
   padding: 10px 14px;
   border: 1px solid color-mix(in srgb, var(--color-river) 40%, transparent);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--color-river) 8%, var(--color-main));
+  background: color-mix(in srgb, var(--color-river) 8%, var(--color-card));
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.04em;
@@ -299,7 +299,7 @@ const notice = ref('')
   padding: 15px 16px;
   border: 1px solid var(--color-line);
   border-radius: 16px;
-  background: var(--color-main);
+  background: var(--color-card);
   transition: border-color 0.14s ease;
 }
 
@@ -422,7 +422,7 @@ const notice = ref('')
 
 .md-item__hide {
   border: 1px solid color-mix(in srgb, var(--color-amber) 45%, transparent);
-  background: color-mix(in srgb, var(--color-amber) 14%, var(--color-main));
+  background: color-mix(in srgb, var(--color-amber) 14%, var(--color-card));
   color: var(--color-amber-ink);
 }
 

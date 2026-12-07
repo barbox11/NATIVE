@@ -292,7 +292,7 @@ function finish() {
   padding: clamp(20px, 3vw, 30px);
   border: 1px solid var(--color-line);
   border-radius: 20px;
-  background: var(--color-main);
+  background: var(--color-card);
   box-shadow: 0 14px 40px -30px rgb(0 0 0 / 0.35);
 }
 
@@ -358,7 +358,7 @@ function finish() {
   padding: 14px 15px;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: var(--color-main);
+  background: var(--color-card);
   text-align: left;
   cursor: pointer;
   transition:
@@ -372,7 +372,7 @@ function finish() {
 
 .wz-routes button.is-active {
   border-color: var(--color-river);
-  background: color-mix(in srgb, var(--color-river) 8%, var(--color-main));
+  background: color-mix(in srgb, var(--color-river) 8%, var(--color-card));
 }
 
 .wz-routes__cat {
@@ -420,7 +420,7 @@ function finish() {
   padding: 13px 15px;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--color-moss-soft) 24%, var(--color-main));
+  background: color-mix(in srgb, var(--color-moss-soft) 24%, var(--color-card));
 }
 
 .wz-missions li.is-done {
@@ -436,7 +436,7 @@ function finish() {
   flex: none;
   border: 1px solid var(--color-line-strong);
   border-radius: 999px;
-  background: var(--color-main);
+  background: var(--color-card);
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 700;
@@ -446,7 +446,7 @@ function finish() {
 .wz-missions li.is-done .wz-missions__mark {
   border-color: var(--color-river);
   background: var(--color-river);
-  color: var(--color-main);
+  color: var(--color-on-dark);
 }
 
 .wz-missions__mark svg {

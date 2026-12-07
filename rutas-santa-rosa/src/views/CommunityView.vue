@@ -592,7 +592,7 @@ onBeforeUnmount(() => {
   padding: 13px 16px;
   border: 1px solid color-mix(in srgb, var(--color-river) 45%, transparent);
   border-radius: 15px;
-  background: color-mix(in srgb, var(--color-river) 9%, var(--color-main));
+  background: color-mix(in srgb, var(--color-river) 9%, var(--color-card));
   text-decoration: none;
   transition:
     border-color 0.16s ease,
@@ -613,7 +613,7 @@ onBeforeUnmount(() => {
   flex: none;
   border-radius: 999px;
   background: var(--color-river);
-  color: var(--color-main);
+  color: var(--color-on-dark);
 }
 
 .wz-banner__icon svg {
@@ -1103,7 +1103,7 @@ onBeforeUnmount(() => {
   padding: 9px 12px;
   border: 1px solid color-mix(in srgb, var(--color-river) 40%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-river) 8%, var(--color-main));
+  background: color-mix(in srgb, var(--color-river) 8%, var(--color-card));
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.05em;
@@ -1128,7 +1128,7 @@ onBeforeUnmount(() => {
   padding: 3px 9px;
   border: 1px solid var(--color-line-strong);
   border-radius: 999px;
-  background: var(--color-main);
+  background: var(--color-card);
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.05em;
@@ -1171,7 +1171,7 @@ onBeforeUnmount(() => {
 
 .rail-near small {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
@@ -1190,7 +1190,7 @@ onBeforeUnmount(() => {
 
 .rail-near span {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   color: var(--color-ink-mute);
 }
 

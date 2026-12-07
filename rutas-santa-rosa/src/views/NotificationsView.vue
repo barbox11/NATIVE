@@ -221,7 +221,7 @@ function markRead(item: SocialNotification) {
   padding: 13px 15px;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: var(--color-main);
+  background: var(--color-card);
   text-decoration: none;
   transition:
     border-color 0.14s ease,
@@ -233,7 +233,7 @@ function markRead(item: SocialNotification) {
 }
 
 .np-item.is-unread {
-  background: color-mix(in srgb, var(--color-moss-soft) 38%, var(--color-main));
+  background: color-mix(in srgb, var(--color-moss-soft) 38%, var(--color-card));
   border-color: color-mix(in srgb, var(--color-river) 34%, var(--color-line));
 }
 
@@ -305,7 +305,7 @@ function markRead(item: SocialNotification) {
   padding: 3px 8px;
   border-radius: 999px;
   background: var(--color-river);
-  color: var(--color-main);
+  color: var(--color-on-dark);
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 700;

@@ -838,6 +838,11 @@ function announce(message: string) {
   color: var(--color-ink);
 }
 
+.memo textarea:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 4px;
+}
+
 /* ------------------------------------------------------------------
    Vacío y aviso
 ------------------------------------------------------------------ */

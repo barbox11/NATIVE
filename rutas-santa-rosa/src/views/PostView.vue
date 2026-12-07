@@ -1236,7 +1236,7 @@ function submitComment() {
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--color-river) 40%, var(--color-line));
   border-radius: 16px;
-  background: color-mix(in srgb, var(--color-moss-soft) 26%, var(--color-main));
+  background: color-mix(in srgb, var(--color-moss-soft) 26%, var(--color-card));
 }
 
 .entry__edit-kicker {
@@ -1280,7 +1280,7 @@ function submitComment() {
   padding: 10px 12px;
   border: 1px solid var(--color-line-strong);
   border-radius: 11px;
-  background: var(--color-main);
+  background: var(--color-card);
   color: var(--color-ink);
   font-family: inherit;
   font-size: 14.5px;
@@ -1312,7 +1312,7 @@ function submitComment() {
   padding: 0 13px;
   border: 1px solid var(--color-line-strong);
   border-radius: 999px;
-  background: var(--color-main);
+  background: var(--color-card);
   font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 600;
@@ -1324,7 +1324,7 @@ function submitComment() {
 
 .entry__edit-visibility label.is-active {
   border-color: var(--color-river);
-  background: color-mix(in srgb, var(--color-river) 12%, var(--color-main));
+  background: color-mix(in srgb, var(--color-river) 12%, var(--color-card));
   color: var(--color-river);
 }
 
@@ -1430,7 +1430,7 @@ function submitComment() {
 }
 
 .entry__useful-faces :deep(.avatar) {
-  border: 2px solid var(--color-main);
+  border: 2px solid var(--color-card);
   margin-left: -7px;
 }
 

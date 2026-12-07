@@ -907,6 +907,13 @@ onMounted(() => {
   cursor: pointer;
 }
 
+/* El input del archivo está oculto: el anillo de foco se pinta en la label
+   para que la navegación por teclado se vea igual que en un botón. */
+.edit__avatar-actions .btn:focus-within {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 2px;
+}
+
 .edit__avatar-actions .btn.is-busy {
   opacity: 0.6;
   pointer-events: none;
@@ -1392,7 +1399,7 @@ onMounted(() => {
   padding: 10px 12px;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: var(--color-main);
+  background: var(--color-card);
   transition: border-color 0.14s ease;
 }
 
