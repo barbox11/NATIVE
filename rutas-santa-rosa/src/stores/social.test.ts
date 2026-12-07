@@ -313,3 +313,65 @@ describe('avatar · foto de perfil', () => {
     expect(social.me.avatarSrc).toBeUndefined()
   })
 })
+
+describe('persistencia · entradas semilla borradas', () => {
+  it('sin almacenamiento previo las semillas siguen presentes', () => {
+    const social = freshStore()
+
+    expect(social.postById('p09')).toBeTruthy()
+    expect(social.postById('p10')).toBeTruthy()
+    expect(social.postById('p22')).toBeTruthy()
+  })
+
+  it('una semilla borrada no vuelve al guardar y releer, y las huellas no divergen', async () => {
+    const social = freshStore()
+    const seed = social.postById('p09')
+    expect(seed).toBeTruthy()
+
+    const huellasAntes = social.me.huellas
+    const monthlyAntes = social.me.monthlyHuellas
+    const puntos = seed?.usefulPoints ?? 0
+
+    expect(social.deletePost('p09')).toBe(true)
+    expect(social.me.huellas).toBe(huellasAntes - puntos)
+    expect(social.me.monthlyHuellas).toBe(monthlyAntes - puntos)
+
+    /* Espera al persist diferido (debounce de 240 ms). */
+    await new Promise((resolve) => setTimeout(resolve, 450))
+
+    const raw = window.localStorage.getItem('native.social.v2')
+    expect(raw).toBeTruthy()
+    const saved = JSON.parse(raw as string) as { posts: Post[] }
+    expect(saved.posts.some((post) => post.id === 'p09')).toBe(false)
+
+    /* Recarga: el estado se vuelve a leer desde localStorage. */
+    const reloaded = freshStore()
+    expect(reloaded.postById('p09')).toBeUndefined()
+    expect(reloaded.me.huellas).toBe(huellasAntes - puntos)
+    expect(reloaded.me.monthlyHuellas).toBe(monthlyAntes - puntos)
+    /* El resto de las propias sigue intacto: el merge no toca nada. */
+    expect(reloaded.postById('p10')).toBeTruthy()
+    expect(reloaded.postById('p22')).toBeTruthy()
+  })
+
+  it('un estado v2 sin entradas no se repuebla de semillas', () => {
+    window.localStorage.setItem(
+      'native.social.v2',
+      JSON.stringify({ version: 2, posts: [] }),
+    )
+
+    const social = freshStore()
+    expect(social.state.posts).toHaveLength(0)
+  })
+
+  it('la migración desde v1 sí repone las entradas semilla', () => {
+    window.localStorage.setItem(
+      'native.social.v1',
+      JSON.stringify({ posts: [makePost({ id: 'legacy-1', authorId: 'u-camilo' })] }),
+    )
+
+    const social = freshStore()
+    expect(social.postById('legacy-1')).toBeTruthy()
+    expect(social.postById('p09')).toBeTruthy()
+  })
+})

@@ -12,7 +12,7 @@ import {
   SEED_USERS,
 } from '@/data/social'
 import { scorePost } from '@/lib/points'
-import { getAllPhotos, putPhotos, clearPhotos, deletePhoto } from '@/lib/photos-db'
+import { getAllPhotos, putPhotos, deletePhotos, clearPhotos, deletePhoto } from '@/lib/photos-db'
 import {
   isToday,
   isWithinDays,
@@ -217,12 +217,16 @@ function readStorage(): SocialState {
 
     if (parsed.version !== 2) return migrateLegacy(parsed)
 
+    /* Versión 2 ya escrita: el contenido persistido manda. Aquí NO se
+       reinsertan las entradas semilla que falten — si el usuario borró
+       p09/p10/p22, vuelven a leerse borradas. El merge sigue vivo en la
+       migración desde v1 (donde el estado no sabía de esas entradas). */
     return ensureMonth({
       version: 2,
       leagueMonth:
         typeof parsed.leagueMonth === 'string' ? parsed.leagueMonth : monthKey(),
       users: normalizeUsers(parsed.users),
-      posts: mergeSeedPosts(normalizePosts(parsed.posts)),
+      posts: normalizePosts(parsed.posts),
       following: Array.isArray(parsed.following) ? parsed.following : [...DEFAULT_FOLLOWING],
       followers: Array.isArray(parsed.followers) ? parsed.followers : [...DEFAULT_FOLLOWERS],
       challenges: Array.isArray(parsed.challenges)
@@ -292,20 +296,23 @@ export const useSocialStore = defineStore('social', () => {
     return entries
   }
 
-  /** Estado sin las fotos que IndexedDB ya guardó: lo que cabe en localStorage. */
+  /**
+   * Estado para el JSON de localStorage. Con IndexedDB vivo las fotos nunca
+   * viajan en base64: el `src` se queda fuera del texto — o se recupera de
+   * IndexedDB al cargar, o (si IndexedDB no pudo guardarla) la foto sigue
+   * viva solo en memoria durante la sesión.
+   */
   function textOnly() {
     return {
       ...state.value,
       posts: state.value.posts.map((post) => ({
         ...post,
         photos: post.photos.map((photo) =>
-          persistedPhotos.has(photo.id) ? { ...photo, src: undefined } : photo,
+          photosInIdb ? { ...photo, src: undefined } : photo,
         ),
       })),
       users: state.value.users.map((user) =>
-        user.avatarSrc && persistedPhotos.has(`avatar:${user.id}`)
-          ? { ...user, avatarSrc: undefined }
-          : user,
+        user.avatarSrc && photosInIdb ? { ...user, avatarSrc: undefined } : user,
       ),
     }
   }
@@ -320,23 +327,29 @@ export const useSocialStore = defineStore('social', () => {
     }
   }
 
-  function persist() {
+  async function persistNow() {
     if (typeof window === 'undefined') return
 
     if (photosInIdb) {
+      /* Orden de guardado: PRIMERO IndexedDB, DESPUÉS el texto. Antes era
+         al revés y el JSON salía con el base64 de las fotos pendientes;
+         si putPhotos no confirmaba, ese base64 se quedaba en localStorage
+         sin reescribirse. Ahora writeText() solo corre con las fotos ya
+         resueltas, y si IndexedDB falla no se rellena el JSON: la foto se
+         conserva en memoria y se marca storageFull. */
       const pending = photoEntries().filter((entry) => !persistedPhotos.has(entry.id))
-      writeText()
+      let idbOk = true
       if (pending.length) {
-        void putPhotos(pending)
-          .then((ids) => {
-            if (!ids.length) return
-            for (const id of ids) persistedPhotos.add(id)
-            writeText() // esas fotos ya no necesitan viajar en el JSON
-          })
-          .catch(() => {
-            // IndexedDB no respondió: las fotos siguen en el estado y en JSON.
-          })
+        try {
+          const written = await putPhotos(pending)
+          for (const id of written) persistedPhotos.add(id)
+          if (written.length !== pending.length) idbOk = false
+        } catch {
+          idbOk = false
+        }
       }
+      writeText()
+      if (!idbOk) storageFull.value = true
       return
     }
 
@@ -359,6 +372,14 @@ export const useSocialStore = defineStore('social', () => {
       // Si aun así no cabe, la sesión sigue funcionando en memoria.
     }
     storageFull.value = true
+  }
+
+  /** Cola de escrituras: un persist espera al anterior para no pisar el JSON. */
+  let persistChain: Promise<void> = Promise.resolve()
+
+  function persist() {
+    if (typeof window === 'undefined') return
+    persistChain = persistChain.catch(() => undefined).then(persistNow)
   }
 
   /** Devuelve a las fotos su `src` desde IndexedDB tras cargar el estado. */
@@ -1057,6 +1078,24 @@ export const useSocialStore = defineStore('social', () => {
       me.value.monthlyHuellas = Math.max(0, me.value.monthlyHuellas - post.usefulPoints)
     }
 
+    /* Las fotos de la entrada ya no tienen dueño: si ninguna otra entrada
+       comparte su id, se borran también de IndexedDB para no dejar
+       huérfanos ocupando cuota. */
+    if (photosInIdb && post.photos.length) {
+      const stillUsed = new Set(
+        state.value.posts
+          .filter((other) => other.id !== id)
+          .flatMap((other) => other.photos.map((photo) => photo.id)),
+      )
+      const orphans = post.photos
+        .map((photo) => photo.id)
+        .filter((photoId) => !stillUsed.has(photoId))
+      if (orphans.length) {
+        void deletePhotos(orphans)
+        for (const photoId of orphans) persistedPhotos.delete(photoId)
+      }
+    }
+
     state.value.posts.splice(index, 1)
     pushNotification({
       kind: 'post',
@@ -1263,7 +1302,12 @@ export const useSocialStore = defineStore('social', () => {
      navegador (mismo patrón que `window.__nativeMap` en MapCanvas). */
   if (import.meta.env.DEV) {
     ;(window as unknown as {
-      __nativeSocial?: { state: SocialState; feedPosts: Post[] }
+      __nativeSocial?: {
+        state: SocialState
+        feedPosts: Post[]
+        deletePost: (id: string) => boolean
+        storageFull: boolean
+      }
     }).__nativeSocial = {
       get state() {
         return state.value
@@ -1271,6 +1315,10 @@ export const useSocialStore = defineStore('social', () => {
       get feedPosts() {
         return feedPosts.value
       },
+      get storageFull() {
+        return storageFull.value
+      },
+      deletePost,
     }
   }
 
