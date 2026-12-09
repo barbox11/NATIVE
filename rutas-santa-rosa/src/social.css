@@ -292,6 +292,12 @@
   resize: vertical;
 }
 
+.s-input::placeholder,
+.s-textarea::placeholder,
+.s-select::placeholder {
+  color: var(--color-ink-mute);
+}
+
 .s-input:focus,
 .s-textarea:focus,
 .s-select:focus {
@@ -336,7 +342,7 @@
 .s-toast svg {
   width: 14px;
   height: 14px;
-  color: #7cc4c2;
+  color: var(--color-paper);
 }
 
 @media (max-width: 560px) {

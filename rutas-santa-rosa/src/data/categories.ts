@@ -27,7 +27,7 @@ export const CATEGORY_META: Record<CategoryId, CategoryMeta> = {
     label: 'Senderos',
     short: 'Sendero',
     color: '#078080',
-    ink: '#078080',
+    ink: '#056464',
     light: '#7cc4c2',
     soft: '#d8eeee',
     pattern: 'solid',

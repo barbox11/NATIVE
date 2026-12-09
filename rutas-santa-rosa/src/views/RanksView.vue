@@ -818,7 +818,7 @@ function claim(rank: Rank) {
 
 .reward__status--proximamente {
   background: var(--color-paper-3);
-  color: var(--color-ink-mute);
+  color: var(--color-ink-soft);
 }
 
 .reward h4 {

@@ -1128,7 +1128,7 @@ body.page-scroll #app {
 }
 
 .btn--light:hover {
-  background: #f8f5f2;
+  background: var(--color-paper);
   transform: translateY(-1px);
 }
 

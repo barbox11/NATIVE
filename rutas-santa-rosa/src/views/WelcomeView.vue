@@ -172,7 +172,7 @@ function finish() {
           :class="{ 'is-active': selectedRoute === route.id }"
           @click="selectedRoute = route.id"
         >
-          <span class="wz-routes__cat" :style="{ color: CATEGORY_META[route.category].color }">
+          <span class="wz-routes__cat">
             {{ CATEGORY_META[route.category].short }}
           </span>
           <strong>{{ route.name }}</strong>
@@ -381,6 +381,7 @@ function finish() {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--color-ink-soft);
 }
 
 .wz-routes strong {

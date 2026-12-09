@@ -251,7 +251,7 @@ const notice = ref('')
   background: var(--color-paper-3);
   font-family: var(--font-mono);
   font-size: 9px;
-  color: var(--color-ink-mute);
+  color: var(--color-ink-soft);
 }
 
 .md-role {

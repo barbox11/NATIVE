@@ -1695,7 +1695,7 @@ function submitComment() {
 }
 
 .comments__actions .comments__danger.is-armed {
-  color: var(--color-amber);
+  color: var(--color-amber-ink);
 }
 
 .comments__replies {

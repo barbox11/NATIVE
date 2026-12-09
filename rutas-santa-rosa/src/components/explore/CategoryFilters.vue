@@ -170,12 +170,12 @@ onBeforeUnmount(() => {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  opacity: 0.6;
+  opacity: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .chip--active .chip__count {
-  opacity: 0.8;
+  opacity: 1;
 }
 
 /* En móvil los filtros se deslizan en horizontal */
