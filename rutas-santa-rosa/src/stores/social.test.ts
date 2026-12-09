@@ -236,6 +236,104 @@ describe('comentarios · respuestas de un nivel', () => {
   })
 })
 
+describe('comentarios · edición propia', () => {
+  it('edita un comentario propio, recorta espacios y valida longitud 2..500', () => {
+    const social = freshStore()
+    social.state.posts.push(
+      makePost({
+        id: 't-editar',
+        authorId: strangerId(social.state.following),
+        comments: [
+          {
+            id: 'c-propio',
+            authorId: CURRENT_USER_ID,
+            body: 'Texto original',
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      }),
+    )
+
+    expect(social.updateComment('t-editar', 'c-propio', '  Comentario actualizado.  ')).toBe(true)
+    expect(social.postById('t-editar')?.comments[0].body).toBe('Comentario actualizado.')
+
+    for (const invalidBody of ['', '   ', 'x', ' x ', 'a'.repeat(501)]) {
+      expect(social.updateComment('t-editar', 'c-propio', invalidBody)).toBe(false)
+    }
+    expect(social.postById('t-editar')?.comments[0].body).toBe('Comentario actualizado.')
+
+    expect(social.updateComment('t-editar', 'c-propio', 'a'.repeat(500))).toBe(true)
+    expect(social.postById('t-editar')?.comments[0].body).toHaveLength(500)
+  })
+
+  it('persiste la edición y la recupera al recargar', async () => {
+    const social = freshStore()
+    social.state.posts.push(
+      makePost({
+        id: 't-editar-persistir',
+        authorId: CURRENT_USER_ID,
+        comments: [
+          {
+            id: 'c-persistir',
+            authorId: CURRENT_USER_ID,
+            body: 'Comentario antes',
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      }),
+    )
+
+    expect(
+      social.updateComment(
+        't-editar-persistir',
+        'c-persistir',
+        'Comentario después con condiciones verificadas.',
+      ),
+    ).toBe(true)
+
+    /* Espera al persist diferido (debounce de 240 ms). */
+    await new Promise((resolve) => setTimeout(resolve, 450))
+
+    const raw = window.localStorage.getItem('native.social.v2')
+    expect(raw).toBeTruthy()
+    const saved = JSON.parse(raw as string) as { posts: Post[] }
+    const savedComment = saved.posts
+      .find((post) => post.id === 't-editar-persistir')
+      ?.comments.find((comment) => comment.id === 'c-persistir')
+    expect(savedComment?.body).toBe('Comentario después con condiciones verificadas.')
+
+    /* Recarga: el estado se vuelve a leer desde localStorage. */
+    const reloaded = freshStore()
+    const reloadedComment = reloaded
+      .postById('t-editar-persistir')
+      ?.comments.find((comment) => comment.id === 'c-persistir')
+    expect(reloadedComment?.body).toBe('Comentario después con condiciones verificadas.')
+  })
+
+  it('rechaza editar un comentario ajeno', () => {
+    const social = freshStore()
+    const other = strangerId(social.state.following)
+    const original = 'Comentario de otra persona'
+    social.state.posts.push(
+      makePost({
+        id: 't-editar-ajeno',
+        authorId: other,
+        comments: [
+          {
+            id: 'c-ajeno',
+            authorId: other,
+            body: original,
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      }),
+    )
+
+    expect(social.updateComment('t-editar-ajeno', 'c-ajeno', 'Texto editado sin permiso')).toBe(false)
+    expect(social.postById('t-editar-ajeno')?.comments[0].body).toBe(original)
+  })
+})
+
 describe('moderación · cola cooperativa', () => {
   it('un rango bajo puede denunciar pero no moderar', () => {
     const social = freshStore()

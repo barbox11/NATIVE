@@ -117,6 +117,8 @@ const editing = ref(false)
 const editError = ref('')
 const notice = ref('')
 const form = reactive({ name: '', handle: '', bio: '' })
+const confirmResetDemo = ref(false)
+let resetDemoTimer = 0
 
 usePageMeta(() => {
   if (!user.value) {
@@ -185,6 +187,28 @@ function save() {
   editing.value = false
   notice.value = 'Perfil actualizado.'
   void router.replace(`/perfil/${social.me.handle}`)
+}
+
+function onResetDemo() {
+  if (!confirmResetDemo.value) {
+    confirmResetDemo.value = true
+    notice.value = 'Esta acción no se puede deshacer. Pulsa otra vez para reiniciar la demo.'
+    window.clearTimeout(resetDemoTimer)
+    resetDemoTimer = window.setTimeout(() => {
+      confirmResetDemo.value = false
+    }, 4000)
+    return
+  }
+
+  window.clearTimeout(resetDemoTimer)
+  confirmResetDemo.value = false
+  social.resetDemo()
+  form.name = social.me.name
+  form.handle = social.me.handle
+  form.bio = social.me.bio
+  editError.value = ''
+  notice.value = 'Demo reiniciada. Se restauraron los datos iniciales.'
+  void router.replace({ name: 'perfil', params: { handle: social.me.handle } })
 }
 
 function toggleFollow() {
@@ -397,8 +421,24 @@ onMounted(() => {
 
         <p v-if="editError" class="s-error" role="alert">{{ editError }}</p>
 
+        <div class="edit__reset">
+          <button
+            type="button"
+            class="btn btn--sm"
+            :class="confirmResetDemo ? 'btn--primary' : 'btn--ghost'"
+            @click="onResetDemo"
+          >
+            {{ confirmResetDemo ? 'Confirmar reinicio' : 'Reiniciar demo' }}
+          </button>
+          <p class="s-hint">
+            {{ confirmResetDemo ? 'Se perderán tus cambios locales de esta demo.' : 'Restaura los datos iniciales.' }}
+          </p>
+        </div>
+
         <div class="edit__actions">
-          <button type="button" class="btn btn--ghost btn--sm" @click="editing = false">Cancelar</button>
+          <button type="button" class="btn btn--ghost btn--sm" @click="editing = false; confirmResetDemo = false">
+            Cancelar
+          </button>
           <button type="submit" class="btn btn--primary btn--sm">Guardar cambios</button>
         </div>
       </form>
@@ -960,10 +1000,34 @@ onMounted(() => {
   padding-left: 26px;
 }
 
+.edit__reset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 14px 0 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-line);
+}
+
+.edit__reset .s-hint {
+  text-align: right;
+}
+
 .edit__actions {
   display: flex;
   justify-content: flex-end;
   gap: 7px;
+}
+
+@media (max-width: 560px) {
+  .edit__reset {
+    align-items: stretch;
+  }
+
+  .edit__reset .s-hint {
+    text-align: left;
+  }
 }
 
 .bitacora__head {

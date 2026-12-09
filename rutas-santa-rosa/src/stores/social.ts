@@ -859,6 +859,23 @@ export const useSocialStore = defineStore('social', () => {
     return gained
   }
 
+  /** Edita un comentario propio sin alterar fecha, autor ni hilo. */
+  function updateComment(postId: string, commentId: string, body: string): boolean {
+    const post = postById(postId)
+    if (!post) return false
+
+    const comment = post.comments.find((item) => item.id === commentId)
+    if (!comment) return false
+    if (comment.authorId !== 'me') return false
+
+    if (typeof body !== 'string') return false
+    const text = body.trim()
+    if (text.length < 2 || text.length > 500) return false
+
+    comment.body = text
+    return true
+  }
+
   /**
    * Borra un comentario propio. Las respuestas ajenas que colgaban de él
    * no se pierden: suben al hilo principal en lugar de desaparecer.
@@ -1365,6 +1382,7 @@ export const useSocialStore = defineStore('social', () => {
     isSaved,
     toggleSave,
     addComment,
+    updateComment,
     deleteComment,
     addPost,
     updatePost,

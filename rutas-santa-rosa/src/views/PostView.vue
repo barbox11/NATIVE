@@ -128,6 +128,11 @@ const commentSort = ref<'recientes' | 'mejores'>('recientes')
 const replyTo = ref<{ id: string; name: string } | null>(null)
 const replyDraft = ref('')
 const armedComment = ref('')
+const editingComment = ref<{ id: string; body: string } | null>(null)
+const editingCommentLength = computed(() => editingComment.value?.body.trim().length ?? 0)
+const canSaveEditedComment = computed(
+  () => editingCommentLength.value >= 2 && editingCommentLength.value <= 500,
+)
 
 function rootCommentsOf(current: Post) {
   const ids = new Set(current.comments.map((item) => item.id))
@@ -166,6 +171,34 @@ function startReply(comment: PostComment) {
   armedComment.value = ''
 }
 
+function startEditComment(comment: PostComment) {
+  if (comment.authorId !== social.me.id) return
+  editingComment.value = { id: comment.id, body: comment.body }
+  armedComment.value = ''
+  replyTo.value = null
+  replyDraft.value = ''
+}
+
+function cancelEditComment() {
+  editingComment.value = null
+}
+
+function saveEditComment(commentId: string) {
+  const current = post.value
+  const edit = editingComment.value
+  if (!current || !edit || edit.id !== commentId) return
+  if (!canSaveEditedComment.value) {
+    announce('El comentario necesita entre 2 y 500 caracteres.')
+    return
+  }
+  if (social.updateComment(current.id, commentId, edit.body)) {
+    editingComment.value = null
+    announce('Comentario actualizado.')
+  } else {
+    announce('No pudimos guardar el comentario.')
+  }
+}
+
 function cancelReply() {
   replyTo.value = null
   replyDraft.value = ''
@@ -192,6 +225,7 @@ function onDeleteComment(comment: PostComment) {
     return
   }
   armedComment.value = ''
+  if (editingComment.value?.id === comment.id) editingComment.value = null
   if (social.deleteComment(post.value.id, comment.id)) announce('Comentario borrado.')
 }
 
@@ -689,10 +723,42 @@ function submitComment() {
                   </RouterLink>
                   <time :datetime="comment.createdAt">{{ timeAgo(comment.createdAt) }}</time>
                 </p>
-                <p class="comments__body">{{ comment.body }}</p>
+                <form
+                  v-if="editingComment?.id === comment.id"
+                  class="comments__reply comments__edit"
+                  @submit.prevent="saveEditComment(comment.id)"
+                >
+                  <label class="sr-only" :for="`edit-comment-${comment.id}`">Editar comentario</label>
+                  <textarea
+                    :id="`edit-comment-${comment.id}`"
+                    v-model="editingComment!.body"
+                    class="s-textarea"
+                    rows="3"
+                    maxlength="500"
+                  />
+                  <div class="comments__foot">
+                    <span class="s-hint">{{ editingCommentLength }}/500 · mínimo 2</span>
+                    <span class="comments__reply-btns">
+                      <button type="button" class="btn btn--sm comments__cancel" @click="cancelEditComment">
+                        Cancelar
+                      </button>
+                      <button type="submit" class="btn btn--primary btn--sm" :disabled="!canSaveEditedComment">
+                        Guardar
+                      </button>
+                    </span>
+                  </div>
+                </form>
+                <p v-else class="comments__body">{{ comment.body }}</p>
 
-                <div class="comments__actions">
+                <div v-if="editingComment?.id !== comment.id" class="comments__actions">
                   <button type="button" @click="startReply(comment)">Responder</button>
+                  <button
+                    v-if="comment.authorId === social.me.id"
+                    type="button"
+                    @click="startEditComment(comment)"
+                  >
+                    Editar
+                  </button>
                   <button
                     v-if="comment.authorId === social.me.id"
                     type="button"
@@ -747,9 +813,41 @@ function submitComment() {
                         </RouterLink>
                         <time :datetime="reply.createdAt">{{ timeAgo(reply.createdAt) }}</time>
                       </p>
-                      <p class="comments__body">{{ reply.body }}</p>
-                      <div class="comments__actions">
+                      <form
+                        v-if="editingComment?.id === reply.id"
+                        class="comments__reply comments__edit"
+                        @submit.prevent="saveEditComment(reply.id)"
+                      >
+                        <label class="sr-only" :for="`edit-comment-${reply.id}`">Editar comentario</label>
+                        <textarea
+                          :id="`edit-comment-${reply.id}`"
+                          v-model="editingComment!.body"
+                          class="s-textarea"
+                          rows="3"
+                          maxlength="500"
+                        />
+                        <div class="comments__foot">
+                          <span class="s-hint">{{ editingCommentLength }}/500 · mínimo 2</span>
+                          <span class="comments__reply-btns">
+                            <button type="button" class="btn btn--sm comments__cancel" @click="cancelEditComment">
+                              Cancelar
+                            </button>
+                            <button type="submit" class="btn btn--primary btn--sm" :disabled="!canSaveEditedComment">
+                              Guardar
+                            </button>
+                          </span>
+                        </div>
+                      </form>
+                      <p v-else class="comments__body">{{ reply.body }}</p>
+                      <div v-if="editingComment?.id !== reply.id" class="comments__actions">
                         <button type="button" @click="startReply(reply)">Responder</button>
+                        <button
+                          v-if="reply.authorId === social.me.id"
+                          type="button"
+                          @click="startEditComment(reply)"
+                        >
+                          Editar
+                        </button>
                         <button
                           v-if="reply.authorId === social.me.id"
                           type="button"
