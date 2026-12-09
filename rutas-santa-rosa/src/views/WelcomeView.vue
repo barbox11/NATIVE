@@ -264,7 +264,7 @@ function finish() {
 }
 
 .wz-steps li span {
-  color: var(--color-river);
+  color: var(--color-ink-mute);
   font-weight: 700;
 }
 

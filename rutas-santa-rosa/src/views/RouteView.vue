@@ -685,7 +685,7 @@ watch(
 }
 
 .rhead__sep {
-  color: var(--color-line-strong);
+  color: var(--color-ink-mute);
 }
 
 .rhead h1 {

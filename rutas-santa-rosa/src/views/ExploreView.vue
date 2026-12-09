@@ -361,7 +361,7 @@ function onViewportChange(event: MediaQueryListEvent) {
         <CategoryFilters v-model="category" :counts="categoryCounts" />
       </div>
 
-      <PlaceList @open-filters="filterOpen = true" @propose="openPropose" />
+      <PlaceList :filters-open="filterOpen" @open-filters="filterOpen = true" @propose="openPropose" />
 
       <footer class="panel__foot">
         <span class="panel__foot-dot" aria-hidden="true" />

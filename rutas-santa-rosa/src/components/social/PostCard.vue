@@ -464,7 +464,9 @@ async function share() {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--cat) 82%, var(--color-ink));
+  /* La tinta de categoría no llegaba a 4.5:1 sobre la píldora; el texto va
+     en tinta suave y la categoría se queda en icono y borde. */
+  color: var(--color-ink-soft);
 }
 
 .post__cat-icon {
@@ -472,7 +474,7 @@ async function share() {
   height: 11px;
   flex: none;
   fill: none;
-  stroke: currentColor;
+  stroke: var(--cat);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -596,7 +598,7 @@ async function share() {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--rep) 82%, var(--color-ink));
+  color: var(--color-ink);
 }
 
 .report__seal svg {
@@ -638,7 +640,7 @@ async function share() {
   background: var(--color-card);
   font-size: 9px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--rep) 86%, var(--color-ink));
+  color: var(--color-ink);
 }
 
 .report__confirm:hover {

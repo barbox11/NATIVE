@@ -532,6 +532,11 @@ main:focus {
     box-shadow 0.2s ease;
 }
 
+/* Sobre coral el blanco no llega a 4.5:1 (R≈3.1): la cifra va en tinta. */
+.pin[data-cat='ciclismo'] .pin__badge {
+  color: #232323;
+}
+
 .pin__num {
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -589,7 +594,9 @@ main:focus {
 
 .pin.is-selected .pin__badge {
   background: #f8f5f2;
-  color: var(--pin);
+  /* Fondo fijo claro en ambos temas: la tinta se oscurece sin perder el
+     tono de categoría (el coral puro quedaba en 3.1:1). */
+  color: color-mix(in srgb, var(--pin) 70%, #232323);
   box-shadow:
     0 0 0 3px var(--pin),
     0 0 0 7px rgba(248, 245, 242, 0.9),
@@ -789,7 +796,7 @@ main:focus {
 }
 
 .route-endpoint--finish .route-endpoint__label {
-  color: var(--color-clay);
+  color: var(--color-clay-ink);
   border-color: color-mix(in srgb, var(--color-clay) 34%, transparent);
   background: color-mix(in srgb, var(--color-clay-soft) 88%, transparent);
 }
@@ -847,7 +854,8 @@ div.maplibregl-map {
 
 .map-shell .maplibregl-ctrl-attrib {
   border-radius: 10px 0 0 0;
-  background: rgba(255, 254, 254, 0.88) !important;
+  background: var(--color-card) !important;
+  color: var(--color-ink-soft) !important;
   font-size: 10px;
 }
 
@@ -905,7 +913,8 @@ div.maplibregl-map {
 
 .route-map .maplibregl-ctrl-attrib {
   border-radius: 10px 0 0 0;
-  background: rgba(255, 254, 254, 0.9) !important;
+  background: var(--color-card) !important;
+  color: var(--color-ink-soft) !important;
   font-size: 9.5px;
 }
 
@@ -1130,6 +1139,32 @@ body.page-scroll #app {
 }
 
 /* ------------------------------------------------------------------
+   Objetivos táctiles en móvil (390 px)
+   40 px en los controles pequeños. No es una regla global sobre `button`.
+------------------------------------------------------------------ */
+@media (max-width: 480px) {
+  .site-head__publish,
+  .site-head__icon,
+  .site-head__menu,
+  .theme-toggle,
+  .btn--sm,
+  .post__follow,
+  .act,
+  .comments__sort button,
+  .comments__actions button,
+  .card__save,
+  .save__remove,
+  .photo button,
+  .search__clear,
+  .drawer__close,
+  .chip,
+  .filter-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+/* ------------------------------------------------------------------
    Pines de las paradas de una ruta (inyectados por MapLibre)
 ------------------------------------------------------------------ */
 .trail-pin {
@@ -1162,6 +1197,11 @@ body.page-scroll #app {
     box-shadow 0.2s ease;
 }
 
+/* Igual que la insignia del mapa: sobre coral, tinta oscura. */
+.trail-pin[data-cat='ciclismo'] .trail-pin__dot {
+  color: #232323;
+}
+
 .trail-pin:hover .trail-pin__dot,
 .trail-pin.is-active .trail-pin__dot {
   transform: scale(1.16);
@@ -1172,7 +1212,7 @@ body.page-scroll #app {
 
 .trail-pin.is-active .trail-pin__dot {
   background: #f8f5f2;
-  color: var(--pin);
+  color: color-mix(in srgb, var(--pin) 70%, #232323);
   border-color: var(--pin);
 }
 

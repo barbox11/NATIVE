@@ -7,6 +7,9 @@ import type { SortMode } from '@/stores/explore'
 
 const emit = defineEmits<{ 'open-filters': []; propose: [] }>()
 
+/* Estado de la hoja de filtros, para aria-expanded en el botón. */
+const props = defineProps<{ filtersOpen?: boolean }>()
+
 const explore = useExploreStore()
 const { filtered, selectedId, savedIds, activeFilterCount } = storeToRefs(explore)
 
@@ -35,6 +38,8 @@ function onSort(event: Event) {
           class="filter-btn"
           :class="{ 'is-active': activeFilterCount > 0 }"
           :aria-label="`Filtros avanzados, ${activeFilterCount} activos`"
+          aria-controls="filters-panel"
+          :aria-expanded="Boolean(props.filtersOpen)"
           @click="emit('open-filters')"
         >
           <SlidersHorizontal aria-hidden="true" />

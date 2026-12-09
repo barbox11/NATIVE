@@ -8,26 +8,68 @@ const props = defineProps<{ rank: Rank }>()
 const emit = defineEmits<{ close: [] }>()
 
 const closeButton = ref<HTMLButtonElement | null>(null)
+const card = ref<HTMLElement | null>(null)
 let previousOverflow = ''
+let previousActiveElement: HTMLElement | null = null
 
 function close() {
   emit('close')
 }
 
+/* Trampa de foco: Tab queda dentro de la tarjeta (WCAG 2.4.3 / 2.1.2). */
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+function focusables(): HTMLElement[] {
+  return card.value ? Array.from(card.value.querySelectorAll<HTMLElement>(FOCUSABLE)) : []
+}
+
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') close()
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    close()
+    return
+  }
+  if (event.key !== 'Tab') return
+
+  const items = focusables()
+  if (!items.length) {
+    event.preventDefault()
+    card.value?.focus()
+    return
+  }
+  const first = items[0]
+  const last = items[items.length - 1]
+  const active = document.activeElement
+  const inside = active instanceof Node && card.value?.contains(active) === true
+
+  if (!inside) {
+    event.preventDefault()
+    ;(event.shiftKey ? last : first).focus()
+    return
+  }
+  if (event.shiftKey && (active === first || active === card.value)) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault()
+    first.focus()
+  }
 }
 
 onMounted(() => {
   previousOverflow = document.body.style.overflow
+  previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null
   document.body.style.overflow = 'hidden'
   closeButton.value?.focus()
-  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('keydown', onKeydown, true)
 })
 
 onBeforeUnmount(() => {
   document.body.style.overflow = previousOverflow
-  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('keydown', onKeydown, true)
+  /* El foco vuelve al elemento que abrió el aviso de rango. */
+  previousActiveElement?.focus()
 })
 </script>
 
@@ -35,10 +77,12 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <div class="rankup" role="presentation" @click.self="close">
       <div
+        ref="card"
         class="rankup__card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="rankup-title"
+        tabindex="-1"
         :style="{
           '--rank': props.rank.color,
           '--rank-ink': props.rank.ink,
@@ -142,8 +186,8 @@ onBeforeUnmount(() => {
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-card) 88%, transparent);

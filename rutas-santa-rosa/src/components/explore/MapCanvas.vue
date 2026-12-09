@@ -60,6 +60,7 @@ function pinElement(place: Place): HTMLButtonElement {
   el.className = 'pin'
   el.style.setProperty('--pin', meta.color)
   el.dataset.pattern = meta.pattern
+  el.dataset.cat = meta.id
   el.setAttribute('aria-label', `${num}. ${place.name} · ${meta.short}`)
   el.title = `${num} · ${place.name}`
   el.innerHTML = `

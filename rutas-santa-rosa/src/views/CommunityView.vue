@@ -653,7 +653,7 @@ onBeforeUnmount(() => {
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--color-river);
+  color: var(--color-river-ink);
 }
 
 .wz-banner__cta svg {

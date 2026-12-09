@@ -193,6 +193,7 @@ function stopElement(index: number, label: string): HTMLButtonElement {
   el.type = 'button'
   el.className = 'trail-pin'
   el.style.setProperty('--pin', color())
+  el.dataset.cat = props.route.category
   el.setAttribute('aria-label', `Parada ${index + 1}: ${label}`)
   el.title = `${index + 1} · ${label}`
   el.innerHTML = `<span class="trail-pin__dot">${String(index + 1).padStart(2, '0')}</span>`

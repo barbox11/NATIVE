@@ -296,7 +296,7 @@ function markRead(item: SocialNotification) {
 }
 
 .np-item__new {
-  color: var(--color-river);
+  color: var(--color-river-ink);
 }
 
 .np-item__badge {

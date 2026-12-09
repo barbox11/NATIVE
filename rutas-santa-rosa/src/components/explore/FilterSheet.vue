@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { RotateCcw, X } from '@lucide/vue'
 import { useExploreStore } from '@/stores/explore'
@@ -21,23 +21,87 @@ function label(value: Difficulty | 'todas') {
   return value === 'todas' ? 'Todas' : DIFFICULTY_LABEL[value]
 }
 
+/* Trampa de foco: el Tab queda dentro del diálogo mientras esté abierto
+   (WCAG 2.4.3 / 2.1.2) y Escape lo cierra desde cualquier punto. */
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+function focusables(): HTMLElement[] {
+  return panel.value ? Array.from(panel.value.querySelectorAll<HTMLElement>(FOCUSABLE)) : []
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    emit('close')
+    return
+  }
+  if (event.key !== 'Tab') return
+
+  const items = focusables()
+  if (!items.length) {
+    event.preventDefault()
+    panel.value?.focus()
+    return
+  }
+  const first = items[0]
+  const last = items[items.length - 1]
+  const active = document.activeElement
+  const inside = active instanceof Node && panel.value?.contains(active) === true
+
+  if (!inside) {
+    event.preventDefault()
+    ;(event.shiftKey ? last : first).focus()
+    return
+  }
+  if (event.shiftKey && (active === first || active === panel.value)) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && (active === last || active === panel.value)) {
+    event.preventDefault()
+    first.focus()
+  }
+}
+
+let previousOverflow = ''
+let previousActiveElement: HTMLElement | null = null
+
 watch(
   () => props.open,
   async (open) => {
-    if (!open) return
-    await nextTick()
-    panel.value?.focus()
+    if (open) {
+      previousOverflow = document.body.style.overflow
+      previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      document.body.style.overflow = 'hidden'
+      await nextTick()
+      panel.value?.focus()
+      window.addEventListener('keydown', onKeydown, true)
+    } else {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeydown, true)
+      /* El foco vuelve al control que abrió la hoja. */
+      previousActiveElement?.focus()
+      previousActiveElement = null
+    }
   },
 )
+
+onBeforeUnmount(() => {
+  document.body.style.overflow = previousOverflow
+  window.removeEventListener('keydown', onKeydown, true)
+  previousActiveElement?.focus()
+  previousActiveElement = null
+})
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="fade">
-      <div v-if="open" class="overlay" @click.self="emit('close')" @keydown.esc="emit('close')">
+      <div v-if="open" class="overlay" @click.self="emit('close')">
         <Transition name="drawer" appear>
           <section
             ref="panel"
+            id="filters-panel"
             class="drawer"
             role="dialog"
             aria-modal="true"
@@ -194,8 +258,8 @@ watch(
 .drawer__close {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   flex: none;
   border: 1px solid var(--color-line);
   border-radius: 10px;

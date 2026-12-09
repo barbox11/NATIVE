@@ -133,6 +133,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        /* El motor del mapa, su worker y la imagen social se cargan bajo
+           demanda; no inflan el precache de la portada. */
+        globIgnores: [
+          'assets/maplibre*',
+          'maplibre-gl-worker*',
+          '**/maplibre-gl-worker*',
+          'og-image',
+          'og-image*',
+          '**/og-image*',
+        ],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [
