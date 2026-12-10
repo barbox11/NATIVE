@@ -27,6 +27,11 @@ import UserAvatar from '@/components/social/UserAvatar.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { ROUTES } from '@/data/routes'
 import { rankFor } from '@/data/ranks'
+import {
+  buildUserDataExport,
+  downloadUserDataExport,
+} from '@/lib/export-data'
+import { useCuadernoStore } from '@/stores/cuaderno'
 import { useSocialStore } from '@/stores/social'
 import { formatNumber } from '@/utils/format'
 import { compressImage } from '@/utils/image'
@@ -35,6 +40,7 @@ import type { SocialUser } from '@/types/social'
 const route = useRoute()
 const router = useRouter()
 const social = useSocialStore()
+const cuaderno = useCuadernoStore()
 
 const handleParam = computed(() =>
   typeof route.params.handle === 'string' ? route.params.handle : social.me.handle,
@@ -213,6 +219,19 @@ function onResetDemo() {
 
 function toggleFollow() {
   if (user.value) social.toggleFollow(user.value.id)
+}
+
+/**
+ * Descarga «mis datos»: perfil, entradas propias, comentarios, seguimientos
+ * y cuaderno. Las imágenes NO se incluyen (`photosIncluded: false`): las
+ * fotos viven en IndexedDB y pueden pesar más de ~2 MB; solo viajan los
+ * metadatos. El contenido se genera en el dispositivo; nada sale a ningún
+ * servidor.
+ */
+function onDownloadData() {
+  const payload = buildUserDataExport(social, cuaderno)
+  downloadUserDataExport(payload)
+  notice.value = 'Tus datos se descargaron en JSON. Las imágenes no se incluyen.'
 }
 
 /* Denuncia de usuario: mismo motivo-en-un-toque que en las entradas. */
@@ -422,16 +441,24 @@ onMounted(() => {
         <p v-if="editError" class="s-error" role="alert">{{ editError }}</p>
 
         <div class="edit__reset">
-          <button
-            type="button"
-            class="btn btn--sm"
-            :class="confirmResetDemo ? 'btn--primary' : 'btn--ghost'"
-            @click="onResetDemo"
-          >
-            {{ confirmResetDemo ? 'Confirmar reinicio' : 'Reiniciar demo' }}
-          </button>
+          <div class="edit__reset-actions">
+            <button type="button" class="btn btn--ghost btn--sm" @click="onDownloadData">
+              Descargar mis datos (JSON)
+            </button>
+            <button
+              type="button"
+              class="btn btn--sm"
+              :class="confirmResetDemo ? 'btn--primary' : 'btn--ghost'"
+              @click="onResetDemo"
+            >
+              {{ confirmResetDemo ? 'Confirmar reinicio' : 'Reiniciar demo' }}
+            </button>
+          </div>
           <p class="s-hint">
             {{ confirmResetDemo ? 'Se perderán tus cambios locales de esta demo.' : 'Restaura los datos iniciales.' }}
+          </p>
+          <p class="s-hint edit__loss">
+            Los datos viven solo en este navegador. Borrar sus datos del sitio los eliminará.
           </p>
         </div>
 
@@ -1014,6 +1041,18 @@ onMounted(() => {
   text-align: right;
 }
 
+.edit__reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
+.edit__loss {
+  max-width: 52ch;
+}
+
 .edit__actions {
   display: flex;
   justify-content: flex-end;
@@ -1027,6 +1066,12 @@ onMounted(() => {
 
   .edit__reset .s-hint {
     text-align: left;
+  }
+
+  .edit__reset-actions {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
   }
 }
 
