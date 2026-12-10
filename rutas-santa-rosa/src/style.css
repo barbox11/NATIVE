@@ -1146,6 +1146,7 @@ body.page-scroll #app {
   .site-head__publish,
   .site-head__icon,
   .site-head__menu,
+  .site-head__me,
   .theme-toggle,
   .btn--sm,
   .post__follow,
@@ -1154,13 +1155,117 @@ body.page-scroll #app {
   .comments__actions button,
   .card__save,
   .save__remove,
+  .memo__remove,
   .photo button,
+  .photo-add,
   .search__clear,
   .drawer__close,
   .chip,
-  .filter-btn {
+  .filter-btn,
+  .skip-link,
+  .brand,
+  .brand-mobile,
+  .pin,
+  .trail-pin,
+  .panel__grip,
+  .tools__close,
+  .route-map__fit,
+  .map-park,
+  .post__open,
+  .post__read,
+  .post__allcomments,
+  .report__confirm,
+  .follow,
+  .ch__claim,
+  .reward__claim,
+  .np-read,
+  .back,
+  .rrow__cta,
+  .rcard__cta,
+  .s-panel__link,
+  .rp__link,
+  .more__link,
+  .myweek__link,
+  .me__link,
+  .rules__link,
+  .lt__who,
+  .sort,
+  .sort select,
+  .ruia,
+  .doc,
+  .feedbar__tabs button,
+  .explore-tabs button,
+  .np-tabs button,
+  .md-tabs button,
+  .bitacora__tabs button,
+  .foot__col a,
+  .post__name a,
+  .post__where a,
+  .post__tags a,
+  .entry__tags a,
+  .comments__meta a,
+  .rcard__title a,
+  .me__stats a,
+  .req__source a,
+  .routes a,
+  .entry__who p a,
+  .menu-mobile a {
     min-width: 40px;
     min-height: 40px;
+  }
+
+  .skip-link,
+  .post__open,
+  .post__read,
+  .post__allcomments,
+  .s-panel__link,
+  .rp__link,
+  .more__link,
+  .myweek__link,
+  .me__link,
+  .rules__link,
+  .lt__who,
+  .back,
+  .rrow__cta,
+  .rcard__cta,
+  .foot__col a,
+  .post__name a,
+  .post__where a,
+  .post__tags a,
+  .entry__tags a,
+  .comments__meta a,
+  .rcard__title a,
+  .me__stats a,
+  .req__source a,
+  .routes a,
+  .entry__who p a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .post__read {
+    justify-content: flex-start;
+  }
+
+  label[for]:not(.sr-only) {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .s-field > label:not(.sr-only),
+  .side__note-label,
+  .sort,
+  .segmented__item {
+    min-height: 40px;
+  }
+
+  /* Controles MapLibre: `.route-map` fija 34 px con `!important`;
+     aquí sólo se amplía el área de impacto, no el icono. */
+  .maplibregl-ctrl-group button {
+    min-width: 40px !important;
+    min-height: 40px !important;
   }
 }
 

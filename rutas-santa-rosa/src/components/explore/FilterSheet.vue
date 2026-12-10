@@ -389,6 +389,16 @@ onBeforeUnmount(() => {
   background: var(--color-moss);
 }
 
+@media (max-width: 480px) {
+  /* Amplía el objetivo táctil sin engordar la pista visible. */
+  .range {
+    box-sizing: content-box;
+    padding: 18px 0;
+    background-clip: content-box;
+    background-origin: content-box;
+  }
+}
+
 .range__scale {
   display: flex;
   justify-content: space-between;
