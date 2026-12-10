@@ -640,7 +640,7 @@ function submitComment() {
                 :ring="false"
               />
             </span>
-            Le sirvió a <strong>{{ usefulWho.label }}</strong>
+            <span>Le sirvió a <strong>{{ usefulWho.label }}</strong></span>
           </p>
         </header>
 
