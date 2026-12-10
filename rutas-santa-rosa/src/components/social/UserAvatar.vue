@@ -32,7 +32,16 @@ const photo = computed(() => props.user.avatarSrc ?? '')
 
 <template>
   <span class="avatar" :class="{ 'avatar--ring': ring }" :style="style" aria-hidden="true">
-    <img v-if="photo" class="avatar__photo" :src="photo" alt="" />
+    <img
+      v-if="photo"
+      class="avatar__photo"
+      :src="photo"
+      alt=""
+      loading="lazy"
+      decoding="async"
+      :width="size"
+      :height="size"
+    />
     <template v-else>
       <span class="avatar__topo" />
       <span>{{ initials }}</span>

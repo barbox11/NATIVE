@@ -46,12 +46,12 @@
     <meta property="og:locale" content="es_CO" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/og-image.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist+Mono:wght@400..600&family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@1&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fuentes autoalojadas en /public/fonts (ver @font-face en style.css):
+         sin CSS externa que bloquee el primer pintado. Solo se precargan las
+         dos familias del texto principal; la mono y la serif llegan con la
+         hoja de estilos, a pocos ms de distancia. -->
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>NATIVE · Rutas y bitácora de Santa Rosa de Cabal</title>
   </head>
   <body>

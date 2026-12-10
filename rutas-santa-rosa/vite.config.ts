@@ -145,27 +145,14 @@ export default defineConfig({
         ],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
+        /* Las fuentes van autoalojadas en /public/fonts y entran en el
+           precache (globPatterns incluye woff2); ya no hace falta caché
+           en tiempo de ejecución para dominios de Google Fonts. */
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'native-fonts-css',
-              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'native-fonts',
-              expiration: { maxEntries: 24, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/[abc]\.tile\.opentopomap\.org\/.*/i,
+            /* Mismo proveedor que MAP_STYLE en src/lib/maplibre.ts: la regla
+               anterior apuntaba a opentopomap y nunca llegó a cachear nada. */
+            urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'native-tiles',

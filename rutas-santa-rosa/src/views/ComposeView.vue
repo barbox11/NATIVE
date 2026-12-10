@@ -518,7 +518,7 @@ function submit() {
             <span class="s-label">Fotos de campo</span>
             <div class="photos">
               <figure v-for="(photo, index) in photos" :key="photo.id" class="photo">
-                <img :src="photo.src" :alt="photo.alt" />
+                <img :src="photo.src" :alt="photo.alt" loading="lazy" decoding="async" />
                 <button type="button" :aria-label="`Quitar foto ${index + 1}`" @click="removePhoto(index)">
                   <X aria-hidden="true" />
                 </button>

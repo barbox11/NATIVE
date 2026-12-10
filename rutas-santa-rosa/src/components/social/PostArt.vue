@@ -154,7 +154,7 @@ const scene = computed(() => {
 
 <template>
   <div class="post-art" :class="{ 'post-art--photo': src }">
-    <img v-if="src" :src="src" :alt="alt" loading="lazy" decoding="async" />
+    <img v-if="src" :src="src" :alt="alt" width="800" height="640" loading="lazy" decoding="async" />
 
     <svg
       v-else

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   ArrowLeft,
@@ -21,7 +21,13 @@ import ElevationProfile from '@/components/routes/ElevationProfile.vue'
 import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import PostCard from '@/components/social/PostCard.vue'
 import RouteCard from '@/components/routes/RouteCard.vue'
-import RouteMap from '@/components/routes/RouteMap.vue'
+import type RouteMapComponent from '@/components/routes/RouteMap.vue'
+
+/* El mapa (y con él el motor MapLibre, ~1 MB) no se pide hasta que el
+   bloque «board» entra en el margen del observador (ver mapReady): en
+   rutas donde queda lejos bajo el pliegue, la ficha abre sin descargarlo.
+   La altura fija de .board__map reserva el hueco, así no hay salto. */
+const RouteMap = defineAsyncComponent(() => import('@/components/routes/RouteMap.vue'))
 import SiteFooter from '@/components/ui/SiteFooter.vue'
 import SiteHeader from '@/components/ui/SiteHeader.vue'
 import StarRating from '@/components/ui/StarRating.vue'
@@ -68,7 +74,9 @@ const routePosts = computed(() => allRoutePosts.value.slice(0, 3))
 
 const hoveredStop = ref<number | null>(null)
 const mapBlock = ref<HTMLElement | null>(null)
-const mapRef = ref<InstanceType<typeof RouteMap> | null>(null)
+const mapRef = ref<InstanceType<typeof RouteMapComponent> | null>(null)
+const mapReady = ref(false)
+let mapObserver: IntersectionObserver | null = null
 const cuaderno = useCuadernoStore()
 const saved = computed(() => (trail.value ? cuaderno.isRouteSaved(trail.value.id) : false))
 const memo = computed({
@@ -103,6 +111,9 @@ function flash(message: string) {
 
 function focusStop(position: number) {
   hoveredStop.value = position
+  /* Si el mapa aún no se ha montado, se pide ahora: al montar lee
+     hoveredStop y marca la parada activa en addStops(). */
+  mapReady.value = true
   mapRef.value?.focus(position)
 
   if (window.matchMedia('(max-width: 1023px)').matches) {
@@ -196,8 +207,31 @@ usePageMeta(() => ({
     : null,
 }))
 
+onMounted(() => {
+  const block = mapBlock.value
+  if (!block || typeof IntersectionObserver === 'undefined') {
+    mapReady.value = true
+    return
+  }
+  /* 700 px de margen: el chunk de MapLibre se descarga mientras el bloque
+     aún se acerca, y el mapa está listo al llegar. */
+  mapObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        mapReady.value = true
+        mapObserver?.disconnect()
+        mapObserver = null
+      }
+    },
+    { rootMargin: '700px 0px' },
+  )
+  mapObserver.observe(block)
+})
+
 onBeforeUnmount(() => {
   window.clearTimeout(noticeTimer)
+  mapObserver?.disconnect()
+  mapObserver = null
 })
 
 watch(
@@ -353,6 +387,7 @@ watch(
       <section class="board">
         <div ref="mapBlock" class="board__map">
           <RouteMap
+            v-if="mapReady"
             ref="mapRef"
             :route="trail"
             :hovered-stop="hoveredStop"
