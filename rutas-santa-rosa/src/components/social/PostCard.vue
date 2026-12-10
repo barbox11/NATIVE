@@ -576,7 +576,6 @@ async function share() {
   gap: 7px;
   padding: 10px 11px;
   border: 1px solid color-mix(in srgb, var(--rep) 34%, transparent);
-  border-left: 3px solid var(--rep);
   border-radius: 10px;
   background: color-mix(in srgb, var(--rep) 7%, var(--color-card));
 }
@@ -866,7 +865,7 @@ async function share() {
 }
 
 .act.is-pop svg {
-  animation: useful-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: useful-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .act--share {

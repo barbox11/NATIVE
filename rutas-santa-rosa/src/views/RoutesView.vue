@@ -1630,7 +1630,7 @@ usePageMeta(() => ({
   font-weight: 600;
   line-height: 0.78;
   letter-spacing: -0.04em;
-  color: var(--color-paper-3);
+  color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
 

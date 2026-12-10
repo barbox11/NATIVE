@@ -211,7 +211,7 @@ const ridges = computed(() => {
           <path d="M602 358v14M602 358h-14" stroke-width="1" />
         </g>
 
-        <g v-if="!quiet" class="art__labels" fill="#232323" font-size="9" fill-opacity="0.45">
+        <g v-if="!quiet" class="art__labels" fill="#232323" font-size="9" fill-opacity="1">
           <text x="38" y="42" letter-spacing="1.2">N</text>
           <text x="560" y="382" letter-spacing="1.2">
             {{ formatDecimal(route.distanceKm) }} KM

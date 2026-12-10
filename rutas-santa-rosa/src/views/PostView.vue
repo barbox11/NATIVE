@@ -1161,7 +1161,6 @@ function submitComment() {
   gap: 8px;
   padding: 13px 14px;
   border: 1px solid color-mix(in srgb, var(--rep) 34%, transparent);
-  border-left: 4px solid var(--rep);
   border-radius: 11px;
   background: color-mix(in srgb, var(--rep) 7%, var(--color-card));
 }
