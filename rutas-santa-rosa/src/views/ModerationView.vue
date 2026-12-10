@@ -5,7 +5,7 @@ import SocialShell from '@/components/social/SocialShell.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useSocialStore } from '@/stores/social'
 import { timeAgo } from '@/utils/time'
-import type { ModerationReport } from '@/types/social'
+import type { ModerationLogAction, ModerationReport } from '@/types/social'
 
 const social = useSocialStore()
 
@@ -33,6 +33,29 @@ const STATUS_LABEL: Record<string, string> = {
   pendiente: 'En cola',
   oculto: 'Entrada oculta',
   descartado: 'Descartado',
+}
+
+/* Registro inmutable: el historial muestra lo más reciente primero. */
+const ACTION_VERB: Record<ModerationLogAction, string> = {
+  reportar: 'reportó',
+  ocultar: 'ocultó',
+  descartar: 'descartó',
+  restaurar: 'restauró',
+}
+
+const LOG_PAGE = 20
+const shownLogCount = ref(LOG_PAGE)
+
+const logSorted = computed(() => [...social.state.moderationLog].reverse())
+const visibleLog = computed(() => logSorted.value.slice(0, shownLogCount.value))
+const hasMoreLog = computed(() => logSorted.value.length > visibleLog.value.length)
+
+function actorName(actorId: string): string {
+  return social.state.users.find((item) => item.id === actorId)?.name ?? actorId
+}
+
+function showMoreLog() {
+  shownLogCount.value += LOG_PAGE
 }
 
 function targetHref(report: ModerationReport): string {
@@ -194,6 +217,46 @@ const notice = ref('')
           }}
         </p>
       </div>
+
+      <!-- Registro inmutable de decisiones: al final de la página, lo más reciente primero. -->
+      <section class="md-history" aria-labelledby="md-history-title">
+        <header class="md-history__head">
+          <h2 id="md-history-title">Registro de decisiones</h2>
+          <span>{{ logSorted.length }} {{ logSorted.length === 1 ? 'entrada' : 'entradas' }}</span>
+        </header>
+
+        <p v-if="!logSorted.length" class="md-history__empty">
+          Todavía no hay decisiones registradas. Cada denuncia, ocultamiento, restauración y
+          descarte quedará aquí con fecha, quién y sobre qué.
+        </p>
+
+        <ol v-else class="md-history__list">
+          <li
+            v-for="(entry, index) in visibleLog"
+            :key="`${entry.at}-${entry.action}-${index}`"
+            class="md-history__item"
+          >
+            <time class="md-history__time" :datetime="entry.at">{{ timeAgo(entry.at) }}</time>
+            <div class="md-history__body">
+              <p class="md-history__event">
+                <strong>{{ actorName(entry.actorId) }}</strong>
+                {{ ACTION_VERB[entry.action] }}
+                <span class="md-history__target">{{ entry.targetLabel }}</span>
+              </p>
+              <p v-if="entry.reason" class="md-history__reason">«{{ entry.reason }}»</p>
+            </div>
+          </li>
+        </ol>
+
+        <button
+          v-if="hasMoreLog"
+          type="button"
+          class="btn btn--ghost btn--sm md-history__more"
+          @click="showMoreLog"
+        >
+          Ver más
+        </button>
+      </section>
     </template>
   </SocialShell>
 </template>
@@ -424,6 +487,106 @@ const notice = ref('')
   border: 1px solid color-mix(in srgb, var(--color-amber) 45%, transparent);
   background: color-mix(in srgb, var(--color-amber) 14%, var(--color-card));
   color: var(--color-amber-ink);
+}
+
+/* Historial: lista simple al final, con «Ver más» a partir de 20. */
+.md-history {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--color-line);
+}
+
+.md-history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.md-history__head h2 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.md-history__head span {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.md-history__empty {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-ink-mute);
+}
+
+.md-history__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-history__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-card);
+  overflow-wrap: break-word;
+}
+
+.md-history__time {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-mute);
+}
+
+.md-history__body {
+  min-width: 0;
+}
+
+.md-history__event {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+
+.md-history__event strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.md-history__target {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.md-history__reason {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-ink-mute);
+}
+
+.md-history__more {
+  display: flex;
+  margin: 12px auto 0;
 }
 
 @media (max-width: 720px) {
