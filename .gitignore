@@ -1,0 +1,14 @@
+# Herramientas de agentes locales (no forman parte del producto)
+.agents/
+skills-lock.json
+
+# Dependencias y salida de build
+node_modules/
+dist/
+*.local
+
+# Editors / SO
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
