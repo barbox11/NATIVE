@@ -11,6 +11,7 @@ import {
   SEED_POSTS,
   SEED_USERS,
 } from '@/data/social'
+import { record } from '@/lib/metrics'
 import { scorePost } from '@/lib/points'
 import { getAllPhotos, putPhotos, deletePhotos, clearPhotos, deletePhoto } from '@/lib/photos-db'
 import {
@@ -25,6 +26,8 @@ import type {
   Challenge,
   FeedFilter,
   ModerationKind,
+  ModerationLogAction,
+  ModerationLogEntry,
   ModerationReport,
   NewPostInput,
   Post,
@@ -57,6 +60,8 @@ interface SocialState {
   onboarded: boolean
   /** Cola de moderación: denuncias de entradas y usuarios. */
   moderation: ModerationReport[]
+  /** Registro inmutable de decisiones: se añade, nunca se reescribe. */
+  moderationLog: ModerationLogEntry[]
 }
 
 export interface UsefulResult {
@@ -82,6 +87,7 @@ function emptyState(): SocialState {
     claimedRewards: [],
     onboarded: false,
     moderation: [],
+    moderationLog: [],
   }
 }
 
@@ -170,6 +176,35 @@ function normalizeModeration(raw: unknown): ModerationReport[] {
   })
 }
 
+const MODERATION_LOG_ACTIONS: ModerationLogAction[] = [
+  'ocultar',
+  'descartar',
+  'restaurar',
+  'reportar',
+]
+
+function normalizeModerationLog(raw: unknown): ModerationLogEntry[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((item): item is ModerationLogEntry => {
+      const entry = item as ModerationLogEntry
+      return Boolean(
+        entry &&
+          typeof entry.at === 'string' &&
+          typeof entry.actorId === 'string' &&
+          typeof entry.targetLabel === 'string' &&
+          MODERATION_LOG_ACTIONS.includes(entry.action),
+      )
+    })
+    .map((entry) => ({
+      at: entry.at,
+      actorId: entry.actorId,
+      action: entry.action,
+      targetLabel: entry.targetLabel,
+      ...(typeof entry.reason === 'string' && entry.reason ? { reason: entry.reason } : {}),
+    }))
+}
+
 /** Reinicia la liga si cambió el mes, sin tocar las huellas acumuladas del rango. */
 function ensureMonth(target: SocialState, now = new Date()): SocialState {
   const current = monthKey(now)
@@ -203,6 +238,7 @@ function migrateLegacy(parsed: Partial<SocialState> & Record<string, unknown>): 
       : [],
     onboarded: parsed.onboarded === true,
     moderation: normalizeModeration(parsed.moderation),
+    moderationLog: normalizeModerationLog(parsed.moderationLog),
   })
 }
 
@@ -238,6 +274,7 @@ function readStorage(): SocialState {
         : [],
       onboarded: parsed.onboarded === true,
       moderation: normalizeModeration(parsed.moderation),
+      moderationLog: normalizeModerationLog(parsed.moderationLog),
     })
   } catch {
     return emptyState()
@@ -708,6 +745,8 @@ export const useSocialStore = defineStore('social', () => {
     } else {
       state.value.following.unshift(id)
       target.followers += 1
+      /* Métrica de activación: al alcanzar 3 seguimientos. */
+      if (state.value.following.length === 3) record('followed_3')
       /* Acuse honesto de la acción: confirma el seguimiento y deja un atajo
          a la bitácora de quien acabas de seguir. */
       pushNotification({
@@ -844,6 +883,9 @@ export const useSocialStore = defineStore('social', () => {
       ...(parent ? { parentId: parent.id } : {}),
     })
 
+    /* Métrica de activación: comentario raíz o respuesta. */
+    record(parent ? 'replied' : 'commented', { postType: post.type })
+
     let gained = 0
     if (text.length >= 8 && beforeCount < 20) {
       gained = 5
@@ -966,6 +1008,9 @@ export const useSocialStore = defineStore('social', () => {
 
     state.value.posts.unshift(post)
 
+    /* Métrica de activación: publicación, con su tipo. */
+    record('published', { type: post.type })
+
     if (post.type === 'salida') {
       me.value.stats.outings += 1
       me.value.stats.distanceKm += stats?.distanceKm ?? 0
@@ -1026,6 +1071,8 @@ export const useSocialStore = defineStore('social', () => {
     me.value.name = name
     me.value.handle = handle
     me.value.bio = bio
+    /* Métrica de activación: guardar perfil por primera vez (dedup interno). */
+    record('profile_registered', { handle })
     return { ok: true }
   }
 
@@ -1135,6 +1182,23 @@ export const useSocialStore = defineStore('social', () => {
     ),
   )
 
+  /** Registro inmutable: solo se añaden entradas; nunca se editan ni se borran. */
+  function appendModerationLog(
+    action: ModerationLogAction,
+    targetLabel: string,
+    reason?: string,
+    at: string = new Date().toISOString(),
+  ) {
+    const entry: ModerationLogEntry = {
+      at,
+      actorId: CURRENT_USER_ID,
+      action,
+      targetLabel,
+      ...(reason ? { reason } : {}),
+    }
+    state.value.moderationLog.push(entry)
+  }
+
   function reportContent(
     kind: ModerationKind,
     targetId: string,
@@ -1168,6 +1232,7 @@ export const useSocialStore = defineStore('social', () => {
     )
     if (already) return { ok: true, already: true }
 
+    const createdAt = new Date().toISOString()
     state.value.moderation.unshift({
       id: uid('m'),
       kind,
@@ -1175,9 +1240,13 @@ export const useSocialStore = defineStore('social', () => {
       targetLabel,
       reason: text,
       reporterId: CURRENT_USER_ID,
-      createdAt: new Date().toISOString(),
+      createdAt,
       status: 'pendiente',
     })
+
+    /* Registro inmutable + métrica: la denuncia queda con su motivo y quién la hizo. */
+    appendModerationLog('reportar', targetLabel, text, createdAt)
+    record('report_sent', { kind })
 
     pushNotification({
       kind: 'post',
@@ -1203,6 +1272,8 @@ export const useSocialStore = defineStore('social', () => {
     if (report.kind !== 'post') {
       if (action !== 'descartar') return false
       report.status = 'descartado'
+      appendModerationLog(action, report.targetLabel, report.reason)
+      record('moderation_action', { action, kind: report.kind })
       return true
     }
 
@@ -1217,16 +1288,22 @@ export const useSocialStore = defineStore('social', () => {
         })
       }
       report.status = 'oculto'
+      appendModerationLog(action, report.targetLabel, report.reason)
+      record('moderation_action', { action, kind: report.kind })
       return true
     }
 
     if (action === 'restaurar') {
       if (post) post.hidden = false
       report.status = 'descartado'
+      appendModerationLog(action, report.targetLabel, report.reason)
+      record('moderation_action', { action, kind: report.kind })
       return true
     }
 
     report.status = 'descartado'
+    appendModerationLog(action, report.targetLabel, report.reason)
+    record('moderation_action', { action, kind: report.kind })
     return true
   }
 

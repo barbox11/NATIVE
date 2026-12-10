@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { PLACES } from '@/data/places'
 import { ROUTES, type TrailRoute } from '@/data/routes'
+import { record } from '@/lib/metrics'
 import type { Place } from '@/types'
 
 const STORAGE_KEY = 'native.cuaderno.v1'
@@ -129,6 +130,8 @@ export const useCuadernoStore = defineStore('cuaderno', () => {
       return false
     }
     state.value.routes.unshift(id)
+    /* Métrica de activación: guardar una ruta en el Cuaderno. */
+    record('route_saved', { routeId: id })
     return true
   }
 

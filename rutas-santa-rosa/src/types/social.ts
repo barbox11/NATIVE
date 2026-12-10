@@ -137,6 +137,20 @@ export interface SocialNotification {
 export type ModerationKind = 'post' | 'user'
 export type ModerationStatus = 'pendiente' | 'oculto' | 'descartado'
 
+export type ModerationLogAction = 'ocultar' | 'descartar' | 'restaurar' | 'reportar'
+
+/**
+ * Registro inmutable de decisiones de moderación (append-only).
+ * `targetLabel` es el título de la entrada o `@handle` denunciado.
+ */
+export interface ModerationLogEntry {
+  at: string
+  actorId: string
+  action: ModerationLogAction
+  targetLabel: string
+  reason?: string
+}
+
 /** Denuncia de una entrada o un usuario: materia de la cola de moderación. */
 export interface ModerationReport {
   id: string
