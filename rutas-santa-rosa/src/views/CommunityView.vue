@@ -189,6 +189,14 @@ onBeforeUnmount(() => {
         <h1 id="comunidad-titulo">
           El territorio se cuenta <em>entre todos.</em>
         </h1>
+        <span
+          class="beta-chip"
+          title="NATIVE funciona sin servidor: los datos se guardan en este dispositivo"
+          aria-label="NATIVE funciona sin servidor: los datos se guardan en este dispositivo"
+          role="note"
+        >
+          Beta local
+        </span>
         <p class="hero__lede">
           Cada salida deja una huella. Registra lo que caminaste, reporta cómo está el camino
           y ayuda a que la próxima persona llegue mejor preparada.
@@ -490,6 +498,27 @@ onBeforeUnmount(() => {
 .hero h1 em {
   font-style: italic;
   color: #f7a89b;
+}
+
+/* Señal honesta: prototipo local, sin servidor. Discreta pero visible. */
+.beta-chip {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: -4px;
+  padding: 4px 9px;
+  border: 1px solid rgba(248, 245, 242, 0.32);
+  border-radius: 999px;
+  background: rgba(248, 245, 242, 0.12);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: #f8f5f2;
+  white-space: nowrap;
 }
 
 .hero__lede {
