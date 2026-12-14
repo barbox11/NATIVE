@@ -317,6 +317,13 @@ Script `supabase/seed.sql` (o `scripts/migrar-demo.mjs`) que carga:
 - **Fotos**: no se migran (base64 pesado); las entradas demo quedan sin foto o
   con fotos de marcador comprimidas ≤ 100 KB.
 
+> **Decisión sobre fotos (proprietario, dic-2026): se usará Supabase Storage**
+> (5 GB gratis) para avatares y fotos de entradas, ya que en una red social las
+> fotos deben verse desde cualquier dispositivo. Se suben ya comprimidas
+> (≤1280 px, calidad 0.72 — `src/utils/image.ts:27`), en carpetas por usuario,
+> con RLS: solo el dueño sube/borra, todos leen. Si se agota la cuota, el plan
+> degrada a guardar solo en el dispositivo (comportamiento actual).
+
 **Limpieza**: al primer login real, el usuario puede borrar la demo con el botón
 «reiniciar demo» que ya existe (`ProfileView.vue:198` → `resetDemo()`, `social.ts:1385`).
 
@@ -442,8 +449,12 @@ lista concreta en §13.3.
 
 ### 10.2 PTI — contenido obligatorio (art. 13, Decreto 1377 de 2013)
 
-1. **Responsable:** nombre completo, domicilio, correo y teléfono del propietario
-   *(datos del propietario — pendiente de confirmar en la entrevista)*.
+1. **Responsable:** **NATIVE** — Santa Rosa de Cabal (Risaralda), Colombia ·
+   correo de contacto: **contacto@native.com** *(dominio pendiente de crear;
+   mientras tanto se usará el correo de la cuenta del propietario y se
+   actualizará el texto)*. Nombre completo del propietario: **pendiente** —
+   recordatorio abierto (la SIC lo permite como persona jurídica, pero si se
+   exige persona natural se reemplaza).
 2. **Tratamiento y finalidad:** qué datos se recolectan y para qué.
 3. **Derechos del titular** (art. 8 Ley 1581): conocer, actualizar, rectificar,
    suprimir, revocar la autorización, acceder gratis a sus datos, presentar
@@ -555,11 +566,17 @@ es para mayores de 14 años — se informa), ni datos de terceros.
 | **6** | PTI, aviso, términos, export/borrado | Fase 2 (registro) |
 | **7** | QA completo + despliegue + rotación de secretos | Todas |
 
-**Preguntas abiertas** (se responden al inicio de cada fase):
-1. ¿Correo de contacto público para consultas/reclamos de la PTI? (¿el mismo de la cuenta?)
-2. ¿Nombre y ciudad del Responsable para la PTI? *(pendiente del propietario)*
-3. ¿Se suben fotos de usuarios a Supabase Storage o se queda en el dispositivo? (afecta a límites de 5 GB)
-4. ¿Se activa `native.com` como dominio principal ahora o al final?
+**Preguntas resueltas (14 dic-2026, decisiones del propietario):**
+
+1. ~~¿Correo de contacto público?~~ → **contacto@native.com** (se crea el correo
+   con el dominio; hasta entonces, el correo del propietario como sustituto).
+2. ~~¿Responsable de la PTI?~~ → **NATIVE · Santa Rosa de Cabal (Risaralda)**.
+   *Recordatorio abierto: falta el nombre completo del propietario si la SIC lo exige.*
+3. ~~¿Fotos en Storage o en el dispositivo?~~ → **Supabase Storage** (ver §7.3).
+4. ~~¿Cuándo se activa `native.com`?~~ → **Al final del proyecto**. *Pendiente:
+   cambiar NS en IONOS a `aisha.ns.cloudflare.com` / `gerardo.ns.cloudflare.com`
+   (gratis) — es el paso que desbloquea Resend y, con él, el envío de códigos
+   de acceso a los usuarios.*
 
 ---
 
