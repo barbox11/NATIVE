@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // NATIVE · Cloudflare (plan gratis)
+  // El Worker solo sirve archivos estáticos del build de Vite (dist/).
+  // Despliegue:  npm run deploy   (o  npx wrangler deploy )
+  "name": "native",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist"
+  }
+}
