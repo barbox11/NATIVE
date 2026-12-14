@@ -178,10 +178,11 @@ rango/rol de notificación: `util | comentario | seguir | rango | reto | entrada
 
 ### 5.3 Criterio de aceptación
 
-- [ ] `select * from information_schema.tables` muestra **0 tablas con nombres en inglés** en `public`.
-- [ ] Todas las tablas con RLS y sus políticas en español.
-- [ ] Migración ejecutable de cero en una BD nueva (script reproducible).
-- [ ] Los literales de los tipos del frontend coinciden con los `check` de la BD.
+- [x] `select * from information_schema.tables` muestra **0 tablas con nombres en inglés** en `public`.
+- [x] Todas las tablas con RLS y sus políticas en español (16 tablas, 46 políticas).
+- [x] Migración ejecutable de cero en una BD nueva (script reproducible: `0001_init.sql` → `0002_esquema_espanol.sql`).
+- [x] Los literales de los tipos del frontend coinciden con los `check` de la BD.
+- [x] RLS verificado con rol `anon` y `authenticated` simulados (lecturas a 0 filas, INSERT denegado 42501).
 
 ---
 
