@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Bell, Check, Menu, Plus, ShieldCheck, X } from '@lucide/vue'
+import { Bell, Check, LogIn, LogOut, Menu, Plus, ShieldCheck, User, X } from '@lucide/vue'
 import BrandLockup from '@/components/ui/BrandLockup.vue'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
-import UserAvatar from '@/components/social/UserAvatar.vue'
 import { useCuadernoStore } from '@/stores/cuaderno'
+import { useSesionStore } from '@/stores/sesion'
 import { useSocialStore } from '@/stores/social'
 import { timeAgo } from '@/utils/time'
 
@@ -14,12 +14,36 @@ const props = withDefaults(defineProps<{ overlay?: boolean }>(), { overlay: fals
 const route = useRoute()
 const cuaderno = useCuadernoStore()
 const social = useSocialStore()
+const sesion = useSesionStore()
 const solid = ref(false)
 const menuOpen = ref(false)
 const notifOpen = ref(false)
 const notifEl = ref<HTMLElement | null>(null)
+const cuentaOpen = ref(false)
+const cuentaEl = ref<HTMLElement | null>(null)
 const profileRoute = computed(() => `/perfil/${social.me.handle}`)
 const notifications = computed(() => social.state.notifications.slice(0, 7))
+
+/** Inicial del avatar de la cuenta (apodo real si hay sesión). */
+const inicialCuenta = computed(() => {
+  const nombre = sesion.perfil?.nombre || sesion.correoUsuario || '?'
+  return nombre.trim().charAt(0).toUpperCase()
+})
+
+/** Perfil propio: el real si hay sesión, el demo si no. */
+const perfilPropioRoute = computed(() =>
+  sesion.dentro && sesion.perfil?.apodo ? `/perfil/${sesion.perfil.apodo}` : profileRoute.value,
+)
+
+function cerrarSesion() {
+  cuentaOpen.value = false
+  void sesion.salir()
+}
+
+function cerrarSesionMovil() {
+  menuOpen.value = false
+  void sesion.salir()
+}
 
 /**
  * Marca la sección activa también para lectores de pantalla. `active-class`
@@ -35,13 +59,16 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape') return
   menuOpen.value = false
   notifOpen.value = false
+  cuentaOpen.value = false
 }
 
 function onDocumentClick(event: MouseEvent) {
-  if (!notifOpen.value) return
   const target = event.target as Node | null
-  if (target && notifEl.value && !notifEl.value.contains(target)) {
+  if (notifOpen.value && target && notifEl.value && !notifEl.value.contains(target)) {
     notifOpen.value = false
+  }
+  if (cuentaOpen.value && target && cuentaEl.value && !cuentaEl.value.contains(target)) {
+    cuentaOpen.value = false
   }
 }
 
@@ -50,6 +77,7 @@ watch(
   () => {
     menuOpen.value = false
     notifOpen.value = false
+    cuentaOpen.value = false
   },
 )
 
@@ -203,9 +231,61 @@ onBeforeUnmount(() => {
 
         <ThemeToggle :overlay="overlay && !solid" />
 
-        <RouterLink :to="profileRoute" class="site-head__me" :aria-label="`Perfil de ${social.me.name}`">
-          <UserAvatar :user="social.me" :size="32" :ring="false" />
-        </RouterLink>
+        <div ref="cuentaEl" class="site-head__cuenta">
+          <button
+            type="button"
+            class="site-head__me"
+            aria-controls="panel-cuenta"
+            :aria-expanded="cuentaOpen"
+            :aria-label="sesion.dentro ? `Cuenta de ${sesion.correoUsuario}` : 'Entrar a tu cuenta'"
+            @click="cuentaOpen = !cuentaOpen"
+          >
+            <span
+              v-if="sesion.dentro"
+              class="site-head__me-ghost site-head__me-ghost--dentro"
+              aria-hidden="true"
+            >
+              {{ inicialCuenta }}
+            </span>
+            <span v-else class="site-head__me-ghost" aria-hidden="true">
+              <LogIn />
+            </span>
+          </button>
+
+          <Transition name="menu">
+            <div v-if="cuentaOpen" id="panel-cuenta" class="cuenta">
+              <template v-if="sesion.dentro">
+                <div class="cuenta__head">
+                  <p class="cuenta__correo">{{ sesion.correoUsuario }}</p>
+                  <p v-if="sesion.perfil" class="cuenta__apodo">@{{ sesion.perfil.apodo }}</p>
+                </div>
+                <RouterLink :to="perfilPropioRoute" class="cuenta__link">
+                  <User aria-hidden="true" />
+                  Mi perfil
+                </RouterLink>
+                <RouterLink to="/acceso" class="cuenta__link">
+                  <ShieldCheck aria-hidden="true" />
+                  Mi cuenta
+                </RouterLink>
+                <button type="button" class="cuenta__link cuenta__link--salir" @click="cerrarSesion">
+                  <LogOut aria-hidden="true" />
+                  Cerrar sesión
+                </button>
+              </template>
+
+              <template v-else>
+                <div class="cuenta__head">
+                  <p class="cuenta__correo">Tu cuenta NATIVE</p>
+                  <p class="cuenta__apodo">Entra con un código de 6 dígitos o con Google.</p>
+                </div>
+                <RouterLink to="/acceso" class="cuenta__link cuenta__link--entrar">
+                  <LogIn aria-hidden="true" />
+                  Entrar o crear cuenta
+                </RouterLink>
+              </template>
+            </div>
+          </Transition>
+        </div>
       </div>
 
       <button
@@ -235,6 +315,17 @@ onBeforeUnmount(() => {
           </RouterLink>
           <RouterLink to="/publicar" active-class="is-active">Publicar entrada</RouterLink>
           <RouterLink :to="profileRoute" active-class="is-active">Mi perfil</RouterLink>
+          <RouterLink v-if="!sesion.dentro" to="/acceso" active-class="is-active">
+            Entrar o crear cuenta
+          </RouterLink>
+          <button
+            v-else
+            type="button"
+            class="menu-mobile__salir"
+            @click="cerrarSesionMovil"
+          >
+            Cerrar sesión
+          </button>
         </nav>
       </Transition>
     </div>
@@ -408,16 +499,141 @@ onBeforeUnmount(() => {
   color: #fff;
 }
 
+.site-head__cuenta {
+  position: relative;
+}
+
 .site-head__me {
   display: grid;
   place-items: center;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
+  background: transparent;
   text-decoration: none;
+  cursor: pointer;
   transition: transform 0.16s ease;
 }
 
 .site-head__me:hover {
   transform: translateY(-1px);
+}
+
+.site-head__me-ghost {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-paper-2);
+  color: var(--color-ink-soft);
+}
+
+.site-head__me-ghost svg {
+  width: 15px;
+  height: 15px;
+}
+
+.site-head__me-ghost--dentro {
+  border-color: transparent;
+  background: var(--color-moss);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-on-moss);
+}
+
+.cuenta {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 268px;
+  max-width: calc(100vw - 28px);
+  overflow: hidden;
+  padding: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 15px;
+  background: var(--color-card);
+  box-shadow: 0 30px 70px -34px rgba(35, 35, 35, 0.6);
+}
+
+.cuenta__head {
+  padding: 9px 10px 10px;
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 4px;
+}
+
+.cuenta__correo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.cuenta__apodo {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
+  color: var(--color-ink-mute);
+}
+
+.cuenta__link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease;
+}
+
+.cuenta__link:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.cuenta__link svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--color-ink-mute);
+}
+
+.cuenta__link--salir:hover {
+  color: var(--color-clay);
+}
+
+.cuenta__link--salir:hover svg {
+  color: var(--color-clay);
+}
+
+.cuenta__link--entrar {
+  color: var(--color-moss-dark);
+}
+
+.cuenta__link--entrar:hover {
+  background: var(--color-moss-soft);
+  color: var(--color-moss-dark);
+}
+
+.cuenta__link--entrar svg {
+  color: var(--color-moss-dark);
 }
 
 .notifs {
@@ -624,6 +840,24 @@ onBeforeUnmount(() => {
 .menu-mobile a.is-active {
   background: var(--color-moss-soft);
   color: var(--color-moss-dark);
+}
+
+.menu-mobile__salir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+  border-radius: 0 0 10px 10px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-clay);
+  text-align: left;
+  cursor: pointer;
 }
 
 .menu-enter-active,
