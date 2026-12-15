@@ -6,6 +6,8 @@
   "name": "native",
   "compatibility_date": "2026-12-08",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    // SPA: cualquier ruta desconocida sirve index.html y la decide el router
+    "not_found_handling": "single-page-application"
   }
 }
