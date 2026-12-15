@@ -95,6 +95,18 @@ const router = createRouter({
       meta: { scrollPage: true },
     },
     {
+      path: '/acceso',
+      name: 'acceso',
+      component: () => import('@/views/AccesoView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
+      path: '/privacidad',
+      name: 'privacidad',
+      component: () => import('@/views/PrivacidadView.vue'),
+      meta: { scrollPage: true },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'no-encontrada',
       component: () => import('@/views/NotFoundView.vue'),

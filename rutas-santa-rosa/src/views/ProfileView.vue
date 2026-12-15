@@ -11,6 +11,7 @@ import {
   Crown,
   Footprints,
   Grid3x3,
+  KeyRound,
   MapPin,
   Mountain,
   Pencil,
@@ -32,6 +33,7 @@ import {
   downloadUserDataExport,
 } from '@/lib/export-data'
 import { useCuadernoStore } from '@/stores/cuaderno'
+import { useSesionStore } from '@/stores/sesion'
 import { useSocialStore } from '@/stores/social'
 import { formatNumber } from '@/utils/format'
 import { compressImage } from '@/utils/image'
@@ -41,6 +43,7 @@ const route = useRoute()
 const router = useRouter()
 const social = useSocialStore()
 const cuaderno = useCuadernoStore()
+const sesion = useSesionStore()
 
 const handleParam = computed(() =>
   typeof route.params.handle === 'string' ? route.params.handle : social.me.handle,
@@ -388,6 +391,41 @@ onMounted(() => {
           <dd>#{{ monthlyPosition }}<small>de {{ social.leaderboardMonthly.length }}</small></dd>
         </div>
       </dl>
+
+      <section v-if="isMe && sesion.disponible" class="s-panel cuenta" aria-labelledby="cuenta-title">
+        <div class="s-panel__head">
+          <h2 id="cuenta-title" class="s-panel__title">
+            <KeyRound aria-hidden="true" />
+            Tu cuenta
+          </h2>
+          <span class="edit__hint">
+            {{ sesion.dentro ? 'Sesión activa' : 'Acceso con código o Google' }}
+          </span>
+        </div>
+
+        <template v-if="sesion.dentro">
+          <p class="s-hint">
+            {{ sesion.correoUsuario }}
+            <template v-if="sesion.perfil"> · @{{ sesion.perfil.apodo }}</template>
+          </p>
+          <div class="cuenta__acciones">
+            <RouterLink to="/acceso" class="btn btn--ghost btn--sm">Gestionar cuenta</RouterLink>
+            <button type="button" class="btn btn--ghost btn--sm" @click="void sesion.salir()">
+              Cerrar sesión
+            </button>
+          </div>
+        </template>
+
+        <template v-else>
+          <p class="s-hint">
+            Guarda tus publicaciones en una cuenta real y accede desde cualquier
+            dispositivo. Sin contraseña: un código de 6 dígitos.
+          </p>
+          <RouterLink to="/acceso" class="btn btn--primary btn--sm cuenta__entrar">
+            Entrar o crear cuenta
+          </RouterLink>
+        </template>
+      </section>
 
       <form v-if="editing && isMe" class="s-panel edit" @submit.prevent="save">
         <div class="s-panel__head">
@@ -1568,5 +1606,16 @@ onMounted(() => {
   font-size: 13.5px;
   line-height: 1.55;
   color: var(--color-ink-mute);
+}
+
+.cuenta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cuenta__entrar {
+  margin-top: 10px;
 }
 </style>

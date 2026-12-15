@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { onMounted, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import OfflineBanner from '@/components/ui/OfflineBanner.vue'
 import SocialNav from '@/components/social/SocialNav.vue'
 import UpdatePrompt from '@/components/ui/UpdatePrompt.vue'
+import { useSesionStore } from '@/stores/sesion'
 
 const route = useRoute()
+
+/* Arranca la sesión real (Supabase Auth). Si no hay configuración, la app
+   sigue en modo local sin cambiar nada de lo que había. */
+onMounted(() => {
+  useSesionStore().iniciar()
+})
 
 /**
  * Explorar el mapa vive en un alto fijo de aplicación; la portada, las fichas
