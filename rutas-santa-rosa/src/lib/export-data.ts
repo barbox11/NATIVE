@@ -1,12 +1,13 @@
 /**
  * Exportación local de datos del usuario («Descargar mis datos (JSON)»).
  *
- * Incluye lo que vive en este navegador: perfil, entradas propias,
- * comentarios propios, seguimientos y cuaderno. Nada se envía a ningún
- * servidor. Las imágenes NO se incluyen: `photosIncluded: false`. Las fotos
- * viven en IndexedDB (y algunas en memoria) como data URLs y pueden pesar
- * más de ~2 MB; se conservan solo los metadatos (id, alt, seed). Lo mismo
- * para `profile.avatarSrc`. El formato es un único JSON versionado.
+ * Incluye lo que vive en este navegador: perfil (con su foto de perfil),
+ * entradas propias, comentarios propios, seguimientos y cuaderno. Nada se
+ * envía a ningún servidor. Las fotos de las entradas NO se incluyen:
+ * `photosIncluded: false` (pesan demasiado); se conservan solo sus
+ * metadatos (id, alt, seed). La foto de perfil SÍ se incluye: es un derecho
+ * de acceso y portabilidad (art. 8, Ley 1581) y es una sola imagen. El
+ * formato es un único JSON versionado.
  */
 
 import type { Post, PostComment, PostPhoto, SocialUser } from '@/types/social'
@@ -33,13 +34,14 @@ export interface UserDataExportCuaderno {
 export type ExportedPhoto = Omit<PostPhoto, 'src'>
 export type ExportedPost = Omit<Post, 'photos'> & { photos: ExportedPhoto[] }
 export type ExportedComment = PostComment & { postId: string; postTitle: string }
-export type ExportedProfile = Omit<SocialUser, 'avatarSrc'>
+/** El perfil se exporta completo, incluida la foto (derecho de acceso). */
+export type ExportedProfile = SocialUser
 
 export interface UserDataExport {
   app: 'NATIVE'
   version: number
   exportedAt: string
-  /** Las imágenes no se incluyen en este JSON; `photosIncluded: false`. */
+  /** Las fotos de las entradas no se incluyen; la de perfil sí. */
   photosIncluded: false
   profile: ExportedProfile
   posts: ExportedPost[]
@@ -61,12 +63,6 @@ export interface UserDataExport {
 function stripPhotoSrc(photo: PostPhoto): ExportedPhoto {
   const copy = { ...photo }
   delete copy.src
-  return copy
-}
-
-function stripProfilePhoto(profile: SocialUser): ExportedProfile {
-  const copy = { ...profile }
-  delete copy.avatarSrc
   return copy
 }
 
@@ -99,7 +95,7 @@ export function buildUserDataExport(
     version: USER_DATA_EXPORT_VERSION,
     exportedAt: now.toISOString(),
     photosIncluded: false,
-    profile: stripProfilePhoto(social.me),
+    profile: { ...social.me },
     posts: myPosts,
     comments: myComments,
     following: [...social.state.following],

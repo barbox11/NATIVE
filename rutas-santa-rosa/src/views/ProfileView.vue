@@ -158,9 +158,23 @@ function startEdit() {
   editing.value = true
 }
 
-/* --- Foto de perfil: se comprime a 320 px en cliente (sin subir nada a
-       ningún servidor) y se guarda en IndexedDB con el resto del estado. --- */
+/* --- Foto de perfil: se comprime en cliente. Con sesión real se sube a
+       Supabase Storage (`perfiles.avatar_url`); sin sesión se guarda en
+       IndexedDB como hasta ahora. --- */
 const avatarBusy = ref(false)
+
+/** Foto visible en la edición: la de la cuenta real si hay sesión. */
+const fotoVisible = computed(() => sesion.perfil?.avatar_url || social.me.avatarSrc || '')
+
+/**
+ * Usuario que pinta el avatar en la edición: el perfil local con la foto de
+ * la cuenta real encima cuando hay sesión (así se ve lo que se va a mostrar).
+ */
+const avatarDeEdicion = computed<SocialUser>(() => ({
+  ...social.me,
+  avatarSrc: sesion.perfil?.avatar_url ? undefined : social.me.avatarSrc,
+  avatar_url: sesion.perfil?.avatar_url ?? undefined,
+}))
 
 async function onAvatarPick(event: Event) {
   const input = event.target as HTMLInputElement
@@ -171,6 +185,18 @@ async function onAvatarPick(event: Event) {
   avatarBusy.value = true
   editError.value = ''
   try {
+    /* Cuenta real: la foto viaja a Supabase Storage. */
+    if (sesion.dentro) {
+      const resultado = await sesion.subirAvatar(file)
+      if (!resultado.ok) {
+        editError.value = resultado.error ?? 'No pudimos subir la imagen.'
+        return
+      }
+      notice.value = 'Foto de perfil actualizada.'
+      return
+    }
+
+    /* Sin sesión: modo local como siempre. */
     const dataUrl = await compressImage(file, 320, 0.78)
     const result = social.setAvatar(dataUrl)
     if (!result.ok) {
@@ -180,6 +206,25 @@ async function onAvatarPick(event: Event) {
     notice.value = 'Foto de perfil actualizada.'
   } catch (error) {
     editError.value = error instanceof Error ? error.message : 'No pudimos leer la imagen.'
+  } finally {
+    avatarBusy.value = false
+  }
+}
+
+/** Quita la foto: de Storage si hay sesión y de lo local siempre. */
+async function quitarFoto() {
+  avatarBusy.value = true
+  editError.value = ''
+  try {
+    if (sesion.dentro) {
+      const resultado = await sesion.quitarFoto()
+      if (!resultado.ok) {
+        editError.value = resultado.error ?? 'No pudimos quitar la imagen.'
+        return
+      }
+    }
+    social.removeAvatar()
+    notice.value = 'Foto eliminada.'
   } finally {
     avatarBusy.value = false
   }
@@ -437,22 +482,39 @@ onMounted(() => {
         </div>
 
         <div class="edit__avatar">
-          <UserAvatar :user="social.me" :size="64" />
+          <UserAvatar :user="avatarDeEdicion" :size="64" />
           <div class="edit__avatar-actions">
-            <label class="btn btn--ghost btn--sm" :class="{ 'is-busy': avatarBusy }">
+            <label
+              class="btn btn--ghost btn--sm"
+              :class="{ 'is-busy': avatarBusy }"
+              :aria-busy="avatarBusy"
+            >
               <Camera aria-hidden="true" />
-              {{ avatarBusy ? 'Procesando…' : social.me.avatarSrc ? 'Cambiar foto' : 'Subir foto' }}
-              <input type="file" accept="image/*" class="sr-only" @change="onAvatarPick" />
+              {{ avatarBusy ? 'Procesando…' : fotoVisible ? 'Cambiar foto' : 'Subir foto' }}
+              <input
+                type="file"
+                accept="image/*"
+                class="sr-only"
+                :disabled="avatarBusy"
+                @change="onAvatarPick"
+              />
             </label>
             <button
-              v-if="social.me.avatarSrc"
+              v-if="fotoVisible"
               type="button"
               class="edit__avatar-remove"
-              @click="social.removeAvatar(); notice = 'Foto eliminada.'"
+              :disabled="avatarBusy"
+              @click="quitarFoto"
             >
               Quitar foto
             </button>
-            <p class="s-hint">Se recorta a 320 px en tu dispositivo. No sale de aquí.</p>
+            <p class="s-hint">
+              {{
+                sesion.dentro
+                  ? 'Se reduce y se guarda en tu cuenta. Tú decides cuándo quitarla.'
+                  : 'Se reduce a 320 px en tu dispositivo. No sale de aquí.'
+              }}
+            </p>
           </div>
         </div>
 

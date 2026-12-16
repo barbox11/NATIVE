@@ -46,6 +46,8 @@ export interface SocialUser {
   favoriteRouteId?: string
   /** Foto de perfil comprimida; sin ella se dibuja la inicial. */
   avatarSrc?: string
+  /** Foto de la cuenta real (Supabase Storage). Manda sobre `avatarSrc`. */
+  avatar_url?: string | null
 }
 
 export interface PostPhoto {

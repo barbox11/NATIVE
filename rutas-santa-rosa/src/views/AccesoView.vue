@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowRight, Check, LogOut, Mail, ShieldCheck } from '@lucide/vue'
+import { ArrowRight, Check, Lock, LogOut, Mail, ShieldCheck } from '@lucide/vue'
 import SocialShell from '@/components/social/SocialShell.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useSesionStore } from '@/stores/sesion'
@@ -12,23 +12,29 @@ const sesion = useSesionStore()
 usePageMeta(() => ({
   title: 'Entrar',
   description:
-    'Entra a tu cuenta NATIVE con un código de 6 dígitos a tu correo o con Google. Sin contraseña.',
+    'Entra a tu cuenta NATIVE con tu correo y contraseña, o continúa con Google.',
   noindex: true,
 }))
 
 const acepta = ref(false)
-const listoParaEntrar = computed(() => acepta.value && !sesion.error)
+
+/** 'entrar' inicia sesión; 'crear' registra una cuenta nueva. */
+const modo = ref<'entrar' | 'crear'>('entrar')
+/** Muestra u oculta la contraseña mientras se escribe. */
+const verClave = ref(false)
+
+/** Alterna entre entrar y crear cuenta sin perder el correo escrito. */
+function cambiarModo() {
+  modo.value = modo.value === 'crear' ? 'entrar' : 'crear'
+  sesion.error = ''
+}
 
 function enviar() {
   if (!acepta.value) {
     sesion.error = 'Necesitamos tu autorización para crear la cuenta (Ley 1581).'
     return
   }
-  void sesion.enviarCodigo()
-}
-
-function verificar() {
-  void sesion.verificarCodigo()
+  void (modo.value === 'crear' ? sesion.crearCuenta() : sesion.entrarConClave())
 }
 
 function conGoogle() {
@@ -56,11 +62,11 @@ function irAlPerfil() {
       <p class="s-kicker">Cuenta · NATIVE</p>
       <div class="s-page-head__row">
         <h1>Entra <em>a la casa.</em></h1>
-        <span class="s-stamp">Sin contraseña<br />6 dígitos<br />tus datos</span>
+        <span class="s-stamp">Con contraseña<br />tus datos<br />Ley 1581</span>
       </div>
       <p class="s-page-head__lede">
-        Un código de 6 dígitos a tu correo o tu cuenta de Google. Nada de contraseñas
-        para olvidar: tu cuenta queda en el dispositivo y puedes borrarla cuando quieras.
+        Entra con tu correo y tu contraseña, o continúa con Google. Tú eliges cómo:
+        tu cuenta queda en el dispositivo y puedes borrarla cuando quieras.
       </p>
     </header>
 
@@ -123,22 +129,9 @@ function irAlPerfil() {
     <!-- Acceso -->
     <template v-else>
       <section class="ac-panel" aria-labelledby="ac-t">
-        <h2 id="ac-t">Elige cómo entrar</h2>
+        <h2 id="ac-t">{{ modo === 'crear' ? 'Crea tu cuenta' : 'Entra a tu cuenta' }}</h2>
 
-        <button
-          type="button"
-          class="ac-google"
-          :disabled="!acepta || !sesion.disponible"
-          @click="conGoogle"
-        >
-          <span class="ac-google__g" aria-hidden="true">G</span>
-          Continuar con Google
-        </button>
-
-        <div class="ac-sep" aria-hidden="true"><span>o con tu correo</span></div>
-
-        <!-- Paso 1: correo -->
-        <form v-if="sesion.estadoEnvio !== 'enviado'" class="ac-form" @submit.prevent="enviar">
+        <form class="ac-form" @submit.prevent="enviar">
           <div class="s-field">
             <label for="ac-correo">Correo electrónico</label>
             <div class="ac-input">
@@ -152,78 +145,94 @@ function irAlPerfil() {
                 autocomplete="email"
                 placeholder="tu@correo.com"
                 maxlength="254"
+                required
               />
             </div>
           </div>
 
-          <p v-if="sesion.error" class="s-error" role="alert">{{ sesion.error }}</p>
-
-          <button
-            type="submit"
-            class="btn btn--primary ac-submit"
-            :disabled="!acepta || sesion.estadoEnvio === 'enviando'"
-          >
-            {{ sesion.estadoEnvio === 'enviando' ? 'Enviando…' : 'Envíame el código' }}
-            <ArrowRight aria-hidden="true" />
-          </button>
-        </form>
-
-        <!-- Paso 2: código -->
-        <form v-else class="ac-form" @submit.prevent="verificar">
-          <p class="ac-enviado">
-            Código enviado a <strong>{{ sesion.correo }}</strong>. Caduca en 10 minutos.
-          </p>
           <div class="s-field">
-            <label for="ac-codigo">Código de 6 dígitos</label>
-            <input
-              id="ac-codigo"
-              v-model="sesion.codigo"
-              class="s-input ac-code"
-              type="text"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              pattern="[0-9]*"
-              maxlength="6"
-              placeholder="······"
-            />
+            <label for="ac-clave">{{ modo === 'crear' ? 'Contraseña' : 'Tu contraseña' }}</label>
+            <div class="ac-input">
+              <Lock aria-hidden="true" />
+              <input
+                id="ac-clave"
+                v-model="sesion.clave"
+                class="s-input"
+                :type="verClave ? 'text' : 'password'"
+                :autocomplete="modo === 'crear' ? 'new-password' : 'current-password'"
+                :placeholder="modo === 'crear' ? 'Mínimo 8 caracteres' : 'Tu contraseña'"
+                minlength="8"
+                maxlength="128"
+                required
+              />
+              <button
+                type="button"
+                class="ac-ver"
+                :aria-label="verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                @click="verClave = !verClave"
+              >
+                {{ verClave ? 'Ocultar' : 'Ver' }}
+              </button>
+            </div>
+            <p v-if="modo === 'crear'" class="s-hint">
+              Usa al menos 8 caracteres. No la compartas con nadie.
+            </p>
           </div>
 
+          <!-- Autorización previa (obligatoria antes de crear la cuenta) -->
+          <label class="ac-check ac-check--previa">
+            <input v-model="acepta" type="checkbox" />
+            <span>
+              Acepto la
+              <RouterLink to="/privacidad" target="_blank">Política de Tratamiento de Datos</RouterLink>
+              (Ley 1581 de 2012) y el uso de mi correo y contraseña para entrar.
+            </span>
+          </label>
+
           <p v-if="sesion.error" class="s-error" role="alert">{{ sesion.error }}</p>
 
           <button
             type="submit"
             class="btn btn--primary ac-submit"
-            :disabled="sesion.codigo.length < 6 || sesion.estadoVerificacion === 'verificando'"
+            :disabled="!acepta || sesion.estadoClave !== 'reposo'"
           >
             {{
-              sesion.estadoVerificacion === 'verificando' ? 'Comprobando…' : 'Entrar'
+              sesion.estadoClave !== 'reposo'
+                ? modo === 'crear'
+                  ? 'Creando…'
+                  : 'Entrando…'
+                : modo === 'crear'
+                  ? 'Crear mi cuenta'
+                  : 'Entrar'
             }}
             <ArrowRight aria-hidden="true" />
           </button>
 
-          <button type="button" class="btn btn--ghost ac-volver" @click="sesion.reiniciarEnvio()">
-            Usar otro correo
+          <button type="button" class="btn btn--ghost ac-volver" @click="cambiarModo">
+            {{
+              modo === 'crear'
+                ? 'Ya tengo cuenta: entrar con contraseña'
+                : 'No tengo cuenta: crear una ahora'
+            }}
           </button>
         </form>
 
-        <!-- Autorización previa (obligatoria antes de crear la cuenta) -->
-        <label class="ac-check ac-check--previa">
-          <input v-model="acepta" type="checkbox" />
-          <span>
-            Acepto la
-            <RouterLink to="/privacidad" target="_blank">Política de Tratamiento de Datos</RouterLink>
-            (Ley 1581 de 2012) y el uso de mi correo para entrar.
-          </span>
-        </label>
+        <div class="ac-sep" aria-hidden="true"><span>o bien</span></div>
 
-        <p v-if="!listoParaEntrar && acepta === false && sesion.error" class="s-error" role="status">
-          {{ sesion.error }}
-        </p>
+        <button
+          type="button"
+          class="ac-google"
+          :disabled="!acepta || !sesion.disponible"
+          @click="conGoogle"
+        >
+          <span class="ac-google__g" aria-hidden="true">G</span>
+          Continuar con Google
+        </button>
       </section>
 
       <p class="ac-foot">
         <span><ShieldCheck aria-hidden="true" /> Autorización previa, expresa e informada</span>
-        <span><Mail aria-hidden="true" /> El código caduca en 10 minutos</span>
+        <span><Lock aria-hidden="true" /> Tu contraseña no sale de tu dispositivo</span>
         <span><LogOut aria-hidden="true" /> Cierra la sesión cuando termines</span>
       </p>
     </template>
@@ -406,6 +415,37 @@ function irAlPerfil() {
 
 .ac-input .s-input {
   padding-left: 38px;
+}
+
+/* Hueco para el botón «Ver» dentro del campo de contraseña. */
+#ac-clave {
+  padding-right: 66px;
+}
+
+/* Botón «Ver / Ocultar» dentro del campo de contraseña. */
+.ac-ver {
+  position: absolute;
+  right: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+  cursor: pointer;
+}
+
+.ac-ver:hover {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-moss-soft) 40%, transparent);
+}
+
+.ac-input .s-field,
+.s-field .s-hint {
+  margin-top: 6px;
 }
 
 .ac-code {

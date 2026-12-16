@@ -30,6 +30,13 @@ const inicialCuenta = computed(() => {
   return nombre.trim().charAt(0).toUpperCase()
 })
 
+/** Foto real de la cuenta (Supabase Storage); vacío si no hay. */
+const fotoCuenta = computed(() => sesion.perfil?.avatar_url ?? '')
+const fotoFalla = ref(false)
+watch(fotoCuenta, () => {
+  fotoFalla.value = false
+})
+
 /** Perfil propio: el real si hay sesión, el demo si no. */
 const perfilPropioRoute = computed(() =>
   sesion.dentro && sesion.perfil?.apodo ? `/perfil/${sesion.perfil.apodo}` : profileRoute.value,
@@ -245,7 +252,16 @@ onBeforeUnmount(() => {
               class="site-head__me-ghost site-head__me-ghost--dentro"
               aria-hidden="true"
             >
-              {{ inicialCuenta }}
+              <img
+                v-if="fotoCuenta && !fotoFalla"
+                class="site-head__me-foto"
+                :src="fotoCuenta"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                @error="fotoFalla = true"
+              />
+              <template v-else>{{ inicialCuenta }}</template>
             </span>
             <span v-else class="site-head__me-ghost" aria-hidden="true">
               <LogIn />
@@ -542,6 +558,13 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 700;
   color: var(--color-on-moss);
+  overflow: hidden;
+}
+
+.site-head__me-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .cuenta {

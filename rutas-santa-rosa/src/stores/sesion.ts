@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { User } from '@supabase/supabase-js'
 import { obtenerCliente, supabaseDisponible } from '@/lib/supabase'
+import { compressImage } from '@/utils/image'
 
 /** Versión del texto legal aceptado — cambia cuando la PTI se actualiza. */
 export const VERSION_CONSENTIMIENTO = 'pti-2026-12-15'
@@ -40,6 +41,46 @@ function mensajeError(base: string | undefined, contexto: 'envio' | 'verificacio
   return contexto === 'envio' ? 'No pudimos enviar el código.' : 'No pudimos verificar el código.'
 }
 
+/** Convierte la data URL JPEG que devuelve `compressImage` en un Blob. */
+function dataUrlABlob(dataUrl: string): Blob {
+  const coma = dataUrl.indexOf(',')
+  if (coma < 0) throw new Error('No pudimos procesar la imagen.')
+  const cabecera = dataUrl.slice(0, coma)
+  const mime = /data:([^;]+)/.exec(cabecera)?.[1] ?? 'image/jpeg'
+  const binario = atob(dataUrl.slice(coma + 1))
+  const bytes = new Uint8Array(binario.length)
+  for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i)
+  return new Blob([bytes], { type: mime })
+}
+
+/** Traduce fallos de compresión/Storage a mensajes claros en español. */
+function mensajeErrorFoto(base: string | undefined): string {
+  const original = (base ?? '').trim()
+  const e = original.toLowerCase()
+  if (!e) return 'No pudimos guardar tu foto. Inténtalo otra vez.'
+  if (
+    e.includes('no es una imagen') ||
+    e.includes('no pudimos leer la imagen') ||
+    e.includes('no permite procesar') ||
+    e.includes('elige una más ligera')
+  )
+    return original
+  if (e.includes('network') || e.includes('fetch') || e.includes('failed'))
+    return 'Sin conexión. Revisa tu red e inténtalo de nuevo.'
+  if (
+    e.includes('row-level security') ||
+    e.includes('unauthorized') ||
+    e.includes('permission') ||
+    e.includes('jwt')
+  )
+    return 'Tu sesión expiró o no tienes permiso para cambiar la foto. Vuelve a iniciar sesión.'
+  if (e.includes('mime') || e.includes('size') || e.includes('too large') || e.includes('payload'))
+    return 'La imagen no cumple el formato o tamaño permitido (JPEG, PNG o WebP de hasta 2 MB).'
+  if (e.includes('bucket') || e.includes('not found'))
+    return 'El almacenamiento de fotos aún no está disponible. Inténtalo más tarde.'
+  return 'No pudimos guardar tu foto. Inténtalo otra vez.'
+}
+
 /**
  * Sesión real del usuario (Supabase Auth).
  *
@@ -56,11 +97,106 @@ export const useSesionStore = defineStore('sesion', () => {
   const error = ref('')
   const correo = ref('')
   const codigo = ref('')
+  const clave = ref('')
   const estadoEnvio = ref<EstadoEnvio>('reposo')
   const estadoVerificacion = ref<EstadoVerificacion>('reposo')
+  /** 'entrando' abre sesión; 'creando' registra la cuenta nueva. */
+  const estadoClave = ref<'reposo' | 'entrando' | 'creando'>('reposo')
 
   const dentro = computed(() => usuario.value !== null)
   const correoUsuario = computed(() => usuario.value?.email ?? '')
+
+  /** Contraseña mínima aceptada. */
+  const CLAVE_MINIMA = 8
+
+  /** Traduce los fallos de contraseña a mensajes que se entienden. */
+  function mensajeErrorClave(base: string | undefined, modo: 'entrar' | 'crear'): string {
+    const e = (base ?? '').toLowerCase()
+    if (!e) return modo === 'entrar' ? 'No pudimos entrar.' : 'No pudimos crear la cuenta.'
+    if (e.includes('invalid login') || e.includes('invalid_credentials'))
+      return 'El correo o la contraseña no coinciden. Revísalos.'
+    if (e.includes('already registered') || e.includes('already been registered'))
+      return 'Ese correo ya tiene cuenta. Entra con tu contraseña.'
+    if (e.includes('password') && e.includes('least'))
+      return `La contraseña necesita al menos ${CLAVE_MINIMA} caracteres.`
+    if (e.includes('rate') || e.includes('429') || e.includes('too many'))
+      return 'Demasiados intentos. Espera unos minutos y prueba otra vez.'
+    if (e.includes('network') || e.includes('fetch') || e.includes('failed to fetch'))
+      return 'Sin conexión. Revisa tu red e inténtalo de nuevo.'
+    if (e.includes('email') && e.includes('confirm'))
+      return 'Revisa tu correo para confirmar la cuenta y luego entra.'
+    return modo === 'entrar' ? 'No pudimos entrar.' : 'No pudimos crear la cuenta.'
+  }
+
+  /**
+   * Entra con correo y contraseña (Supabase Auth). Si la cuenta no existe,
+   * se puede crear con `crearCuenta`. No lanza excepciones.
+   */
+  async function entrarConClave() {
+    error.value = ''
+    const destino = correo.value.trim().toLowerCase()
+    if (!CORREO_RE.test(destino)) {
+      error.value = 'Escribe un correo válido, por ejemplo ana@correo.com'
+      return
+    }
+    if (clave.value.length < CLAVE_MINIMA) {
+      error.value = `La contraseña tiene al menos ${CLAVE_MINIMA} caracteres.`
+      return
+    }
+    const cliente = obtenerCliente()
+    if (!cliente) {
+      error.value = 'El acceso aún no está disponible en esta versión.'
+      return
+    }
+
+    estadoClave.value = 'entrando'
+    const { err } = await tratar(
+      cliente.auth.signInWithPassword({ email: destino, password: clave.value }),
+    )
+    estadoClave.value = 'reposo'
+    if (err) {
+      error.value = mensajeErrorClave(err.message, 'entrar')
+      return
+    }
+    clave.value = ''
+  }
+
+  /** Crea la cuenta con correo y contraseña y entra directamente. */
+  async function crearCuenta() {
+    error.value = ''
+    const destino = correo.value.trim().toLowerCase()
+    if (!CORREO_RE.test(destino)) {
+      error.value = 'Escribe un correo válido, por ejemplo ana@correo.com'
+      return
+    }
+    if (clave.value.length < CLAVE_MINIMA) {
+      error.value = `La contraseña necesita al menos ${CLAVE_MINIMA} caracteres.`
+      return
+    }
+    const cliente = obtenerCliente()
+    if (!cliente) {
+      error.value = 'El registro aún no está disponible en esta versión.'
+      return
+    }
+
+    estadoClave.value = 'creando'
+    const { err } = await tratar(
+      cliente.auth.signUp({
+        email: destino,
+        password: clave.value,
+        options: {
+          data: { full_name: destino.split('@')[0] },
+          emailRedirectTo: `${window.location.origin}/acceso`,
+        },
+      }),
+    )
+    estadoClave.value = 'reposo'
+    if (err) {
+      error.value = mensajeErrorClave(err.message, 'crear')
+      return
+    }
+    clave.value = ''
+  }
 
   /** Arranca la escucha de sesión. Se llama una vez, desde App.vue. */
   function iniciar() {
@@ -181,10 +317,18 @@ export const useSesionStore = defineStore('sesion', () => {
         .replace(/[^a-z0-9_.]+/g, '_')
         .replace(/^[_\.]+|[_\.]+$/g, '')
         .slice(0, 18)
+      /* La foto que trae Google al registrarse (picture/avatar_url) se copia
+         al perfil la primera vez, si existe. */
+      const meta = usuario.value?.user_metadata as Record<string, unknown> | undefined
+      const fotoGoogle =
+        (typeof meta?.picture === 'string' && meta.picture.trim()) ||
+        (typeof meta?.avatar_url === 'string' && meta.avatar_url.trim()) ||
+        null
       const intento = await cliente.from('perfiles').insert({
         id,
         apodo: apodo.length >= 3 ? apodo : 'explorador',
         nombre: (usuario.value?.user_metadata?.full_name ?? usuario.value?.user_metadata?.name ?? 'Explorador').slice(0, 40),
+        ...(fotoGoogle ? { avatar_url: fotoGoogle } : {}),
       })
       if (intento.error) return
       const reread = await cliente.from('perfiles').select('*').eq('id', id).maybeSingle()
@@ -225,6 +369,96 @@ export const useSesionStore = defineStore('sesion', () => {
     return true
   }
 
+  /**
+   * Sube la foto de perfil a Supabase Storage (bucket `avatars`), guarda la
+   * URL pública en `perfiles.avatar_url` y refresca el perfil. Sin sesión o
+   * sin cliente devuelve error sin lanzar excepciones.
+   */
+  async function subirAvatar(archivo: File): Promise<{ ok: boolean; error?: string }> {
+    const cliente = obtenerCliente()
+    const id = usuario.value?.id
+    if (!cliente || !id) {
+      return { ok: false, error: 'Inicia sesión para subir tu foto de perfil.' }
+    }
+
+    try {
+      const dataUrl = await compressImage(archivo, 512, 0.8)
+      const blob = dataUrlABlob(dataUrl)
+      const ruta = `${id}/avatar.jpg`
+
+      const { error: errSubida } = await cliente.storage
+        .from('avatars')
+        .upload(ruta, blob, { upsert: true, contentType: 'image/jpeg' })
+      if (errSubida) return { ok: false, error: mensajeErrorFoto(errSubida.message) }
+
+      /* Limpia objetos anteriores del mismo usuario para no acumular basura. */
+      const { data: existentes } = await cliente.storage.from('avatars').list(id)
+      const sobrantes = (existentes ?? [])
+        .map((objeto) => objeto.name)
+        .filter((nombre) => nombre !== 'avatar.jpg')
+        .map((nombre) => `${id}/${nombre}`)
+      if (sobrantes.length) {
+        await cliente.storage.from('avatars').remove(sobrantes)
+      }
+
+      const { data: urlData } = cliente.storage.from('avatars').getPublicUrl(ruta)
+      const url = urlData?.publicUrl
+      if (!url) return { ok: false, error: 'No pudimos obtener el enlace de tu foto.' }
+
+      const { error: errPerfil } = await cliente
+        .from('perfiles')
+        .update({ avatar_url: url })
+        .eq('id', id)
+      if (errPerfil) {
+        return { ok: false, error: 'No pudimos guardar tu foto en el perfil. Inténtalo otra vez.' }
+      }
+
+      await sincronizarPerfil()
+      return { ok: true }
+    } catch (error) {
+      return {
+        ok: false,
+        error: mensajeErrorFoto(error instanceof Error ? error.message : undefined),
+      }
+    }
+  }
+
+  /**
+   * Quita la foto de perfil: deja `avatar_url` en null y borra el objeto
+   * del bucket `avatars` si existe. No lanza excepciones.
+   */
+  async function quitarFoto(): Promise<{ ok: boolean; error?: string }> {
+    const cliente = obtenerCliente()
+    const id = usuario.value?.id
+    if (!cliente || !id) {
+      return { ok: false, error: 'Inicia sesión para quitar tu foto de perfil.' }
+    }
+
+    try {
+      const { error: errPerfil } = await cliente
+        .from('perfiles')
+        .update({ avatar_url: null })
+        .eq('id', id)
+      if (errPerfil) {
+        return { ok: false, error: 'No pudimos quitar tu foto. Inténtalo otra vez.' }
+      }
+
+      const { data: objetos } = await cliente.storage.from('avatars').list(id)
+      const rutas = (objetos ?? []).map((objeto) => `${id}/${objeto.name}`)
+      if (rutas.length) {
+        await cliente.storage.from('avatars').remove(rutas)
+      }
+
+      await sincronizarPerfil()
+      return { ok: true }
+    } catch (error) {
+      return {
+        ok: false,
+        error: mensajeErrorFoto(error instanceof Error ? error.message : undefined),
+      }
+    }
+  }
+
   /** Limpia el código cuando el usuario vuelve atrás. */
   function reiniciarEnvio() {
     estadoEnvio.value = 'reposo'
@@ -243,14 +477,20 @@ export const useSesionStore = defineStore('sesion', () => {
     error,
     correo,
     codigo,
+    clave,
     estadoEnvio,
     estadoVerificacion,
+    estadoClave,
     iniciar,
     enviarCodigo,
     verificarCodigo,
+    entrarConClave,
+    crearCuenta,
     entrarConGoogle,
     salir,
     aceptarConsentimiento,
+    subirAvatar,
+    quitarFoto,
     reiniciarEnvio,
   }
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { SocialUser } from '@/types/social'
 
 const props = withDefaults(
@@ -10,6 +10,18 @@ const props = withDefaults(
     ring?: boolean
   }>(),
   { size: 40, ring: true },
+)
+
+/**
+ * Si la imagen está corrupta o no carga, `falla` se pone en true y se pinta
+ * la inicial en vez de dejar un círculo vacío.
+ */
+const falla = ref(false)
+watch(
+  () => props.user.avatarSrc ?? props.user.avatar_url ?? '',
+  () => {
+    falla.value = false
+  },
 )
 
 const initials = computed(() => {
@@ -26,8 +38,9 @@ const style = computed(() => ({
   fontSize: `${Math.max(9, Math.round(props.size * 0.34))}px`,
 }))
 
-/* Si la persona subió foto, manda la foto; si no, la inicial como siempre. */
-const photo = computed(() => props.user.avatarSrc ?? '')
+/* Si la persona subió foto, manda la foto; si no, la inicial como siempre.
+   `avatar_url` es la foto de la cuenta real (Supabase Storage). */
+const photo = computed(() => (falla.value ? '' : (props.user.avatarSrc ?? props.user.avatar_url ?? '')))
 </script>
 
 <template>
@@ -41,6 +54,7 @@ const photo = computed(() => props.user.avatarSrc ?? '')
       decoding="async"
       :width="size"
       :height="size"
+      @error="falla = true"
     />
     <template v-else>
       <span class="avatar__topo" />

@@ -97,9 +97,9 @@ describe('buildUserDataExport', () => {
     expect(payload.exportedAt).toBe('2026-12-10T12:00:00.000Z')
     expect(payload.photosIncluded).toBe(false)
 
-    /* Perfil sin imágenes. */
+    /* Perfil completo: con su foto (derecho de acceso, Ley 1581). */
     expect(payload.profile.name).toBe(me.name)
-    expect('avatarSrc' in payload.profile).toBe(false)
+    expect(payload.profile.avatarSrc).toBe('data:image/jpeg;base64,AAAA')
 
     /* Solo entradas propias; fotos sin `src`. */
     expect(payload.posts.map((post) => post.id)).toEqual(['mine'])
@@ -114,10 +114,10 @@ describe('buildUserDataExport', () => {
     expect(payload.followers).toEqual(['u-camilo'])
     expect(payload.cuaderno).toEqual(cuaderno.state)
 
-    /* Ninguna imagen base64 se cuela. */
+    /* Ninguna foto de entrada en base64 se cuela; la de perfil sí va. */
     const serialized = JSON.stringify(payload)
     expect(serialized).not.toContain('base64,BBBB')
-    expect(serialized).not.toContain('base64,AAAA')
+    expect(serialized).toContain('base64,AAAA')
   })
 
   it('no muta el estado original', () => {
