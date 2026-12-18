@@ -53,6 +53,20 @@ function dataUrlABlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: mime })
 }
 
+/** ¿El error es «esa tabla/columna no existe» (entorno parcial)? Esas se omiten sin fallar. */
+function esTablaAusente(err: { code?: string; message?: string }): boolean {
+  const codigo = err.code ?? ''
+  const mensaje = (err.message ?? '').toLowerCase()
+  return (
+    codigo === '42P01' ||
+    codigo === 'PGRST205' ||
+    codigo === '42703' ||
+    mensaje.includes('does not exist') ||
+    mensaje.includes('could not find the table') ||
+    mensaje.includes('schema cache')
+  )
+}
+
 /** Traduce fallos de compresión/Storage a mensajes claros en español. */
 function mensajeErrorFoto(base: string | undefined): string {
   const original = (base ?? '').trim()
@@ -459,6 +473,130 @@ export const useSesionStore = defineStore('sesion', () => {
     }
   }
 
+  /**
+   * Elimina la cuenta y los datos de la persona (Ley 1581, art. 9: supresión).
+   *
+   * Vía principal: la función de servidor `eliminar_mi_cuenta()`
+   * (migración `0005_eliminar_cuenta.sql`), que en UNA sola transacción
+   * borra la foto de Storage, las filas propias (incluidas las que no caen
+   * en cascada) y el registro de autenticación; el resto se limpia por las
+   * FK en cascada. Probada contra Supabase real.
+   *
+   * Si esa función no está disponible (base sin actualizar, red caída…)
+   * se cae al borrado fila por fila desde el navegador: con RLS eso borra
+   * lo propio y lo demás lo cubre la cascada, pero el registro de Auth
+   * puede seguir existiendo (para eso hace falta la clave de servicio, que
+   * nunca viaja al navegador) — por eso, en ese caso, se avisa.
+   *
+   * No se toca `registro_moderacion` (append-only, por deber legal).
+   * Las tablas que no existan se omiten sin fallar. No lanza excepciones.
+   */
+  async function eliminarCuenta(): Promise<{ ok: boolean; error?: string }> {
+    if (!supabaseDisponible) {
+      return { ok: false, error: 'Eliminar la cuenta aún no está disponible en esta versión.' }
+    }
+    const cliente = obtenerCliente()
+    if (!cliente) {
+      return { ok: false, error: 'Eliminar la cuenta aún no está disponible en esta versión.' }
+    }
+    const id = usuario.value?.id
+    if (!id) {
+      return { ok: false, error: 'Inicia sesión para eliminar tu cuenta.' }
+    }
+
+    /* Vía principal: supresión total en el servidor. */
+    let cuentaAuthEliminada = false
+    let supresionTotal = false
+    try {
+      const { error: errRpc } = await cliente.rpc('eliminar_mi_cuenta')
+      supresionTotal = !errRpc
+      cuentaAuthEliminada = supresionTotal
+    } catch {
+      supresionTotal = false
+    }
+
+    let hayFallos = false
+
+    if (!supresionTotal) {
+      /* Respaldo: borrado fila por fila desde el navegador. Hijas antes que
+         padres: `entradas` en cascada borra los comentarios y los «útil»
+         ajenos sobre mis entradas; `perfiles` va de último. */
+      const borrados: Array<{ tabla: string; columna: string }> = [
+        { tabla: 'comentarios', columna: 'autor_id' },
+        { tabla: 'entradas_utiles', columna: 'usuario_id' },
+        { tabla: 'seguimientos', columna: 'seguidor_id' },
+        { tabla: 'seguimientos', columna: 'seguido_id' },
+        { tabla: 'denuncias', columna: 'denunciante_id' },
+        { tabla: 'notificaciones', columna: 'usuario_id' },
+        { tabla: 'eventos_metricas', columna: 'usuario_id' },
+        { tabla: 'guias', columna: 'usuario_id' },
+        { tabla: 'retos_reclamados', columna: 'usuario_id' },
+        { tabla: 'rutas_guardadas', columna: 'usuario_id' },
+        { tabla: 'lugares_guardados', columna: 'usuario_id' },
+        { tabla: 'notas', columna: 'usuario_id' },
+        { tabla: 'consentimientos', columna: 'usuario_id' },
+        { tabla: 'entradas', columna: 'autor_id' },
+        { tabla: 'perfiles', columna: 'id' },
+      ]
+
+      try {
+        for (const { tabla, columna } of borrados) {
+          const { error: err } = await cliente.from(tabla).delete().eq(columna, id)
+          if (err && !esTablaAusente(err)) hayFallos = true
+        }
+      } catch {
+        hayFallos = true
+      }
+
+      /* Foto de perfil en Storage: carpeta propia `<id>/` del bucket `avatars`.
+         Tolerante: sin objetos o sin permiso no bloquea el resto. */
+      try {
+        const { data: objetos } = await cliente.storage.from('avatars').list(id)
+        const rutas = (objetos ?? []).map((objeto) => `${id}/${objeto.name}`)
+        if (rutas.length) {
+          await cliente.storage.from('avatars').remove(rutas)
+        }
+      } catch {
+        /* Sin foto en Storage: nada que borrar ahí. */
+      }
+
+      try {
+        const { error: errAdmin } = await cliente.auth.admin.deleteUser(id)
+        cuentaAuthEliminada = !errAdmin
+      } catch {
+        cuentaAuthEliminada = false
+      }
+    }
+
+    /* Siempre se purga la sesión local; si Auth no se pudo borrar,
+       `signOut` es el último recurso en este dispositivo. */
+    try {
+      await cliente.auth.signOut()
+    } catch {
+      /* La limpieza del estado local sigue igual. */
+    }
+
+    usuario.value = null
+    perfil.value = null
+    consentimientoPendiente.value = false
+    correo.value = ''
+    codigo.value = ''
+    clave.value = ''
+    estadoEnvio.value = 'reposo'
+    estadoVerificacion.value = 'reposo'
+    estadoClave.value = 'reposo'
+    error.value = ''
+
+    if (!cuentaAuthEliminada && hayFallos) {
+      return {
+        ok: false,
+        error:
+          'No pudimos borrar todos tus datos. Tu sesión se cerró: vuelve a entrar y prueba otra vez, o escribe a contacto@native.com.',
+      }
+    }
+    return { ok: true }
+  }
+
   /** Limpia el código cuando el usuario vuelve atrás. */
   function reiniciarEnvio() {
     estadoEnvio.value = 'reposo'
@@ -491,6 +629,7 @@ export const useSesionStore = defineStore('sesion', () => {
     aceptarConsentimiento,
     subirAvatar,
     quitarFoto,
+    eliminarCuenta,
     reiniciarEnvio,
   }
 })

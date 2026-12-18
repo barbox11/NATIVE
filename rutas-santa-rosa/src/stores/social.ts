@@ -791,6 +791,18 @@ export const useSocialStore = defineStore('social', () => {
       }
     }
 
+    /* Aviso al autor: marcar «útil» llega a su campana con el mismo
+       mecanismo que el resto de notificaciones del store. */
+    const postAuthor = userById(post.authorId)
+    pushNotification({
+      kind: 'useful',
+      text:
+        awarded > 0
+          ? `Marcaste como útil “${post.title}”. ${postAuthor.name} recibió ${awarded} huellas.`
+          : `Marcaste como útil “${post.title}”. ${postAuthor.name} fue avisado.`,
+      href: `/comunidad/${post.id}`,
+    })
+
     return {
       active: true,
       awarded,
@@ -882,6 +894,17 @@ export const useSocialStore = defineStore('social', () => {
       createdAt: new Date().toISOString(),
       ...(parent ? { parentId: parent.id } : {}),
     })
+
+    /* Aviso al autor de la entrada: es el mismo mecanismo (y el mismo tipo)
+       que el resto del store. Si el autor soy yo, no me aviso a mí mismo. */
+    if (post.authorId !== CURRENT_USER_ID) {
+      const author = userById(post.authorId)
+      pushNotification({
+        kind: 'comment',
+        text: `Comentaste “${post.title}”. ${author.name} fue avisado de tu mensaje.`,
+        href: `/comunidad/${post.id}`,
+      })
+    }
 
     /* Métrica de activación: comentario raíz o respuesta. */
     record(parent ? 'replied' : 'commented', { postType: post.type })

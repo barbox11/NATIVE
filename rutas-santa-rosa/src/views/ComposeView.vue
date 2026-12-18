@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   Camera,
@@ -90,6 +90,185 @@ const TYPES: Array<{ id: PostType; label: string; desc: string; icon: typeof Foo
     icon: Pencil,
   },
 ]
+
+/* ---------------- Borrador local ----------------
+   Salir del compositor no debe perder el texto: cada cambio se guarda
+   solo en este dispositivo (`native:borrador`), con una pausa de 800 ms
+   para no escribir en cada tecla. Al publicar se borra; al entrar con
+   un borrador guardado, el formulario se rellena y se avisa. */
+const DRAFT_KEY = 'native:borrador'
+const DRAFT_SAVE_DELAY = 800
+
+interface ComposeDraft {
+  type: PostType
+  title: string
+  body: string
+  routeId: string
+  placeId: string
+  linkTarget: 'ninguno' | 'ruta' | 'lugar'
+  reportStatus: ReportStatusId
+  visibility: 'publico' | 'seguidores'
+  photos: PostPhoto[]
+  savedAt: string
+}
+
+const POST_TYPES: PostType[] = ['salida', 'hallazgo', 'reporte', 'pregunta', 'nota']
+const LINK_TARGETS = ['ninguno', 'ruta', 'lugar'] as const
+
+/** Aviso visible solo cuando el borrador venía de una visita anterior. */
+const restoredDraft = ref(false)
+let draftTimer = 0
+/** Tras publicar: el guardado automático no debe resucitar el borrador. */
+let draftDiscarded = false
+
+function currentDraft(): ComposeDraft {
+  return {
+    type: type.value,
+    title: title.value,
+    body: body.value,
+    routeId: routeId.value,
+    placeId: placeId.value,
+    linkTarget: linkTarget.value,
+    reportStatus: reportStatus.value,
+    visibility: visibility.value,
+    photos: photos.value,
+    savedAt: new Date().toISOString(),
+  }
+}
+
+/** Sin titular, sin relato y sin fotos no hay nada que merezca guardarse. */
+function draftIsMeaningful(draft: ComposeDraft): boolean {
+  return draft.title.trim() !== '' || draft.body.trim() !== '' || draft.photos.length > 0
+}
+
+function removeDraft() {
+  try {
+    window.localStorage.removeItem(DRAFT_KEY)
+  } catch {
+    /* Sin almacenamiento disponible la sesión sigue: simplemente no hay borrador. */
+  }
+}
+
+function writeDraft(draft: ComposeDraft) {
+  try {
+    window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+    return
+  } catch {
+    /* Cuota llena (suele ser por las fotos en base64): se reintenta sin
+       fotos para no perder al menos el texto. */
+  }
+  try {
+    window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...draft, photos: [] }))
+  } catch {
+    /* Ni el texto cabe: la sesión sigue funcionando en memoria. */
+  }
+}
+
+function saveDraft() {
+  if (draftDiscarded) {
+    removeDraft()
+    return
+  }
+  const draft = currentDraft()
+  if (!draftIsMeaningful(draft)) {
+    removeDraft()
+    restoredDraft.value = false
+    return
+  }
+  writeDraft(draft)
+}
+
+function loadDraft(): boolean {
+  let parsed: Partial<ComposeDraft> | null = null
+  try {
+    const raw = window.localStorage.getItem(DRAFT_KEY)
+    if (!raw) return false
+    parsed = JSON.parse(raw) as Partial<ComposeDraft>
+  } catch {
+    return false
+  }
+  if (!parsed || typeof parsed !== 'object') return false
+
+  /* Cada campo se valida por su cuenta: un dato raro se descarta sin
+     perder el resto del borrador. */
+  if (parsed.type && POST_TYPES.includes(parsed.type)) type.value = parsed.type
+  if (typeof parsed.title === 'string') title.value = parsed.title.slice(0, 120)
+  if (typeof parsed.body === 'string') body.value = parsed.body.slice(0, 1200)
+  if (parsed.routeId && ROUTES.some((item) => item.id === parsed.routeId)) {
+    routeId.value = parsed.routeId
+  }
+  if (parsed.placeId && PLACES.some((item) => item.id === parsed.placeId)) {
+    placeId.value = parsed.placeId
+  }
+  if (parsed.linkTarget && LINK_TARGETS.includes(parsed.linkTarget)) {
+    linkTarget.value = parsed.linkTarget
+  }
+  if (
+    parsed.reportStatus &&
+    REPORT_STATUSES.some((item) => item.id === parsed.reportStatus)
+  ) {
+    reportStatus.value = parsed.reportStatus
+  }
+  if (parsed.visibility === 'seguidores' || parsed.visibility === 'publico') {
+    visibility.value = parsed.visibility
+  }
+  if (Array.isArray(parsed.photos)) {
+    photos.value = parsed.photos
+      .filter(
+        (photo): photo is PostPhoto =>
+          Boolean(photo) &&
+          typeof photo === 'object' &&
+          typeof (photo as PostPhoto).id === 'string',
+      )
+      .map((photo) => ({
+        id: photo.id,
+        alt: typeof photo.alt === 'string' ? photo.alt : 'Foto de campo en Santa Rosa de Cabal',
+        ...(typeof photo.src === 'string' ? { src: photo.src } : {}),
+        seed: typeof photo.seed === 'number' ? photo.seed : 0,
+      }))
+      .slice(0, 5)
+  }
+
+  return restoredDraft.value = draftIsMeaningful(currentDraft())
+}
+
+/** «Borrar borrador»: limpia el almacén y devuelve el formulario a cero. */
+function discardDraft() {
+  window.clearTimeout(draftTimer)
+  removeDraft()
+  restoredDraft.value = false
+  error.value = ''
+  type.value = 'salida'
+  routeId.value = ROUTES[0]?.id ?? ''
+  placeId.value = PLACES[0]?.id ?? ''
+  linkTarget.value = 'ninguno'
+  reportStatus.value = 'crecido'
+  title.value = ''
+  body.value = ''
+  visibility.value = 'publico'
+  photos.value = []
+  /* Si se llegó desde «Publicar sobre esta ruta» o «Proponer un lugar»,
+     ese contexto explícito se mantiene tras descartar el texto viejo. */
+  applyQueryContext()
+}
+
+watch(
+  [type, title, body, routeId, placeId, linkTarget, reportStatus, visibility, photos],
+  () => {
+    window.clearTimeout(draftTimer)
+    draftTimer = window.setTimeout(saveDraft, DRAFT_SAVE_DELAY)
+  },
+  { deep: true },
+)
+
+/* Si la persona sale antes de que venza la pausa, el último cambio se
+   escribe al desmontar en lugar de perderse. */
+onBeforeUnmount(() => {
+  window.clearTimeout(draftTimer)
+  saveDraft()
+})
+
+loadDraft()
 
 const maxPhotos = computed(() => (social.myRank.index >= 2 ? 5 : 1))
 const selectedRoute = computed(() => {
@@ -194,8 +373,10 @@ function setType(next: PostType) {
 
 /* Enlaces profundos: ?proponer=1 («Proponer un lugar» del mapa) abre el
    compositor en modo hallazgo; ?ruta=slug («Publicar sobre esta ruta» de
-   la ficha) preselecciona esa ruta como contexto de la salida. */
-onMounted(() => {
+   la ficha) preselecciona esa ruta como contexto de la salida. Es un
+   contexto explícito: manda sobre el borrador restaurado, pero no toca
+   su texto. Se reaplica al descartar el borrador para no perderlo. */
+function applyQueryContext() {
   if (route.query.proponer) setType('hallazgo')
   const slug = String(route.query.ruta ?? '')
   if (!slug) return
@@ -205,6 +386,10 @@ onMounted(() => {
     linkTarget.value = 'ruta'
     setType('salida')
   }
+}
+
+onMounted(() => {
+  applyQueryContext()
 })
 
 function pickPhotos() {
@@ -274,6 +459,13 @@ function submit() {
         : undefined,
   })
 
+  /* Publicada: el borrador ya cumplió. Se apaga el guardado automático
+     antes de salir para que el desmontaje no lo vuelva a escribir. */
+  draftDiscarded = true
+  window.clearTimeout(draftTimer)
+  removeDraft()
+  restoredDraft.value = false
+
   router.push(`/comunidad/${result.post.id}`)
 }
 </script>
@@ -293,6 +485,16 @@ function submit() {
     </header>
 
     <form class="compose" @submit.prevent="submit">
+      <div v-if="restoredDraft" class="draft-banner" role="status">
+        <p>
+          <strong>Tienes un borrador sin publicar.</strong>
+          Lo recuperamos tal como lo dejaste; sigue guardándose solo en este dispositivo.
+        </p>
+        <button type="button" class="btn btn--ghost btn--sm" @click="discardDraft">
+          Borrar borrador
+        </button>
+      </div>
+
       <fieldset class="compose__types">
         <legend class="sr-only">Tipo de entrada</legend>
         <button
@@ -695,6 +897,29 @@ function submit() {
 <style scoped>
 .compose {
   margin-top: 22px;
+}
+
+.draft-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  margin-bottom: 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 13px;
+  background: var(--color-amber-soft);
+}
+
+.draft-banner p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--color-amber-ink);
+}
+
+.draft-banner strong {
+  color: var(--color-amber-ink);
 }
 
 .compose__types {

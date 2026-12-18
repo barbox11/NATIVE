@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, type Component } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowUpRight,
@@ -17,6 +17,7 @@ import {
   Pencil,
   Route as RouteIcon,
   Sprout,
+  Trash2,
   Users,
 } from '@lucide/vue'
 import PostArt from '@/components/social/PostArt.vue'
@@ -282,6 +283,66 @@ function onDownloadData() {
   notice.value = 'Tus datos se descargaron en JSON. Las imágenes no se incluyen.'
 }
 
+/* Eliminar mi cuenta (Ley 1581, art. 9): dos pasos — primero «Quiero
+   eliminar mi cuenta» y luego escribir ELIMINAR o el propio apodo. */
+const confirmandoEliminar = ref(false)
+const textoConfirmacion = ref('')
+const eliminandoCuenta = ref(false)
+const deleteError = ref('')
+const cuentaEliminada = ref(false)
+const inputConfirmacion = ref<HTMLInputElement | null>(null)
+let redirectTimer: number | undefined
+
+/** La confirmación vale con la palabra ELIMINAR o con el apodo de la cuenta. */
+const confirmacionValida = computed(() => {
+  const texto = textoConfirmacion.value.trim()
+  if (!texto) return false
+  if (texto.toUpperCase() === 'ELIMINAR') return true
+  const apodo = sesion.perfil?.apodo ?? ''
+  return apodo.length > 0 && texto.replace(/^@/, '').toLowerCase() === apodo.toLowerCase()
+})
+
+function empezarEliminacion() {
+  deleteError.value = ''
+  confirmandoEliminar.value = true
+  void nextTick(() => inputConfirmacion.value?.focus())
+}
+
+function cancelarEliminacion() {
+  if (eliminandoCuenta.value) return
+  confirmandoEliminar.value = false
+  textoConfirmacion.value = ''
+  deleteError.value = ''
+}
+
+async function confirmarEliminacion() {
+  if (eliminandoCuenta.value || !confirmacionValida.value) return
+  eliminandoCuenta.value = true
+  deleteError.value = ''
+  try {
+    const resultado = await sesion.eliminarCuenta()
+    if (!resultado.ok) {
+      deleteError.value = resultado.error ?? 'No pudimos eliminar tu cuenta. Inténtalo otra vez.'
+      return
+    }
+    cuentaEliminada.value = true
+    try {
+      window.sessionStorage.setItem('native.cuenta-eliminada', '1')
+    } catch {
+      /* Sin sessionStorage: el aviso visible en esta vista sigue valiendo. */
+    }
+    redirectTimer = window.setTimeout(() => {
+      void router.replace('/')
+    }, 1800)
+  } finally {
+    eliminandoCuenta.value = false
+  }
+}
+
+onBeforeUnmount(() => {
+  if (redirectTimer !== undefined) window.clearTimeout(redirectTimer)
+})
+
 /* Denuncia de usuario: mismo motivo-en-un-toque que en las entradas. */
 const reportOpen = ref(false)
 const REPORT_REASONS = [
@@ -448,7 +509,19 @@ onMounted(() => {
           </span>
         </div>
 
-        <template v-if="sesion.dentro">
+        <p v-if="cuentaEliminada" class="cuenta-eliminada" role="status">
+          Tu cuenta y tus datos se eliminaron. Gracias por caminar con NATIVE:
+          si vuelves, aquí seguirá el territorio.
+        </p>
+        <p v-else-if="deleteError" class="s-error" role="alert">{{ deleteError }}</p>
+
+        <template v-if="cuentaEliminada">
+          <RouterLink to="/" class="btn btn--primary btn--sm cuenta__entrar">
+            Ir al inicio
+          </RouterLink>
+        </template>
+
+        <template v-else-if="sesion.dentro">
           <p class="s-hint">
             {{ sesion.correoUsuario }}
             <template v-if="sesion.perfil"> · @{{ sesion.perfil.apodo }}</template>
@@ -458,6 +531,75 @@ onMounted(() => {
             <button type="button" class="btn btn--ghost btn--sm" @click="void sesion.salir()">
               Cerrar sesión
             </button>
+          </div>
+
+          <div class="cuenta-eliminar">
+            <h3 class="cuenta-eliminar__titulo" id="eliminar-cuenta-title">
+              <Trash2 aria-hidden="true" />
+              Eliminar mi cuenta
+            </h3>
+            <p class="s-hint">
+              Se borran tu perfil, tus publicaciones, tus comentarios, tus
+              guardados, tus notas y tu foto de perfil. Esto no se puede
+              deshacer: si quieres volver, tendrás que crear otra cuenta.
+              Si prefieres, antes puedes descargar tus datos arriba en
+              «Descargar mis datos (JSON)».
+            </p>
+
+            <button
+              v-if="!confirmandoEliminar"
+              type="button"
+              class="btn btn--ghost btn--sm cuenta-eliminar__btn"
+              :aria-describedby="'eliminar-cuenta-title'"
+              @click="empezarEliminacion"
+            >
+              Quiero eliminar mi cuenta
+            </button>
+
+            <form
+              v-else
+              class="cuenta-eliminar__confirm"
+              :aria-busy="eliminandoCuenta"
+              @submit.prevent="confirmarEliminacion"
+            >
+              <div class="s-field">
+                <label for="eliminar-confirmacion">
+                  Para confirmar, escribe
+                  <strong>ELIMINAR</strong>
+                  <template v-if="sesion.perfil"> o tu apodo <strong>@{{ sesion.perfil.apodo }}</strong></template>
+                </label>
+                <input
+                  id="eliminar-confirmacion"
+                  ref="inputConfirmacion"
+                  v-model="textoConfirmacion"
+                  class="s-input"
+                  type="text"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  :disabled="eliminandoCuenta"
+                />
+                <p class="s-hint">Escribe la palabra exacta para habilitar el botón final.</p>
+              </div>
+              <div class="cuenta-eliminar__acciones">
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--sm"
+                  :disabled="eliminandoCuenta"
+                  @click="cancelarEliminacion"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn--sm cuenta-eliminar__btn-final"
+                  :disabled="!confirmacionValida || eliminandoCuenta"
+                  :aria-busy="eliminandoCuenta"
+                >
+                  {{ eliminandoCuenta ? 'Eliminando…' : 'Sí, eliminar mi cuenta y mis datos' }}
+                </button>
+              </div>
+            </form>
           </div>
         </template>
 
@@ -469,6 +611,7 @@ onMounted(() => {
           <RouterLink to="/acceso" class="btn btn--primary btn--sm cuenta__entrar">
             Entrar o crear cuenta
           </RouterLink>
+          <p class="s-hint cuenta__sin-sesion">Inicia sesión para eliminar tu cuenta.</p>
         </template>
       </section>
 
@@ -1679,5 +1822,90 @@ onMounted(() => {
 
 .cuenta__entrar {
   margin-top: 10px;
+}
+
+.cuenta__sin-sesion {
+  margin-top: 10px;
+}
+
+.cuenta-eliminada {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.cuenta-eliminar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-line);
+}
+
+.cuenta-eliminar__titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-alert-ink);
+}
+
+.cuenta-eliminar__titulo svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.cuenta-eliminar .s-hint {
+  margin: 0;
+  max-width: 56ch;
+}
+
+.cuenta-eliminar__btn {
+  border-color: color-mix(in srgb, var(--color-alert) 45%, var(--color-line));
+  color: var(--color-alert-ink);
+}
+
+.cuenta-eliminar__btn:hover {
+  border-color: var(--color-alert);
+  background: var(--color-alert-soft);
+  color: var(--color-alert-ink);
+}
+
+.cuenta-eliminar__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.cuenta-eliminar__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cuenta-eliminar__btn-final {
+  border-color: var(--color-alert);
+  background: var(--color-alert);
+  color: var(--color-card);
+}
+
+.cuenta-eliminar__btn-final:hover:not(:disabled) {
+  background: var(--color-alert-ink);
+  border-color: var(--color-alert-ink);
+  color: var(--color-card);
+}
+
+.cuenta-eliminar__btn-final:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 </style>

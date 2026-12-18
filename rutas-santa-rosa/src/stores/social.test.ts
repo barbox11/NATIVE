@@ -334,6 +334,83 @@ describe('comentarios · edición propia', () => {
   })
 })
 
+describe('notificaciones · acciones sobre entradas y personas ajenas', () => {
+  /** Cada prueba arranca con la campana vacía para contar solo lo suyo. */
+  function quietStore() {
+    const social = freshStore()
+    social.state.notifications = []
+    return social
+  }
+
+  it('comentar la entrada de otra persona crea un aviso «comment» con atajo a la entrada', () => {
+    const social = quietStore()
+    const other = strangerId(social.state.following)
+    social.state.posts.push(makePost({ id: 't-comentable', authorId: other }))
+
+    /* Texto corto (<8): no suma huellas ni aviso de rango, solo el de comentario. */
+    social.addComment('t-comentable', 'Vale')
+
+    expect(social.state.notifications).toHaveLength(1)
+    const aviso = social.state.notifications[0]
+    expect(aviso.kind).toBe('comment')
+    expect(aviso.href).toBe('/comunidad/t-comentable')
+    expect(aviso.text).toContain('Entrada de prueba')
+    expect(aviso.read).toBe(false)
+    expect(aviso.createdAt).toBeTruthy()
+  })
+
+  it('comentar mi propia entrada no me avisa a mí mismo', () => {
+    const social = quietStore()
+    social.state.posts.push(makePost({ id: 't-mia-comentable', authorId: CURRENT_USER_ID }))
+
+    social.addComment('t-mia-comentable', 'Vale')
+
+    expect(social.state.notifications).toHaveLength(0)
+  })
+
+  it('marcar «me sirvió» avisa al autor y le otorga las huellas; desmarcar no avisa', () => {
+    const social = quietStore()
+    const other = strangerId(social.state.following)
+    social.state.posts.push(makePost({ id: 't-util', authorId: other }))
+    const author = social.userById(other)
+    const huellasAntes = author.huellas
+
+    const activa = social.toggleUseful('t-util')
+    expect(activa.active).toBe(true)
+    expect(activa.awarded).toBe(2)
+    expect(social.userById(other).huellas).toBe(huellasAntes + 2)
+
+    expect(social.state.notifications).toHaveLength(1)
+    const aviso = social.state.notifications[0]
+    expect(aviso.kind).toBe('useful')
+    expect(aviso.href).toBe('/comunidad/t-util')
+    expect(aviso.text).toContain(author.name)
+    expect(aviso.read).toBe(false)
+
+    const desactiva = social.toggleUseful('t-util')
+    expect(desactiva.active).toBe(false)
+    expect(social.state.notifications).toHaveLength(1)
+  })
+
+  it('seguir a alguien crea un aviso «follow» con atajo a su perfil; dejar de seguir no avisa', () => {
+    const social = quietStore()
+    const other = strangerId(social.state.following)
+    const target = social.userById(other)
+
+    social.toggleFollow(other)
+
+    expect(social.state.notifications).toHaveLength(1)
+    const aviso = social.state.notifications[0]
+    expect(aviso.kind).toBe('follow')
+    expect(aviso.href).toBe(`/perfil/${target.handle}`)
+    expect(aviso.text).toContain(target.name)
+
+    social.toggleFollow(other)
+    expect(social.isFollowing(other)).toBe(false)
+    expect(social.state.notifications).toHaveLength(1)
+  })
+})
+
 describe('moderación · cola cooperativa', () => {
   it('un rango bajo puede denunciar pero no moderar', () => {
     const social = freshStore()

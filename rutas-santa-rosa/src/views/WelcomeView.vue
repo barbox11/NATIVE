@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowRight, Bookmark, Check, Footprints, MessageCircle, Route as RouteIcon } from '@lucide/vue'
+import {
+  ArrowRight,
+  Bell,
+  Bookmark,
+  Check,
+  Footprints,
+  MessageCircle,
+  Route as RouteIcon,
+} from '@lucide/vue'
 import SocialShell from '@/components/social/SocialShell.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { CATEGORY_META } from '@/data/categories'
@@ -218,6 +226,17 @@ function finish() {
           <span v-else class="wz-missions__done">Hecho</span>
         </li>
       </ul>
+
+      <div class="wz-notice">
+        <p class="wz-notice__title"><Bell aria-hidden="true" /> Tu campana de avisos</p>
+        <p>
+          Al terminar verás avisos dentro de la app —en la campana— cuando publiques una
+          entrada, subas de rango, reclames un reto o confirmes acciones como comentar,
+          marcar «me sirvió» o seguir a alguien. No pedimos permiso de notificaciones del
+          navegador ni enviamos correos: todo queda guardado en este dispositivo y puedes
+          marcar los avisos como leídos cuando quieras.
+        </p>
+      </div>
 
       <div class="wz-actions">
         <RouterLink to="/comunidad" class="btn btn--primary" @click="finish">
@@ -480,6 +499,39 @@ function finish() {
 
 .wz-missions__go {
   flex: none;
+}
+
+.wz-notice {
+  padding: 13px 15px;
+  margin-bottom: 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-moss-soft) 24%, var(--color-card));
+}
+
+.wz-notice__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.wz-notice__title svg {
+  width: 14px;
+  height: 14px;
+  color: var(--color-river);
+}
+
+.wz-notice p:last-child {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--color-ink-mute);
 }
 
 .wz-missions__done {

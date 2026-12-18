@@ -150,9 +150,11 @@ const version = '1.0 · 15 de diciembre de 2026'
             Ley 1581 de 2012.
           </li>
           <li>
-            Para eliminar tu cuenta, usa la opción disponible en tu perfil: se borran tus
-            publicaciones, comentarios y perfil. Conservamos únicamente el registro de tu
-            autorización y, si existiera, decisiones de moderación, por deber legal.
+            Para eliminar tu cuenta, en tu perfil abre la sección «Tu cuenta» y usa
+            «Eliminar mi cuenta»: se borran tu perfil, tus publicaciones, tus comentarios,
+            tus guardados y tu foto, y no se puede deshacer. Conservamos únicamente el
+            registro de tu autorización y, si existiera, decisiones de moderación, por
+            deber legal.
           </li>
         </ol>
       </section>
