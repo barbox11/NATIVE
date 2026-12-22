@@ -418,7 +418,7 @@ onBeforeUnmount(() => {
   border-radius: 13px;
   background: var(--color-card);
   cursor: pointer;
-  transition: border-color 0.16s ease;
+  transition: border-color 0.16s ease-out;
 }
 
 .switch:hover {
@@ -457,7 +457,7 @@ onBeforeUnmount(() => {
   flex: none;
   border-radius: 999px;
   background: var(--color-line);
-  transition: background 0.18s ease;
+  transition: background 0.18s ease-out;
 }
 
 .switch__thumb {
@@ -469,7 +469,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: var(--color-inverse-surface);
   box-shadow: 0 1px 4px rgba(35, 35, 35, 0.3);
-  transition: transform 0.18s ease;
+  transition: transform 0.18s ease-out;
 }
 
 .switch__input:checked + .switch__track {
@@ -527,16 +527,24 @@ onBeforeUnmount(() => {
   color: var(--color-paper);
   font-size: 13.5px;
   font-weight: 600;
-  transition: background 0.15s ease;
+  transition:
+    background 0.15s ease-out,
+    transform 0.15s ease-out;
 }
 
-.drawer__apply:hover {
-  background: #171717;
+.drawer__apply:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drawer__apply:hover {
+    background: var(--color-moss-dark);
+  }
 }
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease-out;
 }
 
 .fade-enter-from,
@@ -579,6 +587,12 @@ onBeforeUnmount(() => {
   .drawer-enter-from,
   .drawer-leave-to {
     transform: translateY(32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer__apply:active {
+    transform: none;
   }
 }
 </style>

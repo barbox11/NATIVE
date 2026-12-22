@@ -49,6 +49,8 @@ const { status: geoStatus, error: geoError, request: requestLocation } = useGeol
 const panelOpen = ref(true)
 const filterOpen = ref(false)
 const sheetExpanded = ref(false)
+/** Hoja arrastrable: referencia al panel para mover su alto con el dedo. */
+const panelEl = ref<HTMLElement | null>(null)
 
 function togglePanel() {
   panelOpen.value = !panelOpen.value
@@ -158,31 +160,73 @@ async function sharePlace(id: string) {
   }
 }
 
+/**
+ * Arrastre de la hoja con el dedo: la hoja sigue al dedo mientras se mueve
+ * y, al soltar, encaja en la posición más cercana (cerrada · normal ·
+ * expandida). El clic sin movimiento sigue alternando como antes.
+ */
+const HOJA_CERRADA = 48
+
+function hojaNormal() {
+  return Math.round(window.innerHeight * 0.4)
+}
+
+function hojaAbierta() {
+  return Math.round(window.innerHeight * 0.88)
+}
+
+function encajarHoja(alto: number) {
+  const opciones: Array<{ alto: number; cerrada: boolean; abierta: boolean }> = [
+    { alto: HOJA_CERRADA, cerrada: true, abierta: false },
+    { alto: hojaNormal(), cerrada: false, abierta: false },
+    { alto: hojaAbierta(), cerrada: false, abierta: true },
+  ]
+  const mejor = opciones.reduce((a, b) =>
+    Math.abs(b.alto - alto) < Math.abs(a.alto - alto) ? b : a,
+  )
+  sheetExpanded.value = mejor.abierta
+  panelOpen.value = !mejor.cerrada
+}
+
 let gripStartY = 0
+let gripStartH = 0
 let gripDragging = false
 let gripMoved = false
 
 function onGripDown(event: PointerEvent) {
+  if (!isMobile.value) return
   gripDragging = true
   gripMoved = false
   gripStartY = event.clientY
-}
-
-function onGripMove(event: PointerEvent) {
-  if (!gripDragging) return
-  const delta = event.clientY - gripStartY
-  if (Math.abs(delta) > 8) gripMoved = true
-  if (delta < -44) {
-    sheetExpanded.value = true
-    gripDragging = false
-  } else if (delta > 44) {
-    sheetExpanded.value = false
-    gripDragging = false
+  gripStartH = panelEl.value?.offsetHeight ?? hojaNormal()
+  // La captura hace que el dedo siga moviéndose fuera del tirador; si el
+  // puntero ya se soltó, el navegador lo ignora y el arrastre sigue igual.
+  try {
+    ;(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId)
+  } catch {
+    /* sin captura */
   }
 }
 
+function onGripMove(event: PointerEvent) {
+  if (!gripDragging || !panelEl.value) return
+  const delta = gripStartY - event.clientY // subir, en positivo
+  if (Math.abs(delta) < 6) return
+  gripMoved = true
+  const el = panelEl.value
+  const alto = Math.min(hojaAbierta(), Math.max(HOJA_CERRADA, gripStartH + delta))
+  el.classList.add('is-dragging')
+  el.style.height = `${alto}px`
+}
+
 function onGripUp() {
+  if (!gripDragging) return
   gripDragging = false
+  const el = panelEl.value
+  if (!el) return
+  if (gripMoved) encajarHoja(el.offsetHeight)
+  el.classList.remove('is-dragging')
+  el.style.height = ''
 }
 
 function onGripClick() {
@@ -254,7 +298,11 @@ function onViewportChange(event: MediaQueryListEvent) {
       'panel-closed': !panelOpen,
     }"
   >
-    <aside class="panel" :class="{ 'is-expanded': sheetExpanded, 'panel--closed': !panelOpen }">
+    <aside
+      ref="panelEl"
+      class="panel"
+      :class="{ 'is-expanded': sheetExpanded, 'panel--closed': !panelOpen }"
+    >
       <button
         type="button"
         class="panel__close"
@@ -1052,7 +1100,7 @@ function onViewportChange(event: MediaQueryListEvent) {
     z-index: 30;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr);
-    height: 58dvh;
+    height: var(--sheet-h);
     border: 0;
     border-top: 1px solid var(--color-line-strong);
     border-radius: 24px 24px 0 0;
@@ -1064,6 +1112,16 @@ function onViewportChange(event: MediaQueryListEvent) {
     height: 88dvh;
   }
 
+  /* Mientras se arrastra, la hoja sigue al dedo sin animación intermedia;
+     al soltar vuelve a la transición para encajar en la posición final. */
+  .panel.is-dragging {
+    transition: none;
+  }
+
+  .panel.is-dragging .panel__grip {
+    cursor: grabbing;
+  }
+
   .panel::after {
     display: none;
   }
@@ -1072,12 +1130,19 @@ function onViewportChange(event: MediaQueryListEvent) {
     display: grid;
     place-items: center;
     width: 100%;
-    height: 24px;
-    padding: 0;
+    height: auto;
+    min-height: 44px;
+    padding: 10px 0;
     border: 0;
     background: transparent;
     touch-action: none;
     cursor: grab;
+  }
+
+  /* Hoja expandida: los controles del mapa sobran bajo la lámina. */
+  .app.is-expanded :deep(.maplibregl-ctrl-bottom-right) {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .panel__grip-bar {
@@ -1160,7 +1225,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   .locate {
     top: auto;
     right: 12px;
-    bottom: calc(58dvh + 14px + var(--snav-space));
+    bottom: calc(var(--sheet-h) + 14px + var(--snav-space));
     width: 46px;
     height: 46px;
     padding: 0;
@@ -1192,9 +1257,24 @@ function onViewportChange(event: MediaQueryListEvent) {
   }
 }
 
+@media (min-width: 900px) and (max-width: 1023px) {
+  /* SocialNav ya está oculto aquí, pero --snav-space sigue sumando 62px. */
+  .panel {
+    bottom: 0;
+  }
+
+  .locate {
+    bottom: calc(var(--sheet-h) + 14px);
+  }
+
+  .app :deep(.toasts) {
+    bottom: calc(var(--sheet-h) + 12px);
+  }
+}
+
 @media (min-width: 1600px) {
   .app {
-    grid-template-columns: minmax(360px, 380px) minmax(0, 1fr);
+    grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
   }
 }
 </style>

@@ -345,6 +345,19 @@
   color: var(--color-paper);
 }
 
+@media (max-width: 899px) {
+  .s-input,
+  .s-textarea,
+  .s-select {
+    font-size: 16px;
+  }
+
+  .s-toast {
+    bottom: calc(var(--snav-space) + 12px);
+    z-index: 47;
+  }
+}
+
 @media (max-width: 560px) {
   .s-page-head h1 {
     font-size: clamp(33px, 10vw, 46px);
@@ -360,5 +373,11 @@
 
   .s-metrics dd {
     font-size: 19px;
+  }
+
+  /* En móvil la segunda fila de métricas arranca de cero: sin borde ni padding de heredar. */
+  .s-metrics > div:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
   }
 }

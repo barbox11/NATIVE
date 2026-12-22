@@ -29,7 +29,7 @@ usePageMeta(() => ({
       <div class="page__inner">
         <p class="page__kicker">Error 404 · Fuera de traza</p>
         <p class="page__code" aria-hidden="true">404</p>
-        <h1>Esta trocha <em>no existe.</em></h1>
+        <h1>Ruta no encontrada</h1>
         <p class="page__lede">
           La página que buscas cambió de nombre o nunca estuvo en el mapa. Vuelve al índice para
           elegir un recorrido o abre el mapa general y ubícate de nuevo.
@@ -134,11 +134,6 @@ usePageMeta(() => ({
   line-height: 0.94;
   letter-spacing: -0.045em;
   text-wrap: balance;
-}
-
-.page h1 em {
-  font-style: italic;
-  color: var(--color-moss-ink);
 }
 
 .page__lede {

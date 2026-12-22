@@ -76,18 +76,26 @@ const { toasts, dismiss } = useToast()
 .toast__close {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 44px;
+  height: 44px;
   flex: none;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--color-ink-mute);
-  transition: background 0.15s ease;
+  transition:
+    background 0.15s ease-out,
+    transform 0.15s ease-out;
 }
 
-.toast__close:hover {
-  background: var(--color-paper-2);
+.toast__close:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toast__close:hover {
+    background: var(--color-paper-2);
+  }
 }
 
 .toast__close svg {
@@ -98,7 +106,17 @@ const { toasts, dismiss } = useToast()
 @media (max-width: 1023px) {
   .toasts {
     top: auto;
-    bottom: calc(58dvh + 12px + var(--snav-space));
+    bottom: calc(var(--sheet-h) + 12px + var(--snav-space));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast__close {
+    transition: none;
+  }
+
+  .toast__close:active {
+    transform: none;
   }
 }
 </style>

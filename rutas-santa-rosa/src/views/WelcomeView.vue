@@ -157,7 +157,7 @@ function finish() {
             Continuar
             <ArrowRight aria-hidden="true" />
           </button>
-          <button type="button" class="btn btn--ghost" @click="skip">Explorar primero</button>
+          <button type="button" class="btn btn--ghost" @click="skip">Ver rutas primero</button>
         </div>
       </form>
     </section>
@@ -194,7 +194,7 @@ function finish() {
           Continuar
           <ArrowRight aria-hidden="true" />
         </button>
-        <button type="button" class="btn btn--ghost" @click="step = 3">Elegir después</button>
+        <button type="button" class="btn btn--ghost" @click="step = 3">Elegir ruta después</button>
       </div>
     </section>
 

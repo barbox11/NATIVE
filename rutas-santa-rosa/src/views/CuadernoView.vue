@@ -105,7 +105,7 @@ function announce(message: string) {
     <SiteHeader />
 
     <main id="contenido" tabindex="-1" class="wrap page">
-      <header class="chead" v-reveal>
+      <header class="chead">
         <p class="chead__kicker">Cuaderno de campo · NATIVE</p>
 
         <div class="chead__row">
@@ -154,17 +154,16 @@ function announce(message: string) {
       </header>
 
       <section v-if="savedRoutes.length" class="block">
-        <header class="block__head" v-reveal>
+        <header class="block__head">
           <h2>Rutas guardadas</h2>
           <span>{{ String(savedRoutes.length).padStart(2, '0') }}</span>
         </header>
 
         <ul class="rows">
           <li
-            v-for="(route, position) in savedRoutes"
+            v-for="route in savedRoutes"
             :key="route.id"
             class="row"
-            v-reveal="Math.min(position, 3) * 70"
           >
             <RouterLink :to="`/rutas/${route.slug}`" class="row__media" tabindex="-1" aria-hidden="true">
               <RouteArt :route="route" quiet />
@@ -214,17 +213,16 @@ function announce(message: string) {
       </section>
 
       <section v-if="savedPlaces.length" class="block">
-        <header class="block__head" v-reveal>
+        <header class="block__head">
           <h2>Lugares guardados</h2>
           <span>{{ String(savedPlaces.length).padStart(2, '0') }}</span>
         </header>
 
         <ul class="rows rows--places">
           <li
-            v-for="(place, position) in savedPlaces"
+            v-for="place in savedPlaces"
             :key="place.id"
             class="row row--place"
-            v-reveal="Math.min(position, 3) * 70"
           >
             <span
               class="row__swatch"
@@ -286,13 +284,13 @@ function announce(message: string) {
       </section>
 
       <section v-if="savedSocial.length" class="block">
-        <header class="block__head" v-reveal>
+        <header class="block__head">
           <h2>Entradas guardadas</h2>
           <span>{{ String(savedSocial.length).padStart(2, '0') }}</span>
         </header>
 
         <ul class="social-saves">
-          <li v-for="post in savedSocial" :key="post.id" v-reveal>
+          <li v-for="post in savedSocial" :key="post.id">
             <div class="save">
               <RouterLink :to="`/comunidad/${post.id}`" class="save__link">
                 <span class="save__media">
@@ -330,13 +328,13 @@ function announce(message: string) {
       </section>
 
       <section v-if="notes.length" class="block">
-        <header class="block__head" v-reveal>
+        <header class="block__head">
           <h2>Notas de campo</h2>
           <span>{{ String(notes.length).padStart(2, '0') }}</span>
         </header>
 
         <ul class="memos">
-          <li v-for="note in notes" :key="note.key" class="memo" v-reveal>
+          <li v-for="note in notes" :key="note.key" class="memo">
             <div class="memo__head">
               <RouterLink :to="note.href" class="memo__name">{{ note.name }}</RouterLink>
               <button
@@ -359,7 +357,7 @@ function announce(message: string) {
         </ul>
       </section>
 
-      <section v-if="total === 0 && savedSocial.length === 0" class="empty" v-reveal>
+      <section v-if="total === 0 && savedSocial.length === 0" class="empty">
         <span class="empty__mark" aria-hidden="true">✦</span>
         <h2>Tu cuaderno está en blanco.</h2>
         <p>
@@ -838,6 +836,12 @@ function announce(message: string) {
   color: var(--color-ink);
 }
 
+@media (max-width: 899px) {
+  .memo textarea {
+    font-size: 16px;
+  }
+}
+
 .memo textarea:focus-visible {
   outline: 2px solid var(--color-moss);
   outline-offset: 4px;
@@ -943,6 +947,31 @@ function announce(message: string) {
 }
 
 @media (max-width: 620px) {
+  .row {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .row__actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .row__desc {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 899px) {
+  .wrap {
+    width: calc(100% - 28px);
+  }
+}
+
+@media (max-width: 767px) {
   .wrap {
     width: calc(100% - 32px);
   }

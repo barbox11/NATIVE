@@ -120,8 +120,11 @@ import { ArrowUpRight } from '@lucide/vue'
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
   margin-top: clamp(44px, 6vw, 72px);
-  padding-top: 28px;
-  border-top: 1px solid rgba(255, 254, 254, 0.16);
+  padding: 22px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-card);
+  color: var(--color-ink);
 }
 
 .foot__col {
@@ -137,15 +140,19 @@ import { ArrowUpRight } from '@lucide/vue'
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #7cc4c2;
+  color: var(--color-moss-dark);
 }
 
 .foot__col a,
 .foot__col span {
   width: fit-content;
   font-size: 13.5px;
-  color: rgba(255, 254, 254, 0.78);
+  color: var(--color-ink);
   text-decoration: none;
+}
+
+.foot__col span {
+  color: var(--color-ink-mute);
 }
 
 .foot__col a {
@@ -154,13 +161,20 @@ import { ArrowUpRight } from '@lucide/vue'
   margin-block: -2px;
   border-bottom: 1px solid transparent;
   transition:
-    color 0.16s ease,
-    border-color 0.16s ease;
+    color 0.16s ease-out,
+    border-color 0.16s ease-out,
+    transform 0.16s ease-out;
 }
 
-.foot__col a:hover {
-  color: var(--color-on-dark);
-  border-color: rgba(244, 93, 72, 0.7);
+.foot__col a:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .foot__col a:hover {
+    color: var(--color-moss-dark);
+    border-color: var(--color-amber);
+  }
 }
 
 .foot__base {
@@ -190,10 +204,11 @@ import { ArrowUpRight } from '@lucide/vue'
   .foot__cols {
     grid-template-columns: 1fr 1fr;
     gap: 22px;
+    padding: 16px;
   }
 
   .foot__col:last-child {
-    display: none;
+    grid-column: 1/-1;
   }
 
   .foot__base {
@@ -204,6 +219,12 @@ import { ArrowUpRight } from '@lucide/vue'
 
   .foot__base-mark {
     order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foot__col a:active {
+    transform: none;
   }
 }
 </style>

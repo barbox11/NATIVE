@@ -167,6 +167,11 @@
      borde y el área segura del teléfono. Lo usan el documento, la portada y
      los avisos flotantes para no quedar debajo. */
   --snav-space: calc(62px + env(safe-area-inset-bottom));
+
+  /* Altura de la hoja de resultados del mapa en móvil. Un solo punto de
+     control: lo leen la hoja, los controles del mapa, el localizador y los
+     avisos para no solaparse. A 40dvh queda media pantalla de mapa visible. */
+  --sheet-h: 40dvh;
 }
 
 /* ------------------------------------------------------------------
@@ -947,11 +952,19 @@ div.maplibregl-map {
   }
 
   .map-shell .maplibregl-ctrl-bottom-right {
-    bottom: calc(58dvh + 8px) !important;
+    bottom: calc(var(--sheet-h) + 12px) !important;
   }
 
   .map-shell .maplibregl-ctrl-attrib {
     font-size: 9px;
+  }
+}
+
+/* Con la barra inferior de navegación visible, los controles del mapa
+   suben por encima de la hoja para no quedar tapados. */
+@media (max-width: 899px) {
+  .map-shell .maplibregl-ctrl-bottom-right {
+    bottom: calc(var(--snav-space) + var(--sheet-h) + 12px) !important;
   }
 }
 
@@ -1011,25 +1024,6 @@ div.maplibregl-map {
   .route-map .maplibregl-ctrl-top-right {
     margin-top: 46px;
   }
-}
-
-/* ------------------------------------------------------------------
-   Revelado al hacer scroll (directiva v-reveal)
------------------------------------------------------------------- */
-.reveal {
-  opacity: 0;
-  transform: translate3d(0, 30px, 0);
-  transition:
-    opacity 0.85s cubic-bezier(0.22, 0.7, 0.24, 1),
-    transform 0.85s cubic-bezier(0.22, 0.7, 0.24, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
-}
-
-.reveal.is-revealed {
-  opacity: 1;
-  transform: none;
-  will-change: auto;
 }
 
 /* ------------------------------------------------------------------
@@ -1108,11 +1102,6 @@ div.maplibregl-map {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
   }
 }
 
@@ -1216,10 +1205,11 @@ body.page-scroll #app {
 }
 
 /* ------------------------------------------------------------------
-   Objetivos táctiles en móvil (390 px)
-   40 px en los controles pequeños. No es una regla global sobre `button`.
+   Objetivos táctiles en móvil y tablet (hasta 899 px)
+   44 px: el mínimo cómodo para el dedo. No es una regla global sobre
+   `button`, solo sobre los controles pequeños de la interfaz.
 ------------------------------------------------------------------ */
-@media (max-width: 480px) {
+@media (max-width: 899px) {
   .site-head__publish,
   .site-head__icon,
   .site-head__menu,
@@ -1286,9 +1276,19 @@ body.page-scroll #app {
   .req__source a,
   .routes a,
   .entry__who p a,
-  .menu-mobile a {
-    min-width: 40px;
-    min-height: 40px;
+  .menu-mobile a,
+  .toast__close,
+  .spot__close,
+  .update__go,
+  .update__later,
+  .map-warning button,
+  .row__remove,
+  .cuenta__link,
+  .notifs__read,
+  .scope-chip button,
+  .panel__close {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .skip-link,
@@ -1328,21 +1328,21 @@ body.page-scroll #app {
   label[for]:not(.sr-only) {
     display: flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 44px;
   }
 
   .s-field > label:not(.sr-only),
   .side__note-label,
   .sort,
   .segmented__item {
-    min-height: 40px;
+    min-height: 44px;
   }
 
   /* Controles MapLibre: `.route-map` fija 34 px con `!important`;
      aquí sólo se amplía el área de impacto, no el icono. */
   .maplibregl-ctrl-group button {
-    min-width: 40px !important;
-    min-height: 40px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
   }
 }
 

@@ -126,10 +126,19 @@ async function update() {
   font-weight: 700;
   color: var(--color-inverse-ink);
   white-space: nowrap;
+  transition:
+    background 0.16s ease-out,
+    transform 0.16s ease-out;
 }
 
-.update__go:hover {
-  background: var(--color-amber-light);
+.update__go:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .update__go:hover {
+    background: var(--color-amber-light);
+  }
 }
 
 .update__go:disabled {
@@ -139,12 +148,17 @@ async function update() {
 .update__later {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 44px;
+  height: 44px;
+  flex: none;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--color-night-mute);
+  transition:
+    background 0.16s ease-out,
+    color 0.16s ease-out,
+    transform 0.16s ease-out;
 }
 
 .update__later svg {
@@ -152,16 +166,22 @@ async function update() {
   height: 13px;
 }
 
-.update__later:hover {
-  background: rgba(255, 254, 254, 0.1);
-  color: var(--color-paper);
+.update__later:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .update__later:hover {
+    background: rgba(255, 254, 254, 0.1);
+    color: var(--color-paper);
+  }
 }
 
 .update-enter-active,
 .update-leave-active {
   transition:
-    opacity 0.22s ease,
-    transform 0.22s ease;
+    opacity 0.22s ease-out,
+    transform 0.22s ease-out;
 }
 
 .update-enter-from,
@@ -174,7 +194,7 @@ async function update() {
   .update {
     left: 12px;
     right: 12px;
-    bottom: max(70px, calc(env(safe-area-inset-bottom) + 70px));
+    bottom: calc(var(--snav-space) + 20px);
     width: auto;
   }
 
@@ -187,6 +207,11 @@ async function update() {
   .update-enter-active,
   .update-leave-active {
     transition: none;
+  }
+
+  .update__go:active,
+  .update__later:active {
+    transform: none;
   }
 }
 </style>

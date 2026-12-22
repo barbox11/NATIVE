@@ -213,6 +213,12 @@ function onSort(event: Event) {
   cursor: pointer;
 }
 
+@media (max-width: 899px) {
+  .sort select {
+    font-size: 16px;
+  }
+}
+
 .sort svg {
   position: absolute;
   right: 7px;

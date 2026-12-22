@@ -814,8 +814,10 @@ async function share() {
 .act {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  height: 32px;
+  min-width: 44px;
+  height: 44px;
   padding: 0 9px;
   border: 0;
   border-radius: 999px;
@@ -825,8 +827,9 @@ async function share() {
   color: var(--color-ink-mute);
   text-decoration: none;
   transition:
-    background 0.16s ease,
-    color 0.16s ease;
+    background 0.16s ease-out,
+    color 0.16s ease-out,
+    transform 0.16s ease-out;
 }
 
 .act svg {
@@ -835,9 +838,15 @@ async function share() {
   stroke-width: 1.8;
 }
 
-.act:hover {
-  background: var(--color-paper-2);
-  color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .act:hover {
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+  }
+}
+
+.act:not(:disabled):active {
+  transform: scale(0.97);
 }
 
 .act.is-on {
@@ -950,6 +959,10 @@ async function share() {
 @media (prefers-reduced-motion: reduce) {
   .act.is-pop svg {
     animation: none;
+  }
+
+  .act:not(:disabled):active {
+    transform: none;
   }
 }
 </style>

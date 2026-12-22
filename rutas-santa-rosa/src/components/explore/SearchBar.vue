@@ -97,6 +97,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   font-weight: 500;
 }
 
+@media (max-width: 899px) {
+  .search__input {
+    font-size: 16px;
+  }
+}
+
 .search__input::placeholder {
   color: var(--color-ink-mute);
   font-weight: 400;

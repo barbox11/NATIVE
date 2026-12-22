@@ -62,14 +62,20 @@ onBeforeUnmount(() => {
 .offline-enter-active,
 .offline-leave-active {
   transition:
-    opacity 0.22s ease,
-    transform 0.22s ease;
+    opacity 0.22s ease-out,
+    transform 0.22s ease-out;
 }
 
 .offline-enter-from,
 .offline-leave-to {
   opacity: 0;
   transform: translate(-50%, 8px);
+}
+
+@media (max-width: 899px) {
+  .offline {
+    bottom: calc(var(--snav-space) + 12px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

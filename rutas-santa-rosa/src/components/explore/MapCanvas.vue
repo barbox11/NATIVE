@@ -353,9 +353,10 @@ function syncUserMarker() {
 function mapPadding() {
   if (typeof window === 'undefined') return { top: 0, bottom: 0, left: 0, right: 0 }
   if (window.matchMedia('(max-width: 1023px)').matches) {
+    // Hueco libre real: buscador arriba + hoja (--sheet-h) y barra abajo.
     return {
-      top: 150,
-      bottom: Math.round(window.innerHeight * 0.6),
+      top: 170,
+      bottom: Math.round(window.innerHeight * 0.48),
       left: 24,
       right: 24,
     }
@@ -707,7 +708,7 @@ onBeforeUnmount(() => {
 
   .map-warning {
     top: auto;
-    bottom: calc(env(safe-area-inset-bottom) + 190px);
+    bottom: calc(var(--snav-space) + var(--sheet-h) + 12px);
     width: calc(100% - 28px);
     justify-content: center;
     border-radius: 14px;

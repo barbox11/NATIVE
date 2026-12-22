@@ -221,17 +221,26 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 .spot__close {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
+  flex: none;
   border: 0;
   border-radius: 999px;
   background: rgba(12, 24, 16, 0.28);
   color: #fff;
-  transition: background 0.15s ease;
+  transition:
+    background 0.15s ease-out,
+    transform 0.15s ease-out;
 }
 
-.spot__close:hover {
-  background: rgba(12, 24, 16, 0.5);
+.spot__close:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spot__close:hover {
+    background: rgba(12, 24, 16, 0.5);
+  }
 }
 
 .spot__close svg {
@@ -477,11 +486,19 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   color: var(--color-paper);
   font-size: 13px;
   font-weight: 600;
-  transition: background 0.15s ease;
+  transition:
+    background 0.15s ease-out,
+    transform 0.15s ease-out;
 }
 
-.spot__cta:hover {
-  background: #171717;
+.spot__cta:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spot__cta:hover {
+    background: var(--color-moss-dark);
+  }
 }
 
 .spot__cta svg {
@@ -555,6 +572,13 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   .spot__cta,
   .spot__icon {
     height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot__close:active,
+  .spot__cta:active {
+    transform: none;
   }
 }
 </style>

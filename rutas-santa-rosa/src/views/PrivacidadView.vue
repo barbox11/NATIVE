@@ -371,9 +371,13 @@ const version = '1.0 · 15 de diciembre de 2026'
     grid-template-columns: 1fr;
   }
 
-  .doc-table th:last-child,
-  .doc-table td:last-child {
-    display: none;
+  .doc-table {
+    font-size: 12.5px;
+  }
+
+  .doc-table th,
+  .doc-table td {
+    padding: 8px;
   }
 }
 </style>

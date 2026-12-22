@@ -13,14 +13,11 @@ import { CATEGORY_META, CATEGORY_ORDER, type CategoryId } from '@/data/categorie
 import { rankFor, RANKS } from '@/data/ranks'
 import { ROUTES, routeIndex, type TrailRoute } from '@/data/routes'
 import { usePageMeta } from '@/composables/usePageMeta'
-import { useScrollProgress } from '@/composables/useScrollProgress'
 import { useSocialStore } from '@/stores/social'
 import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatNumber } from '@/utils/format'
 import { timeAgo } from '@/utils/time'
 
 const active = ref<CategoryId | 'todos'>('todos')
-const hero = ref<HTMLElement | null>(null)
-const progress = useScrollProgress(hero)
 const social = useSocialStore()
 
 const featuredPosts = computed(() =>
@@ -111,8 +108,8 @@ usePageMeta(() => ({
 
     <main id="contenido" tabindex="-1">
       <!-- Portada inmersiva -->
-      <section ref="hero" class="hero" :style="{ '--p': progress }">
-        <HeroLandscape class="hero__land" :progress="progress" />
+      <section class="hero">
+        <HeroLandscape class="hero__land" />
         <div class="hero__shade" aria-hidden="true" />
 
         <div class="hero__inner wrap">
@@ -129,10 +126,6 @@ usePageMeta(() => ({
               Explorar rutas
               <ArrowDown aria-hidden="true" />
             </a>
-            <RouterLink to="/mapa" class="hero__pill hero__pill--ghost">
-              Mapa general
-              <ArrowUpRight aria-hidden="true" />
-            </RouterLink>
           </div>
 
           <p class="hero__meta">
@@ -142,9 +135,8 @@ usePageMeta(() => ({
         </div>
 
         <div class="hero__foot">
-          <div class="wrap hero__foot-inner">
+          <div class="hero__foot-inner">
             <span>4°52′N · 75°37′O</span>
-            <span class="hero__scroll"><i aria-hidden="true" />Desliza</span>
             <span>1.710 m s. n. m.</span>
           </div>
         </div>
@@ -153,7 +145,7 @@ usePageMeta(() => ({
       <!-- Terrenos -->
       <section class="terrains">
         <div class="wrap">
-          <header class="sec" v-reveal>
+          <header class="sec">
             <p class="sec__kicker">Explora por terreno</p>
             <div class="sec__row">
               <h2 class="sec__title">Cuatro formas de <em>entrar</em> al bosque.</h2>
@@ -166,11 +158,10 @@ usePageMeta(() => ({
 
           <div class="terrains__grid">
             <button
-              v-for="(category, position) in categories"
+              v-for="category in categories"
               :key="category.id"
               type="button"
               class="terrain"
-              v-reveal="position * 90"
               :aria-label="`Ver las rutas de ${category.label}`"
               @click="pickCategory(category.id)"
             >
@@ -205,7 +196,7 @@ usePageMeta(() => ({
       <!-- Índice de rutas -->
       <section id="rutas" class="routes">
         <div class="wrap">
-          <header class="sec sec--split" v-reveal>
+          <header class="sec sec--split">
             <div>
               <p class="sec__kicker">El índice</p>
               <h2 class="sec__title">Seis rutas, <em>una por página.</em></h2>
@@ -222,7 +213,7 @@ usePageMeta(() => ({
             </div>
           </header>
 
-          <div class="filters" role="group" aria-label="Filtrar rutas por terreno" v-reveal="80">
+          <div class="filters" role="group" aria-label="Filtrar rutas por terreno">
             <button
               type="button"
               class="chip"
@@ -253,10 +244,9 @@ usePageMeta(() => ({
 
           <TransitionGroup name="card" tag="div" class="routes__grid">
             <article
-              v-for="(route, position) in filteredRoutes"
+              v-for="route in filteredRoutes"
               :key="route.id"
               class="rrow"
-              v-reveal="Math.min(position, 3) * 70"
             >
               <div class="rrow__text">
                 <div class="rrow__top">
@@ -325,7 +315,7 @@ usePageMeta(() => ({
       <!-- Comunidad: la bitácora compartida -->
       <section class="community" aria-labelledby="community-title">
         <div class="wrap">
-          <header class="community__head" v-reveal>
+          <header class="community__head">
             <div>
               <p class="community__kicker">Comunidad · Bitácora compartida</p>
               <h2 id="community-title">Lo que el territorio <em>contó este mes.</em></h2>
@@ -351,7 +341,6 @@ usePageMeta(() => ({
               :key="post.id"
               :to="`/comunidad/${post.id}`"
               class="note-card"
-              v-reveal
             >
               <span class="note-card__art">
                 <PostArt
@@ -383,7 +372,7 @@ usePageMeta(() => ({
             </RouterLink>
           </div>
 
-          <div class="community__band" v-reveal>
+          <div class="community__band">
             <dl class="community__stats">
               <div>
                 <dt>Exploradores</dt>
@@ -419,7 +408,7 @@ usePageMeta(() => ({
       <!-- Método de campo -->
       <section id="como-funciona" class="method">
         <div class="wrap">
-          <header class="method__head" v-reveal>
+          <header class="method__head">
             <p class="method__kicker">Método de campo</p>
             <h2>Tres pasos antes de <em>calzarte.</em></h2>
             <p>
@@ -430,7 +419,7 @@ usePageMeta(() => ({
 
           <div class="method__grid">
             <ol class="steps">
-              <li v-for="(step, position) in steps" :key="step.title" v-reveal="position * 90">
+              <li v-for="(step, position) in steps" :key="step.title">
                 <span class="steps__no" aria-hidden="true">
                   {{ String(position + 1).padStart(2, '0') }}
                 </span>
@@ -441,7 +430,7 @@ usePageMeta(() => ({
               </li>
             </ol>
 
-            <aside class="note" v-reveal="140">
+            <aside class="note">
               <span class="note__tape" aria-hidden="true" />
               <p class="note__label">Nota de campo · ruta 01</p>
               <p class="note__quote">
@@ -466,7 +455,8 @@ usePageMeta(() => ({
 
       <!-- Mapa colaborativo -->
       <section class="invite">
-        <svg class="invite__topo" viewBox="0 0 760 420" fill="none" aria-hidden="true">
+        <div class="wrap">
+          <svg class="invite__topo" viewBox="0 0 760 420" fill="none" aria-hidden="true">
           <g stroke="currentColor" stroke-width="1" stroke-linecap="round">
             <path d="M-30 60c110-30 152 30 262 16s150-56 272-36 172 46 296 20" opacity="0.5" />
             <path d="M-30 96c108-26 150 26 260 12s152-50 274-30 170 40 296 16" opacity="0.42" />
@@ -475,10 +465,10 @@ usePageMeta(() => ({
             <path d="M-30 204c102-14 144 14 254 0s158-32 280-12 164 22 296 4" opacity="0.2" />
             <path d="M-30 240c100-10 142 10 252-4s160-26 282-6 162 16 296 0" opacity="0.14" />
           </g>
-        </svg>
+          </svg>
 
-        <div class="wrap invite__inner">
-          <div class="invite__copy" v-reveal>
+          <div class="invite__inner">
+            <div class="invite__copy">
             <p class="sec__kicker">Mapa colaborativo</p>
             <h2>Los catorce puntos,<br /><em>en una sola carta.</em></h2>
             <p>
@@ -491,7 +481,7 @@ usePageMeta(() => ({
             </RouterLink>
           </div>
 
-          <ul class="invite__facts" v-reveal="120">
+          <ul class="invite__facts">
             <li>
               <strong>14</strong>
               <span>puntos cartografiados</span>
@@ -505,6 +495,7 @@ usePageMeta(() => ({
               <span>kilómetros de traza</span>
             </li>
           </ul>
+        </div>
         </div>
       </section>
     </main>
@@ -522,7 +513,7 @@ usePageMeta(() => ({
 }
 
 .wrap {
-  width: min(1320px, 100% - 48px);
+  width: min(1320px, 100% - 120px);
   margin: 0 auto;
 }
 
@@ -534,7 +525,7 @@ usePageMeta(() => ({
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100svh;
+  height: 100svh;
   overflow: hidden;
   --hero-scrim-top: rgba(248, 245, 242, 0.5);
   --hero-scrim-bottom: var(--color-paper);
@@ -566,8 +557,6 @@ usePageMeta(() => ({
   align-items: center;
   padding: 124px 0 136px;
   text-align: center;
-  transform: translate3d(0, calc(var(--p) * 54px), 0);
-  opacity: calc(1 - var(--p) * 1.2);
 }
 
 .hero__kicker {
@@ -580,7 +569,6 @@ usePageMeta(() => ({
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
-  animation: hero-rise 0.9s cubic-bezier(0.16, 0.84, 0.3, 1) both;
 }
 
 .hero__kicker::before,
@@ -599,7 +587,6 @@ usePageMeta(() => ({
   line-height: 0.8;
   letter-spacing: -0.048em;
   color: var(--color-ink);
-  animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.06s both;
 }
 
 .hero__tagline {
@@ -611,7 +598,6 @@ usePageMeta(() => ({
   line-height: 1;
   letter-spacing: -0.015em;
   color: var(--color-amber-ink);
-  animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.14s both;
 }
 
 .hero__lede {
@@ -620,7 +606,6 @@ usePageMeta(() => ({
   font-size: clamp(13.5px, 1.2vw, 16px);
   line-height: 1.6;
   color: var(--color-ink-soft);
-  animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.22s both;
 }
 
 .hero__actions {
@@ -629,7 +614,6 @@ usePageMeta(() => ({
   justify-content: center;
   gap: 10px;
   margin-top: 30px;
-  animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.3s both;
 }
 
 .hero__pill {
@@ -671,16 +655,6 @@ usePageMeta(() => ({
   box-shadow: 0 18px 34px -20px rgba(7, 128, 128, 0.7);
 }
 
-.hero__pill--ghost {
-  border-color: var(--color-overlay-line);
-  color: var(--color-overlay-ink);
-}
-
-.hero__pill--ghost:hover {
-  border-color: var(--color-overlay-ink);
-  background: var(--color-overlay-wash);
-}
-
 .hero__meta {
   margin-top: 24px;
   font-family: var(--font-mono);
@@ -688,7 +662,6 @@ usePageMeta(() => ({
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
-  animation: hero-rise 1.05s cubic-bezier(0.16, 0.84, 0.3, 1) 0.38s both;
 }
 
 .hero__foot {
@@ -701,8 +674,8 @@ usePageMeta(() => ({
   background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-paper) 72%, transparent));
 }
 
-/* La barra inferior móvil ocupa el borde: la franja «Desliza» se sube justo
-   encima para seguir visible. */
+/* La barra inferior móvil ocupa el borde: la franja de coordenadas se sube
+   justo encima para seguir visible. */
 @media (max-width: 899px) {
   .hero__foot {
     bottom: var(--snav-space);
@@ -719,60 +692,6 @@ usePageMeta(() => ({
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
-}
-
-.hero__scroll {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--color-amber-ink);
-}
-
-.hero__scroll i {
-  position: relative;
-  display: block;
-  width: 1px;
-  height: 22px;
-  overflow: hidden;
-  background: currentColor;
-}
-
-.hero__scroll i::after {
-  content: '';
-  position: absolute;
-  top: -8px;
-  left: 0;
-  width: 1px;
-  height: 8px;
-  background: var(--color-overlay-ink);
-  animation: scroll-drop 2.2s ease-in-out infinite;
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-@keyframes scroll-drop {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(30px);
-    opacity: 0;
-  }
 }
 
 /* ------------------------------------------------------------------
@@ -1512,7 +1431,7 @@ usePageMeta(() => ({
   height: 11px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 899px) {
   .community__head {
     grid-template-columns: 1fr;
   }
@@ -1833,10 +1752,6 @@ usePageMeta(() => ({
 }
 
 @media (max-width: 1023px) {
-  .wrap {
-    width: calc(100% - 40px);
-  }
-
   .terrains__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -1895,12 +1810,8 @@ usePageMeta(() => ({
 }
 
 @media (max-width: 767px) {
-  .wrap {
-    width: calc(100% - 32px);
-  }
-
   .hero {
-    min-height: max(640px, 100svh);
+    height: max(640px, 100svh);
   }
 
   .hero__inner {

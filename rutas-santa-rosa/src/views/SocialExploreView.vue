@@ -366,6 +366,12 @@ watch(activeTag, (value) => {
   color: var(--color-ink);
 }
 
+@media (max-width: 899px) {
+  .search__input {
+    font-size: 16px;
+  }
+}
+
 .search__input::placeholder {
   color: var(--color-ink-mute);
 }
@@ -451,6 +457,14 @@ watch(activeTag, (value) => {
   font-size: 9.5px;
   letter-spacing: 0.02em;
   color: var(--color-ink-soft);
+}
+
+@media (max-width: 480px) {
+  .chip {
+    height: auto;
+    min-height: 44px;
+    padding: 0 14px;
+  }
 }
 
 .chip span {

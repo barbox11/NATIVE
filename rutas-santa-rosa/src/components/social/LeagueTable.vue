@@ -151,6 +151,11 @@ tbody tr:nth-child(3) .lt__medal {
   color: #9c3423;
 }
 
+:root[data-theme='dark'] .lt__medal {
+  background: color-mix(in srgb, var(--color-moss) 20%, var(--color-card));
+  color: var(--color-moss-light);
+}
+
 .lt__who {
   display: flex;
   align-items: center;

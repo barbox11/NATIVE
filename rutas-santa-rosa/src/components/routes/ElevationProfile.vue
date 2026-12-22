@@ -117,7 +117,7 @@ const label = computed(
           :style="{ left: `${cursor.left}%`, top: `${cursor.top}%` }"
           aria-hidden="true"
         />
-        <span class="profile__tip" :style="{ left: `${cursor.left}%`, top: `${cursor.top}%` }">
+        <span class="profile__tip" :style="{ left: `clamp(12%, ${cursor.left}%, 88%)`, top: `${cursor.top}%` }">
           <strong>{{ formatNumber(cursor.elevation) }} m</strong>
           <span>km {{ formatDecimal(cursor.km) }}</span>
         </span>

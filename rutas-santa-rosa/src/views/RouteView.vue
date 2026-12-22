@@ -418,7 +418,7 @@ watch(
       </section>
 
       <div class="grid">
-        <article class="story" v-reveal>
+        <article class="story">
           <p class="story__lead">{{ trail.intro[0] }}</p>
           <p class="story__text">{{ trail.intro[1] }}</p>
 
@@ -541,7 +541,7 @@ watch(
       </div>
 
       <section v-if="trail" class="bitacora" aria-labelledby="bitacora-title">
-        <div class="bitacora__head" v-reveal>
+        <div class="bitacora__head">
           <div>
             <p class="eyebrow">De la comunidad</p>
             <h2 id="bitacora-title">Bitácora de la ruta</h2>
@@ -577,7 +577,7 @@ watch(
       </section>
 
       <section class="more">
-        <div class="more__head" v-reveal>
+        <div class="more__head">
           <div>
             <p class="eyebrow">Sigue la huella</p>
             <h2>Otras rutas del índice</h2>
@@ -587,12 +587,11 @@ watch(
 
         <div class="more__grid">
           <RouteCard
-            v-for="(route, position) in others"
+            v-for="route in others"
             :key="route.id"
             :route="route"
             :index="routeIndex(route)"
             variant="mini"
-            v-reveal="position * 90"
           />
         </div>
       </section>
@@ -1214,6 +1213,12 @@ watch(
   font-size: 13px;
   line-height: 1.5;
   color: var(--color-ink);
+}
+
+@media (max-width: 899px) {
+  .side__memo textarea {
+    font-size: 16px;
+  }
 }
 
 .side__memo textarea::placeholder {

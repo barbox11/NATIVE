@@ -1317,12 +1317,12 @@ function submitComment() {
 
 .act--danger.is-armed {
   background: var(--color-amber);
-  color: var(--color-ink);
+  color: var(--color-inverse-ink);
 }
 
 .act--danger.is-armed:hover {
   background: var(--color-amber);
-  color: var(--color-ink);
+  color: var(--color-inverse-ink);
 }
 
 .entry__edit {
@@ -1382,6 +1382,13 @@ function submitComment() {
   font-family: inherit;
   font-size: 14.5px;
   line-height: 1.5;
+}
+
+@media (max-width: 899px) {
+  .entry__edit-field input[type='text'],
+  .entry__edit-field textarea {
+    font-size: 16px;
+  }
 }
 
 .entry__edit-field input[type='text']:focus-visible,
@@ -1900,6 +1907,12 @@ function submitComment() {
   font-size: 12.5px;
 }
 
+@media (max-width: 899px) {
+  .comments__field .s-textarea {
+    font-size: 16px;
+  }
+}
+
 .comments__foot {
   display: flex;
   align-items: center;
@@ -2097,7 +2110,7 @@ function submitComment() {
   color: var(--color-moss-dark);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 560px) {
   .entry {
     padding: 17px 14px;
     border-radius: 16px;

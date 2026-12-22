@@ -1650,7 +1650,7 @@ onMounted(() => {
   color: var(--color-ink-soft);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .cover {
     flex-wrap: wrap;
     padding: 20px 17px;

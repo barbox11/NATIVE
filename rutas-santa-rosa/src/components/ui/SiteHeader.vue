@@ -447,8 +447,8 @@ onBeforeUnmount(() => {
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background 0.16s ease,
-    transform 0.16s ease;
+    background 0.16s ease-out,
+    transform 0.16s ease-out;
 }
 
 .site-head__publish svg {
@@ -456,9 +456,11 @@ onBeforeUnmount(() => {
   height: 14px;
 }
 
-.site-head__publish:hover {
-  background: var(--color-moss-hover);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .site-head__publish:hover {
+    background: var(--color-moss-hover);
+    transform: translateY(-1px);
+  }
 }
 
 .site-head__notif {
@@ -476,9 +478,10 @@ onBeforeUnmount(() => {
   background: transparent;
   color: var(--color-ink-soft);
   transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
+    background 0.16s ease-out,
+    border-color 0.16s ease-out,
+    color 0.16s ease-out,
+    transform 0.16s ease-out;
 }
 
 .site-head__icon:hover {
@@ -528,7 +531,7 @@ onBeforeUnmount(() => {
   background: transparent;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.16s ease;
+  transition: transform 0.16s ease-out;
 }
 
 .site-head__me:hover {
@@ -572,6 +575,7 @@ onBeforeUnmount(() => {
   top: calc(100% + 10px);
   right: 0;
   z-index: 60;
+  transform-origin: top right;
   width: 268px;
   max-width: calc(100vw - 28px);
   overflow: hidden;
@@ -664,6 +668,7 @@ onBeforeUnmount(() => {
   top: calc(100% + 10px);
   right: 0;
   z-index: 60;
+  transform-origin: top right;
   width: 340px;
   max-width: calc(100vw - 28px);
   overflow: hidden;
@@ -812,9 +817,10 @@ onBeforeUnmount(() => {
   background: transparent;
   color: var(--color-ink-soft);
   transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease;
+    background 0.16s ease-out,
+    border-color 0.16s ease-out,
+    color 0.16s ease-out,
+    transform 0.16s ease-out;
 }
 
 .site-head__menu svg {
@@ -828,6 +834,13 @@ onBeforeUnmount(() => {
   color: var(--color-paper);
 }
 
+.site-head__publish:active,
+.site-head__icon:active,
+.site-head__me:active,
+.site-head__menu:active {
+  transform: scale(0.97);
+}
+
 .menu-mobile {
   position: absolute;
   top: calc(100% + 8px);
@@ -835,6 +848,8 @@ onBeforeUnmount(() => {
   right: 14px;
   display: none;
   flex-direction: column;
+  max-height: calc(100dvh - 86px);
+  overflow-y: auto;
   padding: 8px;
   border: 1px solid var(--color-line);
   border-radius: 16px;
@@ -886,8 +901,8 @@ onBeforeUnmount(() => {
 .menu-enter-active,
 .menu-leave-active {
   transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
+    opacity 0.18s ease-out,
+    transform 0.18s ease-out;
 }
 
 .menu-enter-from,
@@ -1064,6 +1079,18 @@ onBeforeUnmount(() => {
   .site-head__actions {
     padding-left: 10px;
   }
+
+  .site-head__aval {
+    display: none;
+  }
+
+  .site-head__publish span {
+    display: none;
+  }
+
+  .site-head__inner :deep(.brand__text small) {
+    display: none;
+  }
 }
 
 @media (max-width: 899px) {
@@ -1097,7 +1124,7 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 899px) {
   .site-head__nav {
     display: none;
   }
@@ -1121,25 +1148,81 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 639px) {
   .notifs {
     position: fixed;
     top: 66px;
-    right: 14px;
     left: 14px;
+    right: 14px;
     width: auto;
     max-width: none;
   }
 
-  .site-head__me {
+  .cuenta {
+    position: fixed;
+    top: 66px;
+    right: 14px;
+    width: min(268px, calc(100vw - 28px));
+  }
+}
+
+/* Muy estrecho (≤430 px): el logotipo no debe pisar los botones.
+   Primero se ajustan huecos y tamaño; no se oculta ningún control. */
+@media (max-width: 430px) {
+  .site-head__inner {
+    gap: 6px;
+  }
+
+  .site-head__actions {
+    gap: 4px;
+    padding-left: 8px;
+  }
+
+  .site-head__inner :deep(.brand) {
+    gap: 6px;
+  }
+
+  .site-head__inner :deep(.brand__mark) {
+    width: 32px;
+    height: 32px;
+  }
+
+  .site-head__inner :deep(.brand__mark svg) {
+    width: 25px;
+    height: 25px;
+  }
+
+  .site-head__inner :deep(.brand__text strong) {
+    font-size: 14px;
+  }
+}
+
+/* Los teléfonos más estrechos (≤370 px): el «+» de cabecera se retira
+   porque la misma acción vive en la barra inferior y en el menú. */
+@media (max-width: 370px) {
+  .site-head__publish {
     display: none;
   }
 }
 
-@media (min-width: 640px) {
+@media (min-width: 900px) {
   .site-head__menu,
   .menu-mobile {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-enter-active,
+  .menu-leave-active {
+    transition: none;
+  }
+
+  .site-head__publish:active,
+  .site-head__icon:active,
+  .site-head__me:active,
+  .site-head__menu:active {
+    transform: none;
   }
 }
 </style>

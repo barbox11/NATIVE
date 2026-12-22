@@ -1274,28 +1274,18 @@ onBeforeUnmount(() => {
   color: var(--color-ink-mute);
 }
 
+/* 900-1023 px: el copy mantiene dos columnas, pero el raíl va apilado
+   (selón bajo las métricas) y las métricas en 2×2: en una banda de
+   220 px, cuatro columnas desbordaban la tarjeta. */
 @media (max-width: 1023px) {
   .hero {
-    grid-template-columns: 1fr;
-  }
-
-  .hero__side {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    padding-top: 20px;
-    padding-left: 0;
-    border-top: 1px solid rgba(255, 254, 254, 0.16);
-    border-left: 0;
-  }
-
-  .hero__stats {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 220px);
   }
 }
 
 @media (max-width: 640px) {
   .hero {
+    grid-template-columns: 1fr;
     border-radius: 17px;
     padding: 24px 18px;
   }
@@ -1310,7 +1300,10 @@ onBeforeUnmount(() => {
   }
 
   .hero__side {
-    grid-template-columns: 1fr;
+    padding-top: 20px;
+    padding-left: 0;
+    border-top: 1px solid rgba(255, 254, 254, 0.16);
+    border-left: 0;
   }
 
   .quick {
@@ -1331,8 +1324,17 @@ onBeforeUnmount(() => {
     display: none;
   }
 
+  .feedbar {
+    flex-wrap: wrap;
+  }
+
   .feedbar__tabs {
     overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .feedbar__count {
+    width: 100%;
   }
 
   .feedbar__tabs button {
