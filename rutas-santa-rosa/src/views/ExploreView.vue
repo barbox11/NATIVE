@@ -12,13 +12,14 @@ import MapCanvas from '@/components/explore/MapCanvas.vue'
 import PlaceList from '@/components/explore/PlaceList.vue'
 import SearchBar from '@/components/explore/SearchBar.vue'
 import SelectedPlaceCard from '@/components/explore/SelectedPlaceCard.vue'
-import { useGeolocation } from '@/composables/useGeolocation'
+import { useGeolocation, type GeoWatchError } from '@/composables/useGeolocation'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useToast } from '@/composables/useToast'
 import { useExploreStore } from '@/stores/explore'
 import { useSocialStore } from '@/stores/social'
 import { ROUTES } from '@/data/routes'
 import type { MapReadout } from '@/types'
+import { haversineKm, type LatLng } from '@/utils/geo'
 
 usePageMeta(() => ({
   title: 'Mapa general',
@@ -44,7 +45,30 @@ const {
 } = storeToRefs(explore)
 
 const { push } = useToast()
-const { status: geoStatus, error: geoError, request: requestLocation } = useGeolocation()
+const {
+  status: geoStatus,
+  watching: geoWatching,
+  startWatch: startLiveWatch,
+} = useGeolocation()
+
+/* Seguimiento en vivo («estás aquí»): el permiso solo se pide al tocar
+   «Cerca de mí», nunca al montar la vista. `liveLocation` mueve el punto
+   en cada tick; el store solo se sincroniza en el primer fix y después
+   cada ≥50 m, para que la lista no se reordene con cada señal de GPS. */
+const liveLocation = ref<LatLng | null>(null)
+const liveFixReady = ref(false)
+/* Cada incremento pide a MapCanvas un único flyTo (primer fix). */
+const centerUserSignal = ref(0)
+const LIVE_STORE_SYNC_KM = 0.05
+let stopLiveWatch: (() => void) | null = null
+let liveErrorNoticeShown = false
+let lastStoreLocation: LatLng | null = null
+
+const locateLabel = computed(() => {
+  if (geoStatus.value === 'loading') return 'Buscando…'
+  if (geoWatching.value) return liveFixReady.value ? 'En vivo · Detener' : 'Buscando señal…'
+  return 'Cerca de mí'
+})
 
 const panelOpen = ref(true)
 const filterOpen = ref(false)
@@ -85,16 +109,76 @@ function formatCoord(value: number, axis: 'lat' | 'lng'): string {
   return `${degrees}°${pad(minutes)}′${pad(seconds)}″ ${hemisphere}`
 }
 
-async function handleLocate() {
+function detenerSeguimiento(sincronizarStore: boolean) {
+  /* clearWatch(): cuelga el stop devuelto por startWatch. Sin fuga al
+     salir de /mapa ni al detenerlo a mano. */
+  stopLiveWatch?.()
+  stopLiveWatch = null
+  liveFixReady.value = false
+  liveErrorNoticeShown = false
+  if (sincronizarStore && liveLocation.value) {
+    userLocation.value = liveLocation.value
+    lastStoreLocation = liveLocation.value
+  }
+}
+
+function handleLivePosition(coords: LatLng) {
+  /* El marcador se mueve con cada tick (vía liveLocation), sin flyTo. */
+  liveLocation.value = coords
+  liveErrorNoticeShown = false
+
+  if (!liveFixReady.value) {
+    liveFixReady.value = true
+    lastStoreLocation = coords
+    /* Único momento que fuerza sort='cercania' (dentro de setUserLocation). */
+    explore.setUserLocation(coords)
+    /* Único flyTo de la sesión en vivo: centrar en el primer fix. */
+    centerUserSignal.value += 1
+    push(
+      'Ubicación lista: lugares ordenados por cercanía. Seguimiento en vivo activado: el punto se mueve solo, sin centrar el mapa.',
+      'success',
+    )
+    return
+  }
+
+  /* Ticks siguientes: sincronizar el store (distancias/lista) solo tras
+     moverse ≥50 m desde la última sincronización, y asignando
+     userLocation directamente para no forzar sort='cercania' en cada tick
+     ni pisar un orden elegido luego por la persona. */
+  if (!lastStoreLocation || haversineKm(coords, lastStoreLocation) >= LIVE_STORE_SYNC_KM) {
+    userLocation.value = coords
+    lastStoreLocation = coords
+  }
+}
+
+function handleLiveError(errorInfo: GeoWatchError) {
+  if (errorInfo.denied) {
+    /* Terminal: un solo aviso, con pista de cómo habilitar el permiso. */
+    detenerSeguimiento(true)
+    push(errorInfo.message, 'error')
+    return
+  }
+  /* Sin señal/tiempo agotado: el watch sigue intentándolo; avisamos una
+     sola vez hasta que llegue una posición válida (sin bucle de toasts). */
+  if (liveErrorNoticeShown) return
+  liveErrorNoticeShown = true
+  push(errorInfo.message, 'error')
+}
+
+function handleLocate() {
   if (geoStatus.value === 'loading') return
 
-  const coords = await requestLocation()
-  if (coords) {
-    explore.setUserLocation(coords)
-    push('Ubicación lista: lugares ordenados por cercanía.', 'success')
-  } else {
-    push(geoError.value ?? 'No pudimos obtener tu ubicación.', 'error')
+  if (geoWatching.value) {
+    detenerSeguimiento(true)
+    push('Seguimiento en vivo detenido. Tu última ubicación queda como referencia.', 'info')
+    return
   }
+
+  liveErrorNoticeShown = false
+  stopLiveWatch = startLiveWatch({
+    onPosition: handleLivePosition,
+    onError: handleLiveError,
+  })
 }
 
 function handleSave(id: string) {
@@ -280,6 +364,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  /* Cero fugas: el watchPosition muere con la vista. */
+  detenerSeguimiento(false)
   mobileQuery?.removeEventListener('change', onViewportChange)
   window.removeEventListener('keydown', onKeydown)
 })
@@ -434,7 +520,8 @@ function onViewportChange(event: MediaQueryListEvent) {
         :places="filtered"
         :selected-id="selectedId"
         :hovered-id="hoveredId"
-        :user-location="userLocation"
+        :user-location="liveLocation ?? userLocation"
+        :center-user-signal="centerUserSignal"
         :index-by-id="indexById"
         @select="explore.select"
         @deselect="explore.select(null)"
@@ -475,13 +562,21 @@ function onViewportChange(event: MediaQueryListEvent) {
       <button
         type="button"
         class="locate"
-        :class="{ 'is-loading': geoStatus === 'loading' }"
+        :class="{ 'is-loading': geoStatus === 'loading', 'is-live': geoWatching }"
         :disabled="geoStatus === 'loading'"
+        :aria-pressed="geoWatching"
+        :aria-label="geoWatching ? 'Detener ubicación en vivo' : 'Cerca de mí: activar ubicación en vivo'"
+        :title="geoWatching ? 'En vivo: toca para detener el seguimiento' : 'Ver lugares cerca de mí'"
         @click="handleLocate"
       >
         <LoaderCircle v-if="geoStatus === 'loading'" aria-hidden="true" />
         <LocateFixed v-else aria-hidden="true" />
-        <span class="locate__label">Cerca de mí</span>
+        <span
+          v-if="geoWatching && geoStatus !== 'loading'"
+          class="locate__live-dot"
+          aria-hidden="true"
+        />
+        <span class="locate__label">{{ locateLabel }}</span>
       </button>
 
       <Teleport to="#sheet-selection" :disabled="!isMobile" defer>
@@ -1071,6 +1166,40 @@ function onViewportChange(event: MediaQueryListEvent) {
 
 .locate.is-loading svg {
   animation: spin 1s linear infinite;
+}
+
+/* En vivo: el botón se tiñe y el punto late; tocarlo detiene el seguimiento. */
+.locate.is-live {
+  border-color: color-mix(in srgb, var(--color-moss) 55%, var(--color-line));
+  background: var(--color-moss-soft);
+  color: var(--color-moss-dark);
+}
+
+.locate__live-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-moss);
+  animation: locate-pulse 1.6s ease-out infinite;
+}
+
+@keyframes locate-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-moss) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locate__live-dot {
+    animation: none;
+  }
 }
 
 .selection {

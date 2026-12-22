@@ -16,13 +16,20 @@ import { CircleAlert, LoaderCircle, ShieldCheck, TriangleAlert } from '@lucide/v
 import type { MapReadout, Place } from '@/types'
 import type { LatLng } from '@/utils/geo'
 
-const props = defineProps<{
-  places: Place[]
-  selectedId: string | null
-  hoveredId: string | null
-  userLocation: LatLng | null
-  indexById: Record<string, number>
-}>()
+const props = withDefaults(
+  defineProps<{
+    places: Place[]
+    selectedId: string | null
+    hoveredId: string | null
+    userLocation: LatLng | null
+    /* Señal incremental: cada incremento pide centrar una sola vez en el
+       usuario (primer fix en vivo o demanda explícita). Sin incremento,
+       los cambios de userLocation solo mueven el punto, nunca la cámara. */
+    centerUserSignal?: number
+    indexById: Record<string, number>
+  }>(),
+  { centerUserSignal: 0 },
+)
 
 const emit = defineEmits<{
   select: [id: string]
@@ -321,8 +328,12 @@ function syncSelected() {
   })
 }
 
-function syncUserMarker() {
-  if (!map) return
+/* Mover el punto es lo habitual (ticks en vivo); centrar con flyTo solo
+   cuando center=true: primer fix o demanda explícita vía centerUserSignal.
+   Antes del 'load' no se toca el mapa: en ese handler se repintará el
+   marcador y, si la señal ya estaba pedida, se centrará una vez. */
+function syncUserMarker(center = false) {
+  if (!map || !styleReady) return
 
   if (!props.userLocation) {
     userMarker?.remove()
@@ -340,6 +351,8 @@ function syncUserMarker() {
     el.setAttribute('aria-hidden', 'true')
     userMarker = new Marker({ element: el }).setLngLat([lng, lat]).addTo(map)
   }
+
+  if (!center) return
 
   map.flyTo({
     center: [lng, lat],
@@ -431,9 +444,12 @@ onMounted(() => {
 
       if (props.selectedId) {
         syncSelected()
+        syncUserMarker()
       } else {
         fitAll()
-        syncUserMarker()
+        /* Si el primer fix llegó antes del load y pidió centrar
+           (centerUserSignal > 0), se centra aquí una sola vez. */
+        syncUserMarker(props.centerUserSignal > 0)
       }
       addProtectedArea()
       addParkEntries()
@@ -485,9 +501,16 @@ watch(
   () => syncHover(),
 )
 
+/* Cada tick en vivo solo mueve el punto: nunca secuestra la cámara. */
 watch(
   () => props.userLocation,
   () => syncUserMarker(),
+)
+
+/* Solo un incremento explícito de la señal centra, una vez. */
+watch(
+  () => props.centerUserSignal,
+  () => syncUserMarker(true),
 )
 
 onBeforeUnmount(() => {
