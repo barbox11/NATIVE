@@ -253,7 +253,7 @@ watch(
       </RouterLink>
 
       <header class="rhead">
-        <div class="rhead__main">
+        <div class="rhead__main" v-reveal="{ y: 24, duration: 0.7 }">
           <div class="rhead__kicker">
             <span class="rhead__index">{{ String(index).padStart(2, '0') }}</span>
             <span class="rhead__sep" aria-hidden="true">/</span>
@@ -278,7 +278,7 @@ watch(
           </div>
         </div>
 
-        <dl class="quick">
+        <dl class="quick" v-reveal="{ delay: 0.15, y: 24, duration: 0.7 }">
           <div>
             <dt>Distancia</dt>
             <dd>{{ formatKm(trail.distanceKm) }}</dd>
@@ -298,7 +298,7 @@ watch(
         </dl>
       </header>
 
-      <section v-if="area" class="park" aria-labelledby="park-title">
+      <section v-if="area" class="park" aria-labelledby="park-title" v-reveal="{ y: 24 }">
         <div class="park__head">
           <span class="park__icon" aria-hidden="true"><ShieldCheck /></span>
           <div class="park__id">
@@ -395,7 +395,7 @@ watch(
           />
         </div>
 
-        <div class="board__profile">
+        <div class="board__profile" v-reveal="{ y: 24 }">
           <div class="board__profile-head">
             <h2>Perfil de elevación</h2>
             <span>
@@ -418,7 +418,7 @@ watch(
       </section>
 
       <div class="grid">
-        <article class="story">
+        <article class="story" v-reveal="{ y: 24 }">
           <p class="story__lead">{{ trail.intro[0] }}</p>
           <p class="story__text">{{ trail.intro[1] }}</p>
 
@@ -427,6 +427,7 @@ watch(
             <li
               v-for="(stop, position) in stops"
               :key="`${stop.placeId}-${position}`"
+              v-reveal="{ delay: Math.min(position * 0.07, 0.5), y: 16 }"
               class="stop"
               :class="{ 'is-active': hoveredStop === position }"
             >
@@ -471,7 +472,7 @@ watch(
           </ul>
         </article>
 
-        <aside class="side">
+        <aside class="side" v-reveal="{ delay: 0.12, y: 24 }">
           <div class="side__card">
             <h2>Ficha técnica</h2>
             <dl class="facts">
@@ -540,7 +541,7 @@ watch(
         </aside>
       </div>
 
-      <section v-if="trail" class="bitacora" aria-labelledby="bitacora-title">
+      <section v-if="trail" class="bitacora" aria-labelledby="bitacora-title" v-reveal="{ y: 24 }">
         <div class="bitacora__head">
           <div>
             <p class="eyebrow">De la comunidad</p>
@@ -577,7 +578,7 @@ watch(
       </section>
 
       <section class="more">
-        <div class="more__head">
+        <div class="more__head" v-reveal>
           <div>
             <p class="eyebrow">Sigue la huella</p>
             <h2>Otras rutas del índice</h2>
@@ -587,8 +588,9 @@ watch(
 
         <div class="more__grid">
           <RouteCard
-            v-for="route in others"
+            v-for="(route, i) in others"
             :key="route.id"
+            v-reveal="{ delay: i * 0.08, y: 20 }"
             :route="route"
             :index="routeIndex(route)"
             variant="mini"

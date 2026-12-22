@@ -112,7 +112,7 @@ usePageMeta(() => ({
         <HeroLandscape class="hero__land" />
         <div class="hero__shade" aria-hidden="true" />
 
-        <div class="hero__inner wrap">
+        <div class="hero__inner wrap" v-reveal="{ y: 26, duration: 0.9 }">
           <p class="hero__kicker">Guía de campo · Eje Cafetero</p>
           <h1 class="hero__title">Rutas</h1>
           <p class="hero__tagline">de Santa Rosa de Cabal</p>
@@ -145,7 +145,7 @@ usePageMeta(() => ({
       <!-- Terrenos -->
       <section class="terrains">
         <div class="wrap">
-          <header class="sec">
+          <header class="sec" v-reveal>
             <p class="sec__kicker">Explora por terreno</p>
             <div class="sec__row">
               <h2 class="sec__title">Cuatro formas de <em>entrar</em> al bosque.</h2>
@@ -158,8 +158,9 @@ usePageMeta(() => ({
 
           <div class="terrains__grid">
             <button
-              v-for="category in categories"
+              v-for="(category, i) in categories"
               :key="category.id"
+              v-reveal="{ delay: i * 0.08, y: 24 }"
               type="button"
               class="terrain"
               :aria-label="`Ver las rutas de ${category.label}`"
@@ -196,7 +197,7 @@ usePageMeta(() => ({
       <!-- Índice de rutas -->
       <section id="rutas" class="routes">
         <div class="wrap">
-          <header class="sec sec--split">
+          <header class="sec sec--split" v-reveal>
             <div>
               <p class="sec__kicker">El índice</p>
               <h2 class="sec__title">Seis rutas, <em>una por página.</em></h2>
@@ -315,7 +316,7 @@ usePageMeta(() => ({
       <!-- Comunidad: la bitácora compartida -->
       <section class="community" aria-labelledby="community-title">
         <div class="wrap">
-          <header class="community__head">
+          <header class="community__head" v-reveal>
             <div>
               <p class="community__kicker">Comunidad · Bitácora compartida</p>
               <h2 id="community-title">Lo que el territorio <em>contó este mes.</em></h2>
@@ -337,8 +338,9 @@ usePageMeta(() => ({
 
           <div class="community__grid">
             <RouterLink
-              v-for="post in featuredPosts"
+              v-for="(post, i) in featuredPosts"
               :key="post.id"
+              v-reveal="{ delay: i * 0.09, y: 24 }"
               :to="`/comunidad/${post.id}`"
               class="note-card"
             >
@@ -372,7 +374,7 @@ usePageMeta(() => ({
             </RouterLink>
           </div>
 
-          <div class="community__band">
+          <div class="community__band" v-reveal>
             <dl class="community__stats">
               <div>
                 <dt>Exploradores</dt>
@@ -408,7 +410,7 @@ usePageMeta(() => ({
       <!-- Método de campo -->
       <section id="como-funciona" class="method">
         <div class="wrap">
-          <header class="method__head">
+          <header class="method__head" v-reveal>
             <p class="method__kicker">Método de campo</p>
             <h2>Tres pasos antes de <em>calzarte.</em></h2>
             <p>
@@ -419,7 +421,7 @@ usePageMeta(() => ({
 
           <div class="method__grid">
             <ol class="steps">
-              <li v-for="(step, position) in steps" :key="step.title">
+              <li v-for="(step, position) in steps" :key="step.title" v-reveal="{ delay: position * 0.1 }">
                 <span class="steps__no" aria-hidden="true">
                   {{ String(position + 1).padStart(2, '0') }}
                 </span>
@@ -430,7 +432,7 @@ usePageMeta(() => ({
               </li>
             </ol>
 
-            <aside class="note">
+            <div class="note" v-reveal="{ y: 26 }">
               <span class="note__tape" aria-hidden="true" />
               <p class="note__label">Nota de campo · ruta 01</p>
               <p class="note__quote">
@@ -448,7 +450,7 @@ usePageMeta(() => ({
                 <span>{{ lead.name }}</span>
                 <strong>+{{ formatNumber(lead.elevationGainM) }} m</strong>
               </div>
-            </aside>
+            </div>
           </div>
         </div>
       </section>
@@ -467,7 +469,7 @@ usePageMeta(() => ({
           </g>
           </svg>
 
-          <div class="invite__inner">
+          <div class="invite__inner" v-reveal="{ y: 26 }">
             <div class="invite__copy">
             <p class="sec__kicker">Mapa colaborativo</p>
             <h2>Los catorce puntos,<br /><em>en una sola carta.</em></h2>

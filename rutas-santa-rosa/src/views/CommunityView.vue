@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
         </g>
       </svg>
 
-      <div class="hero__body">
+      <div class="hero__body" v-reveal="{ y: 26, duration: 0.8 }">
         <p class="s-kicker s-kicker--light">Bitácora compartida · Santa Rosa de Cabal</p>
         <h1 id="comunidad-titulo">
           El territorio se cuenta <em>entre todos.</em>
@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div class="hero__side">
+      <div class="hero__side" v-reveal="{ delay: 0.18, y: 26, duration: 0.8 }">
         <dl class="hero__stats">
           <div>
             <dt>Exploradores</dt>
@@ -339,7 +339,7 @@ onBeforeUnmount(() => {
     </div>
 
     <template #rail>
-      <section class="s-panel me" aria-labelledby="mi-bitacora">
+      <section class="s-panel me" aria-labelledby="mi-bitacora" v-reveal="{ y: 22 }">
         <div class="me__head">
           <UserAvatar :user="social.me" :size="46" />
           <div>
@@ -372,7 +372,11 @@ onBeforeUnmount(() => {
         </RouterLink>
       </section>
 
-      <section class="s-panel s-panel--flush" aria-labelledby="liga-rail">
+      <section
+        class="s-panel s-panel--flush"
+        aria-labelledby="liga-rail"
+        v-reveal="{ delay: 0.08, y: 22 }"
+      >
         <div class="s-panel__head">
           <h2 id="liga-rail" class="s-panel__title">
             <Trophy aria-hidden="true" />
@@ -388,7 +392,7 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section class="rail-challenges" aria-labelledby="retos-rail">
+      <section class="rail-challenges" aria-labelledby="retos-rail" v-reveal="{ delay: 0.16, y: 22 }">
         <div class="rail-challenges__head">
           <h2 id="retos-rail" class="s-panel__title">
             <Sparkles aria-hidden="true" />
@@ -403,7 +407,7 @@ onBeforeUnmount(() => {
         />
       </section>
 
-      <section v-if="nearPosts.length" class="s-panel" aria-labelledby="cerca-rail">
+      <section v-if="nearPosts.length" class="s-panel" aria-labelledby="cerca-rail" v-reveal="{ delay: 0.24, y: 22 }">
         <div class="s-panel__head">
           <h2 id="cerca-rail" class="s-panel__title">
             <MapPin aria-hidden="true" />
@@ -422,7 +426,7 @@ onBeforeUnmount(() => {
         </ul>
       </section>
 
-      <section class="s-panel" aria-labelledby="rutas-rail">
+      <section class="s-panel" aria-labelledby="rutas-rail" v-reveal="{ delay: 0.32, y: 22 }">
         <div class="s-panel__head">
           <h2 id="rutas-rail" class="s-panel__title">
             <Users aria-hidden="true" />

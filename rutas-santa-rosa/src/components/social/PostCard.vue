@@ -139,7 +139,12 @@ async function share() {
 <template>
   <article class="post" :class="{ 'post--dense': dense }" :style="{ '--cat': category.color }">
     <header class="post__head">
-      <RouterLink :to="`/perfil/${author.handle}`" class="post__author" tabindex="-1">
+      <RouterLink
+        :to="`/perfil/${author.handle}`"
+        class="post__author"
+        tabindex="-1"
+        :aria-label="`Ver el perfil de ${author.name}`"
+      >
         <UserAvatar :user="author" :size="dense ? 34 : 40" />
       </RouterLink>
 

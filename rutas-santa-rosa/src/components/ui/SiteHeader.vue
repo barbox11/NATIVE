@@ -1,7 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Bell, Check, LogIn, LogOut, Menu, Plus, ShieldCheck, User, X } from '@lucide/vue'
+import {
+  Bell,
+  Check,
+  CircleUserRound,
+  KeyRound,
+  LogOut,
+  Menu,
+  Plus,
+  ShieldCheck,
+  User,
+  X,
+} from '@lucide/vue'
 import BrandLockup from '@/components/ui/BrandLockup.vue'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import { useCuadernoStore } from '@/stores/cuaderno'
@@ -264,7 +275,7 @@ onBeforeUnmount(() => {
               <template v-else>{{ inicialCuenta }}</template>
             </span>
             <span v-else class="site-head__me-ghost" aria-hidden="true">
-              <LogIn />
+              <CircleUserRound />
             </span>
           </button>
 
@@ -292,10 +303,10 @@ onBeforeUnmount(() => {
               <template v-else>
                 <div class="cuenta__head">
                   <p class="cuenta__correo">Tu cuenta NATIVE</p>
-                  <p class="cuenta__apodo">Entra con un código de 6 dígitos o con Google.</p>
+                  <p class="cuenta__apodo">Entra con tu correo y contraseña.</p>
                 </div>
                 <RouterLink to="/acceso" class="cuenta__link cuenta__link--entrar">
-                  <LogIn aria-hidden="true" />
+                  <KeyRound aria-hidden="true" />
                   Entrar o crear cuenta
                 </RouterLink>
               </template>
@@ -642,7 +653,18 @@ onBeforeUnmount(() => {
   color: var(--color-ink-mute);
 }
 
+/* «Cerrar sesión» es destructivo: siempre en clay, no solo al pasar el ratón,
+   para que no se confunda con las demás filas del panel. */
+.cuenta__link--salir {
+  color: var(--color-clay);
+}
+
 .cuenta__link--salir:hover {
+  background: color-mix(in srgb, var(--color-clay) 10%, transparent);
+  color: var(--color-clay);
+}
+
+.cuenta__link--salir svg {
   color: var(--color-clay);
 }
 

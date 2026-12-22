@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { gsap } from 'gsap'
+import { prefersReduced } from '@/anim/reveal'
 import { formatDecimal, formatNumber } from '@/utils/format'
 
 const props = withDefaults(
@@ -67,10 +69,52 @@ const label = computed(
   () =>
     `Perfil de elevación: de ${formatNumber(min.value)} a ${formatNumber(max.value)} metros en ${formatDecimal(props.distanceKm)} kilómetros.`,
 )
+
+/* --------------------------------------------------------------
+   El trazo se dibuja solo al entrar en pantalla: `stroke-dashoffset`
+   recorre la longitud del path. Con movimiento reducido no se anima.
+---------------------------------------------------------------- */
+const rootEl = ref<HTMLElement | null>(null)
+const lineEl = ref<SVGPathElement | null>(null)
+const areaEl = ref<SVGPathElement | null>(null)
+let ctx: gsap.Context | null = null
+
+onMounted(() => {
+  if (prefersReduced()) return
+  const line = lineEl.value
+  if (!line) return
+  const length = line.getTotalLength()
+  if (!length || !Number.isFinite(length)) return
+
+  ctx = gsap.context(() => {
+    gsap.set(line, { strokeDasharray: length, strokeDashoffset: length })
+    gsap.to(line, {
+      strokeDashoffset: 0,
+      duration: 1.5,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: rootEl.value, start: 'top 88%', once: true },
+    })
+    if (areaEl.value) {
+      gsap.from(areaEl.value, {
+        opacity: 0,
+        duration: 1.1,
+        delay: 0.3,
+        ease: 'power1.out',
+        scrollTrigger: { trigger: rootEl.value, start: 'top 88%', once: true },
+      })
+    }
+  })
+})
+
+onBeforeUnmount(() => {
+  ctx?.revert()
+  ctx = null
+})
 </script>
 
 <template>
   <div
+    ref="rootEl"
     class="profile"
     :class="{ 'profile--compact': compact }"
     :style="{ '--pc': color }"
@@ -97,8 +141,9 @@ const label = computed(
         stroke-dasharray="3 6"
         vector-effect="non-scaling-stroke"
       />
-      <path :d="areaPath" fill="currentColor" fill-opacity="0.1" />
+      <path ref="areaEl" :d="areaPath" fill="currentColor" fill-opacity="0.1" />
       <path
+        ref="lineEl"
         :d="linePath"
         fill="none"
         stroke="currentColor"
