@@ -26,7 +26,9 @@ const percent = computed(() =>
   Math.min(100, Math.round((props.challenge.current / props.challenge.target) * 100)),
 )
 const done = computed(() => props.challenge.current >= props.challenge.target)
-const remaining = computed(() => timeUntil(props.challenge.endsAt))
+const remaining = computed(() =>
+  props.challenge.endsAt ? timeUntil(props.challenge.endsAt) : 'sin fecha límite',
+)
 
 function claim() {
   const result = social.claimChallenge(props.challenge.id)

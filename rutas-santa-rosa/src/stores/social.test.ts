@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { CURRENT_USER_ID } from '@/data/social'
-import type { Post, SocialUser } from '@/types/social'
+import type { Challenge, Post, SocialUser } from '@/types/social'
 
 /* Fuente remota fingida (paso 3b): por defecto se delega en la real con
    `disponible: false` (local, sin red) para no cambiar el resto de la
@@ -22,6 +22,15 @@ const estadoApiMock = vi.hoisted(() => ({
   marcarUtil: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
   crearComentario: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
   seguir: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
+  listarRetos: vi.fn(
+    async (): Promise<{ retos: Challenge[]; origen: 'remoto' | 'local' }> => ({
+      retos: [],
+      origen: 'remoto',
+    }),
+  ),
+  listarReclamados: vi.fn(async (): Promise<Array<{ retoId: string; reclamadoEn: string | null }>> => []),
+  reclamarReto: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
+  registrarEventoMetrica: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
 }))
 
 vi.mock('@/lib/api', async (importOriginal) => {
@@ -45,6 +54,20 @@ vi.mock('@/lib/api', async (importOriginal) => {
               seguimientos: { seguir: estadoApiMock.seguir },
             }
           : real.crearFuenteEscrituras({ ...opciones, disponible: false }),
+    ),
+    crearFuenteRetos: vi.fn((opciones: Parameters<typeof real.crearFuenteRetos>[0]) =>
+      estadoApiMock.disponible
+        ? {
+            listarRetos: estadoApiMock.listarRetos,
+            listarReclamados: estadoApiMock.listarReclamados,
+            reclamarReto: estadoApiMock.reclamarReto,
+          }
+        : real.crearFuenteRetos({ ...opciones, disponible: false }),
+    ),
+    crearFuenteMetricas: vi.fn((opciones: Parameters<typeof real.crearFuenteMetricas>[0]) =>
+      estadoApiMock.disponible
+        ? { registrarEvento: estadoApiMock.registrarEventoMetrica }
+        : real.crearFuenteMetricas({ ...opciones, cliente: null }),
     ),
   }
 })
@@ -97,6 +120,10 @@ beforeEach(() => {
   estadoApiMock.marcarUtil.mockReset().mockResolvedValue({ ok: false })
   estadoApiMock.crearComentario.mockReset().mockResolvedValue({ ok: false })
   estadoApiMock.seguir.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.listarRetos.mockReset().mockResolvedValue({ retos: [], origen: 'remoto' })
+  estadoApiMock.listarReclamados.mockReset().mockResolvedValue([])
+  estadoApiMock.reclamarReto.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.registrarEventoMetrica.mockReset().mockResolvedValue({ ok: false })
 })
 
 describe('feedPosts · visibilidad', () => {
@@ -979,6 +1006,139 @@ describe('escrituras remotas (3c)', () => {
       expect(ajena.comments.some((item) => item.id === 'c-remoto-3c')).toBe(true),
     )
     expect(respuesta.parentId).toBe('c-remoto-3c')
+  })
+})
+
+/* ---------------- Paso 3d: retos y métricas ----------------
+   Retos: catálogo remoto fusionado con progreso local y reclamo remoto con
+   sesión. Métricas: envío en segundo plano solo con sesión real y sin PII. */
+describe('retos y métricas remotas (3d)', () => {
+  const UUID_ANA = '11111111-1111-4111-8111-111111111111'
+
+  function entrarComoAna(sesion: ReturnType<typeof useSesionStore>) {
+    sesion.usuario = { id: UUID_ANA, email: 'ana@correo.com', user_metadata: {} } as never
+    sesion.perfil = {
+      id: UUID_ANA,
+      apodo: 'ana',
+      nombre: 'Ana Exploradora',
+      biografia: '',
+      avatar_url: null,
+      huellas: 10,
+      huellas_mes: 3,
+      en_bienvenida: false,
+      demo: false,
+    }
+  }
+
+  const retoRemoto: Challenge = {
+    id: 'ch1',
+    title: 'Tres salidas, tres veredas',
+    description: 'Registra tres salidas en veredas distintas este mes.',
+    target: 3,
+    current: 0,
+    unit: 'salidas',
+    rewardPoints: 50,
+    rewardLabel: '+50 huellas',
+    endsAt: '2026-12-31T23:59:59.000Z',
+    claimed: false,
+  }
+
+  it('fusiona catálogo remoto sin perder el progreso local y aplica reclamaciones', async () => {
+    estadoApiMock.disponible = true
+    estadoApiMock.listarRetos.mockResolvedValue({
+      retos: [retoRemoto, { ...retoRemoto, id: 'ch-nuevo', title: 'Reto nuevo remoto' }],
+      origen: 'remoto',
+    })
+    estadoApiMock.listarReclamados.mockResolvedValue([
+      { retoId: 'ch1', reclamadoEn: '2026-12-20T10:00:00.000Z' },
+    ])
+
+    const social = freshStore()
+
+    await vi.waitFor(() =>
+      expect(social.state.challenges.some((item) => item.id === 'ch-nuevo')).toBe(true),
+    )
+    const ch1 = social.state.challenges.find((item) => item.id === 'ch1')
+    expect(ch1?.current).toBe(1)
+    expect(ch1?.claimed).toBe(true)
+    const nuevo = social.state.challenges.find((item) => item.id === 'ch-nuevo')
+    expect(nuevo?.current).toBe(0)
+    expect(nuevo?.claimed).toBe(false)
+  })
+
+  it('reclamar reto: con sesión escribe remoto, métrica y no rompe si falla', async () => {
+    estadoApiMock.disponible = true
+    estadoApiMock.reclamarReto.mockResolvedValue({ ok: false })
+    const social = freshStore()
+    const sesion = useSesionStore()
+    entrarComoAna(sesion)
+
+    const reto = social.state.challenges.find((item) => item.id === 'ch3')
+    if (!reto) throw new Error('No hay reto ch3 sembrado')
+    expect(reto.current).toBeGreaterThanOrEqual(reto.target)
+
+    const resultado = social.claimChallenge(reto.id)
+
+    expect(resultado.ok).toBe(true)
+    expect(reto.claimed).toBe(true)
+    expect(estadoApiMock.reclamarReto).toHaveBeenCalledWith(reto.id, { usuarioId: UUID_ANA })
+    expect(estadoApiMock.registrarEventoMetrica).toHaveBeenCalledWith('challenge_claimed', {
+      retoId: reto.id,
+    })
+  })
+
+  it('reclamar reto sin sesión no toca la escritura remota ni las métricas', () => {
+    estadoApiMock.disponible = true
+    const social = freshStore()
+
+    const reto = social.state.challenges.find((item) => item.id === 'ch3')
+    if (!reto) throw new Error('No hay reto ch3 sembrado')
+    social.claimChallenge(reto.id)
+
+    expect(reto.claimed).toBe(true)
+    expect(estadoApiMock.reclamarReto).not.toHaveBeenCalled()
+    expect(estadoApiMock.registrarEventoMetrica).not.toHaveBeenCalled()
+  })
+
+  it('las métricas remotas solo se envían con sesión y viajan limpias', async () => {
+    estadoApiMock.disponible = true
+    const social = freshStore()
+    const sesion = useSesionStore()
+
+    social.addPost({
+      type: 'nota',
+      title: 'Nota sin sesión',
+      body: 'Cuerpo suficiente para publicar sin cuenta real.',
+      photos: [],
+      visibility: 'publico',
+    })
+    expect(estadoApiMock.registrarEventoMetrica).not.toHaveBeenCalled()
+
+    entrarComoAna(sesion)
+    social.addPost({
+      type: 'nota',
+      title: 'Nota con sesión',
+      body: 'Cuerpo suficiente para publicar con cuenta real.',
+      photos: [],
+      visibility: 'publico',
+    })
+    expect(estadoApiMock.registrarEventoMetrica).toHaveBeenCalledWith('published', {
+      type: 'nota',
+    })
+
+    const ajena = social.state.posts.find(
+      (post) => post.authorId !== UUID_ANA && post.authorId !== CURRENT_USER_ID,
+    )
+    if (!ajena) throw new Error('No hay entradas ajenas sembradas')
+    social.addComment(ajena.id, 'Comentario con sesión 3d')
+    expect(estadoApiMock.registrarEventoMetrica).toHaveBeenCalledWith('commented', {
+      postType: ajena.type,
+    })
+
+    social.registrarVistaRuta('r01')
+    expect(estadoApiMock.registrarEventoMetrica).toHaveBeenCalledWith('route_viewed', {
+      routeId: 'r01',
+    })
   })
 })
 

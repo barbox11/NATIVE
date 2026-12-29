@@ -11,8 +11,14 @@ import {
   SEED_POSTS,
   SEED_USERS,
 } from '@/data/social'
-import { crearFuenteEntradas, crearFuenteEscrituras, fusionarFeed } from '@/lib/api'
-import type { ResultadoEscritura } from '@/lib/api'
+import {
+  crearFuenteEntradas,
+  crearFuenteEscrituras,
+  crearFuenteMetricas,
+  crearFuenteRetos,
+  fusionarFeed,
+} from '@/lib/api'
+import type { ResultadoEscritura, TipoEventoMetrica } from '@/lib/api'
 import { useSesionStore } from '@/stores/sesion'
 import { record } from '@/lib/metrics'
 import { scorePost } from '@/lib/points'
@@ -680,6 +686,7 @@ export const useSocialStore = defineStore('social', () => {
       }
       asegurarUsuarioDeSesion()
       cargarFeedRemoto()
+      void cargarRetosRemotos()
     },
     { flush: 'sync' },
   )
@@ -700,6 +707,106 @@ export const useSocialStore = defineStore('social', () => {
   asegurarUsuarioDeSesion()
 
   void cargarFeedRemoto()
+
+  /* ---------------- Retos y métricas remotas (paso 3d) ----------------
+     Los retos se leen del catálogo remoto y se fusionan con el inventario
+     local sin pisar el progreso; reclamar escribe en `retos_reclamados`
+     solo con sesión real. Las métricas remotas van en segundo plano, sin
+     PII, y nunca bloquean ni rompen la UI. */
+  const retos = crearFuenteRetos({
+    local: () => state.value.challenges,
+    identidad: () => sesion.idReal,
+    perfil: () => ({ apodo: me.value.handle, nombre: me.value.name }),
+  })
+  const metricas = crearFuenteMetricas({ identidad: () => sesion.idReal })
+
+  /**
+   * Fusiona catálogo remoto + reclamaciones propias sobre `state.challenges`.
+   * Aditiva e idempotente: el progreso local (`current`) manda; una
+   * reclamación remota marca `claimed` pero nunca desmarca lo local.
+   */
+  function fusionarRetos(catalogo: Challenge[], reclamados: string[]): boolean {
+    const reclamadosSet = new Set(reclamados)
+    let changed = false
+
+    for (const remoto of catalogo) {
+      const existente = state.value.challenges.find((item) => item.id === remoto.id)
+      if (existente) {
+        for (const campo of [
+          'title',
+          'description',
+          'target',
+          'unit',
+          'rewardPoints',
+          'rewardLabel',
+          'endsAt',
+        ] as const) {
+          if (existente[campo] !== remoto[campo]) {
+            ;(existente as unknown as Record<string, unknown>)[campo] = remoto[campo]
+            changed = true
+          }
+        }
+        if (!existente.claimed && reclamadosSet.has(remoto.id)) {
+          existente.claimed = true
+          changed = true
+        }
+      } else {
+        state.value.challenges.push({
+          ...remoto,
+          current: 0,
+          claimed: reclamadosSet.has(remoto.id),
+        })
+        changed = true
+      }
+    }
+
+    for (const existente of state.value.challenges) {
+      if (!existente.claimed && reclamadosSet.has(existente.id)) {
+        existente.claimed = true
+        changed = true
+      }
+    }
+    return changed
+  }
+
+  /**
+   * Lectura remota de retos y reclamaciones propias (en segundo plano).
+   * Si el selector cae a local o algo falla, no toca nada: nunca lanza.
+   */
+  async function cargarRetosRemotos(): Promise<void> {
+    try {
+      const catalogo = await retos.listarRetos()
+      if (catalogo.origen !== 'remoto' || catalogo.retos.length === 0) return
+      const reclamados = await retos.listarReclamados()
+      fusionarRetos(
+        catalogo.retos,
+        reclamados.map((item) => item.retoId),
+      )
+    } catch {
+      /* La liga sigue con el inventario local. */
+    }
+  }
+
+  /** Métrica remota fire-and-forget: solo con sesión real y sin PII. */
+  function registrarMetricaRemota(
+    tipo: TipoEventoMetrica,
+    datos?: Record<string, unknown>,
+  ): void {
+    if (!sesion.idReal) return
+    try {
+      void metricas.registrarEvento(tipo, datos).catch(() => undefined)
+    } catch {
+      /* Ninguna métrica puede romper la acción del usuario. */
+    }
+  }
+
+  /** Vista de ficha de ruta: métrica remota (y nada más). */
+  function registrarVistaRuta(routeId: string): void {
+    if (!routeId) return
+    registrarMetricaRemota('route_viewed', { routeId })
+  }
+
+  void cargarRetosRemotos()
 
   function syncMonth() {
     if (state.value.leagueMonth !== monthKey()) ensureMonth(state.value)
@@ -1227,6 +1334,7 @@ export const useSocialStore = defineStore('social', () => {
 
     /* Métrica de activación: comentario raíz o respuesta. */
     record(parent ? 'replied' : 'commented', { postType: post.type })
+    registrarMetricaRemota(parent ? 'replied' : 'commented', { postType: post.type })
 
     let gained = 0
     if (text.length >= 8 && beforeCount < 20) {
@@ -1359,6 +1467,7 @@ export const useSocialStore = defineStore('social', () => {
 
     /* Métrica de activación: publicación, con su tipo. */
     record('published', { type: post.type })
+    registrarMetricaRemota('published', { type: post.type })
 
     if (post.type === 'salida') {
       me.value.stats.outings += 1
@@ -1697,6 +1806,10 @@ export const useSocialStore = defineStore('social', () => {
 
     challenge.claimed = true
     const rankUp = addPoints(challenge.rewardPoints)
+    escribirEnSegundoPlano(() =>
+      retos.reclamarReto(challenge.id, { usuarioId: miId.value }),
+    )
+    registrarMetricaRemota('challenge_claimed', { retoId: challenge.id })
     pushNotification({
       kind: 'challenge',
       text: `Reclamaste “${challenge.title}”. +${challenge.rewardPoints} huellas.`,
@@ -1784,6 +1897,10 @@ export const useSocialStore = defineStore('social', () => {
     miId,
     /** Reintento del feed remoto (p. ej. tras un cambio de sesión). */
     cargarFeedRemoto,
+    /** Reintento de la lectura remota de retos. */
+    cargarRetosRemotos,
+    /** Métrica remota de vista de ruta (fire-and-forget, nunca lanza). */
+    registrarVistaRuta,
     me,
     myRank,
     myProgress,

@@ -1,4 +1,4 @@
-import type { Post, PostComment, SocialUser } from '@/types/social'
+import type { Challenge, Post, PostComment, SocialUser } from '@/types/social'
 
 /** De dónde salieron las entradas de una lectura del feed. */
 export type OrigenEntradas = 'remoto' | 'local'
@@ -114,16 +114,80 @@ export interface FuenteGuias {
   listar(): Promise<GuiaAvalado[]>
 }
 
+/* ---------------- Retos y métricas (paso 3d) ----------------
+   `retos` es el catálogo mensual de la liga (tabla `retos`, 0002:195) más
+   las reclamaciones propias (`retos_reclamados`, 0002:207). `metricas`
+   inserta eventos sin PII en `eventos_metricas` (0002:163). */
+
+/** Reclamación propia de un reto (fila de `retos_reclamados`). */
+export interface ReclamacionReto {
+  retoId: string
+  reclamadoEn: string | null
+}
+
+/** Resultado de listar retos: catálogo adaptado al dominio y su origen. */
+export interface CatalogoRetos {
+  retos: Challenge[]
+  origen: OrigenEntradas
+}
+
+/**
+ * Fuente de retos de la liga. Nunca lanza: sin backend, sin red o sin
+ * sesión devuelve catálogo local / lista vacía y `{ ok: false }`.
+ */
+export interface FuenteRetos {
+  /** Catálogo público (`retos_lectura`). */
+  listarRetos(): Promise<CatalogoRetos>
+  /** Reclamaciones propias (`retos_reclamados_lectura`). */
+  listarReclamados(): Promise<ReclamacionReto[]>
+  /** Insert propio en `retos_reclamados` con `usuario_id = auth.uid()`. */
+  reclamarReto(
+    retoId: string,
+    contexto: ContextoEscritura,
+  ): Promise<ResultadoEscritura>
+}
+
+/**
+ * Tipos de evento de métricas. Reutiliza los 8 eventos de activación de
+ * `lib/metrics.ts` (plan §8.4) y añade los dos surgidos en 3d: reclamar
+ * reto y ver la ficha de una ruta. Vocabulario corto y enumerado: el
+ * payload no admite texto libre ni PII.
+ */
+export type TipoEventoMetrica =
+  | 'profile_registered'
+  | 'followed_3'
+  | 'published'
+  | 'commented'
+  | 'replied'
+  | 'route_saved'
+  | 'report_sent'
+  | 'moderation_action'
+  | 'challenge_claimed'
+  | 'route_viewed'
+
+/** Datos ya saneados de una métrica: solo claves enumeradas e ids. */
+export type DatosEventoMetrica = Record<string, string>
+
+/** Escritura de métricas en segundo plano. Nunca lanza ni bloquea la UI. */
+export interface FuenteMetricas {
+  registrarEvento(
+    tipo: TipoEventoMetrica,
+    datos?: Record<string, unknown>,
+  ): Promise<ResultadoEscritura>
+}
+
 /**
  * Fuentes por dominio.
  *
- * Lectura: `entradas` (3a), `guias` (ver `guias.ts`). Escrituras:
- * `escrituras` (3c). Los demás dominios del plan (§7.2: `fuenteUsuarios`,
- * `fuenteComentarios`, `fuenteSeguimientos`, `fuenteNotificaciones`,
- * `fuenteModeracion`, `fuenteMetricas`, `fuenteCuaderno`) se irán añadiendo
- * con esta misma forma, uno a uno.
+ * Lectura: `entradas` (3a), `guias` (ver `guias.ts`), `retos` (3d).
+ * Escrituras: `escrituras` (3c), `metricas` (3d). Los demás dominios del
+ * plan (§7.2: `fuenteUsuarios`, `fuenteComentarios`, `fuenteSeguimientos`,
+ * `fuenteNotificaciones`, `fuenteModeracion`, `fuenteCuaderno`) se irán
+ * añadiendo con esta misma forma, uno a uno.
  */
 export interface FuenteDatos {
   entradas: FuenteEntradas
   escrituras: FuenteEscrituras
+  retos?: FuenteRetos
+  metricas?: FuenteMetricas
 }

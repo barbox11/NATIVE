@@ -243,6 +243,15 @@ watch(
     hoveredStop.value = null
   },
 )
+
+/* Métrica de uso: vista de la ficha de ruta (remota, sin PII, en segundo plano). */
+watch(
+  () => trail.value?.id,
+  (id) => {
+    if (id) social.registrarVistaRuta(id)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

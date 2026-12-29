@@ -24,6 +24,27 @@ export {
   type GuiaRemota,
   type PerfilGuiaRemoto,
 } from './guias'
+export {
+  MAX_RETOS,
+  RETO_COLUMNAS,
+  crearFuenteRetos,
+  crearFuenteRetosLocal,
+  crearFuenteRetosRemota,
+  mapearReclamacion,
+  mapearReto,
+  type CargadorRetosLocal,
+  type OpcionesFuenteRetos,
+  type OpcionesRetosRemotas,
+  type RetoReclamadoRemoto,
+  type RetoRemoto,
+} from './retos'
+export {
+  TIPOS_EVENTO_METRICA,
+  crearFuenteMetricas,
+  limpiarDatosMetrica,
+  registrarEvento,
+  type OpcionesMetricas,
+} from './metricas'
 
 export interface OpcionesFuenteEntradas {
   /** Cargador del feed local; el store presta su estado. */
