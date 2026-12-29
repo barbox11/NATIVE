@@ -57,6 +57,23 @@ export {
   type OpcionesFuenteNotificaciones,
   type OpcionesNotificacionesRemotas,
 } from './notificaciones'
+export {
+  DENUNCIA_COLUMNAS,
+  MAX_DENUNCIAS,
+  MAX_REGISTRO_MODERACION,
+  REGISTRO_MODERACION_COLUMNAS,
+  aDenunciaRemota,
+  crearFuenteModeracion,
+  crearFuenteModeracionLocal,
+  crearFuenteModeracionRemota,
+  mapearDenuncia,
+  mapearRegistroModeracion,
+  type DenunciaInsert,
+  type DenunciaRemota,
+  type OpcionesFuenteModeracion,
+  type OpcionesModeracionRemotas,
+  type RegistroModeracionRemoto,
+} from './moderacion'
 
 export interface OpcionesFuenteEntradas {
   /** Cargador del feed local; el store presta su estado. */

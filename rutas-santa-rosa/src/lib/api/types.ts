@@ -1,4 +1,12 @@
-import type { Challenge, Post, PostComment, SocialNotification, SocialUser } from '@/types/social'
+import type {
+  Challenge,
+  ModerationLogEntry,
+  ModerationReport,
+  Post,
+  PostComment,
+  SocialNotification,
+  SocialUser,
+} from '@/types/social'
 
 /** De dónde salieron las entradas de una lectura del feed. */
 export type OrigenEntradas = 'remoto' | 'local'
@@ -228,6 +236,63 @@ export interface FuenteNotificaciones {
  */
 export type CargadorNotificacionesLocal = () => SocialNotification[]
 
+/* ---------------- Moderación (paso 3d-C) ----------------
+   Cola de `denuncias` (0002:116-134) e historial append-only de
+   `registro_moderacion` (0002:135-148). RLS:
+   - `denuncias_lectura`: propias o todas si `es_moderador()`.
+   - `denuncias_alta`: propia (`denunciante_id = auth.uid()`).
+   - `denuncias_resuelve_moderador`: UPDATE solo moderador.
+   - `registro_moderacion_lectura/alta`: solo moderador; sin
+     UPDATE/DELETE (append-only).
+   Nunca lanza: sin sesión, backend, red o permiso devuelve lista
+   vacía / `{ ok: false }`. */
+
+/** Acción que resuelve una denuncia (las tres del flujo local). */
+export type AccionResolucionDenuncia = 'ocultar' | 'descartar' | 'restaurar'
+
+/** Resultado de listar denuncias: cola adaptada al dominio y origen. */
+export interface ListadoDenuncias {
+  denuncias: ModerationReport[]
+  origen: OrigenEntradas
+}
+
+/** Resultado de listar el registro: historial y origen de la lectura. */
+export interface ListadoRegistroModeracion {
+  registro: ModerationLogEntry[]
+  origen: OrigenEntradas
+}
+
+/**
+ * Fuente de moderación: cola de denuncias e historial append-only.
+ * Nunca lanza; cada método se protege por su cuenta.
+ */
+export interface FuenteModeracion {
+  /** Propias si no eres moderador; todas si `es_moderador()` (RLS). */
+  listarDenuncias(): Promise<ListadoDenuncias>
+  /** Alta propia (`denunciante_id = auth.uid()`); repetida 23505 = ok. */
+  crearDenuncia(
+    denuncia: ModerationReport,
+    contexto: ContextoEscritura,
+  ): Promise<ResultadoEscritura>
+  /** Resolución solo moderador (`denuncias_resuelve_moderador`). */
+  resolverDenuncia(
+    id: string,
+    accion: AccionResolucionDenuncia,
+    contexto: ContextoEscritura,
+  ): Promise<ResultadoEscritura>
+  /** Historial inmutable (solo `es_moderador()`), reciente primero. */
+  listarRegistroModeracion(): Promise<ListadoRegistroModeracion>
+}
+
+/** Inventario local de moderación que presta el store. */
+export interface InstantaneaModeracionLocal {
+  denuncias: ModerationReport[]
+  registro: ModerationLogEntry[]
+}
+
+/** Cargador del inventario local de moderación (denuncias + registro). */
+export type CargadorModeracionLocal = () => InstantaneaModeracionLocal
+
 /**
  * Fuentes por dominio.
  *
@@ -244,4 +309,5 @@ export interface FuenteDatos {
   retos?: FuenteRetos
   metricas?: FuenteMetricas
   notificaciones?: FuenteNotificaciones
+  moderacion?: FuenteModeracion
 }

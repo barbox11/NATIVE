@@ -15,6 +15,7 @@ import {
   crearFuenteEntradas,
   crearFuenteEscrituras,
   crearFuenteMetricas,
+  crearFuenteModeracion,
   crearFuenteNotificaciones,
   crearFuenteRetos,
   fusionarFeed,
@@ -689,6 +690,7 @@ export const useSocialStore = defineStore('social', () => {
       cargarFeedRemoto()
       void cargarRetosRemotos()
       void cargarNotificacionesRemotas()
+      void cargarModeracionRemota()
     },
     { flush: 'sync' },
   )
@@ -884,6 +886,86 @@ export const useSocialStore = defineStore('social', () => {
   }
 
   void cargarNotificacionesRemotas()
+
+  /* ---------------- Moderación remota (paso 3d-C) ----------------
+     La cola local y el registro inmutable ya viven en `state`. Con
+     sesión real se leen `denuncias` y `registro_moderacion` (la RLS
+     decide: propias o todas si eres moderador) y se fusionan de forma
+     aditiva: lo local manda y nunca se duplican entradas. Crear
+     denuncia y resolver escriben en remoto en segundo plano; el
+     cambio optimista local sigue intacto aunque el remoto falle. */
+  const moderacion = crearFuenteModeracion({
+    local: () => ({
+      denuncias: state.value.moderation,
+      registro: state.value.moderationLog,
+    }),
+    identidad: () => sesion.idReal,
+    perfil: () => ({ apodo: me.value.handle, nombre: me.value.name }),
+  })
+
+  /** Añade las denuncias remotas que no existan ya en local (por id). */
+  function fusionarDenuncias(remotas: ModerationReport[]): boolean {
+    const ids = new Set(state.value.moderation.map((item) => item.id))
+    let changed = false
+    for (const remota of remotas) {
+      if (ids.has(remota.id)) continue
+      state.value.moderation.push({ ...remota })
+      ids.add(remota.id)
+      changed = true
+    }
+    return changed
+  }
+
+  /** Clave estable para deduplicar el registro append-only sin id propio. */
+  function claveRegistro(entry: ModerationLogEntry): string {
+    return [entry.at, entry.actorId, entry.action, entry.targetLabel, entry.reason ?? ''].join(
+      '\u0000',
+    )
+  }
+
+  /** Añade entradas remotas nuevas al registro local y lo deja en orden cronológico. */
+  function fusionarRegistroModeracion(remotas: ModerationLogEntry[]): boolean {
+    const vistas = new Set(state.value.moderationLog.map(claveRegistro))
+    let changed = false
+    for (const remota of remotas) {
+      const clave = claveRegistro(remota)
+      if (vistas.has(clave)) continue
+      state.value.moderationLog.push({ ...remota })
+      vistas.add(clave)
+      changed = true
+    }
+    if (changed) {
+      state.value.moderationLog.sort((a, b) => +new Date(a.at) - +new Date(b.at))
+    }
+    return changed
+  }
+
+  /**
+   * Lectura remota de denuncias y registro (en segundo plano). Sin
+   * sesión no se intenta; si el selector cae a local o algo falla, no
+   * toca nada: nunca lanza.
+   */
+  async function cargarModeracionRemota(): Promise<void> {
+    if (!sesion.idReal) return
+    try {
+      const listado = await moderacion.listarDenuncias()
+      if (listado.origen === 'remoto' && listado.denuncias.length > 0) {
+        fusionarDenuncias(listado.denuncias)
+      }
+    } catch {
+      /* La cola sigue con el inventario local. */
+    }
+    try {
+      const listado = await moderacion.listarRegistroModeracion()
+      if (listado.origen === 'remoto' && listado.registro.length > 0) {
+        fusionarRegistroModeracion(listado.registro)
+      }
+    } catch {
+      /* El historial sigue con el registro local. */
+    }
+  }
+
+  void cargarModeracionRemota()
 
   function syncMonth() {
     if (state.value.leagueMonth !== monthKey()) ensureMonth(state.value)
@@ -1768,7 +1850,7 @@ export const useSocialStore = defineStore('social', () => {
     if (already) return { ok: true, already: true }
 
     const createdAt = new Date().toISOString()
-    state.value.moderation.unshift({
+    const denuncia: ModerationReport = {
       id: uid('m'),
       kind,
       targetId,
@@ -1777,7 +1859,13 @@ export const useSocialStore = defineStore('social', () => {
       reporterId: miId.value,
       createdAt,
       status: 'pendiente',
-    })
+    }
+    state.value.moderation.unshift(denuncia)
+    /* Copia remota en segundo plano (solo con sesión real): el alta
+       local ya quedó optimista; si falla o la RLS la rechaza, no pasa nada. */
+    escribirEnSegundoPlano(() =>
+      moderacion.crearDenuncia(denuncia, { usuarioId: miId.value }),
+    )
 
     /* Registro inmutable + métrica: la denuncia queda con su motivo y quién la hizo. */
     appendModerationLog('reportar', targetLabel, text, createdAt)
@@ -1809,6 +1897,9 @@ export const useSocialStore = defineStore('social', () => {
       report.status = 'descartado'
       appendModerationLog(action, report.targetLabel, report.reason)
       record('moderation_action', { action, kind: report.kind })
+      escribirEnSegundoPlano(() =>
+        moderacion.resolverDenuncia(report.id, 'descartar', { usuarioId: miId.value }),
+      )
       return true
     }
 
@@ -1825,6 +1916,9 @@ export const useSocialStore = defineStore('social', () => {
       report.status = 'oculto'
       appendModerationLog(action, report.targetLabel, report.reason)
       record('moderation_action', { action, kind: report.kind })
+      escribirEnSegundoPlano(() =>
+        moderacion.resolverDenuncia(report.id, 'ocultar', { usuarioId: miId.value }),
+      )
       return true
     }
 
@@ -1833,12 +1927,18 @@ export const useSocialStore = defineStore('social', () => {
       report.status = 'descartado'
       appendModerationLog(action, report.targetLabel, report.reason)
       record('moderation_action', { action, kind: report.kind })
+      escribirEnSegundoPlano(() =>
+        moderacion.resolverDenuncia(report.id, 'restaurar', { usuarioId: miId.value }),
+      )
       return true
     }
 
     report.status = 'descartado'
     appendModerationLog(action, report.targetLabel, report.reason)
     record('moderation_action', { action, kind: report.kind })
+    escribirEnSegundoPlano(() =>
+      moderacion.resolverDenuncia(report.id, 'descartar', { usuarioId: miId.value }),
+    )
     return true
   }
 
@@ -1987,6 +2087,8 @@ export const useSocialStore = defineStore('social', () => {
     cargarRetosRemotos,
     /** Reintento de la lectura remota de notificaciones propias. */
     cargarNotificacionesRemotas,
+    /** Reintento de la lectura remota de moderación (denuncias y registro). */
+    cargarModeracionRemota,
     /** Métrica remota de vista de ruta (fire-and-forget, nunca lanza). */
     registrarVistaRuta,
     me,

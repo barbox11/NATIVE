@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ArrowUpRight, EyeOff, Flag, Lock, ShieldCheck, Undo2 } from '@lucide/vue'
 import SocialShell from '@/components/social/SocialShell.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
@@ -8,6 +8,12 @@ import { timeAgo } from '@/utils/time'
 import type { ModerationLogAction, ModerationReport } from '@/types/social'
 
 const social = useSocialStore()
+
+/* Al abrir la vista se reintenta la lectura remota de la cola y el
+   registro; sin sesión o sin permiso el selector cae a local sin romper. */
+onMounted(() => {
+  void social.cargarModeracionRemota()
+})
 
 usePageMeta(() => ({
   title: 'Moderación',
