@@ -35,6 +35,12 @@ const cuentaEl = ref<HTMLElement | null>(null)
 const profileRoute = computed(() => `/perfil/${social.me.handle}`)
 const notifications = computed(() => social.state.notifications.slice(0, 7))
 
+/* Al abrir el panel se refresca desde el adaptador (remoto con
+   sesión → fallback local, dentro del store). */
+watch(notifOpen, (abierto) => {
+  if (abierto) void social.cargarNotificacionesRemotas()
+})
+
 /** Inicial del avatar de la cuenta (apodo real si hay sesión). */
 const inicialCuenta = computed(() => {
   const nombre = sesion.perfil?.nombre || sesion.correoUsuario || '?'

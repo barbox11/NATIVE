@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { CURRENT_USER_ID } from '@/data/social'
-import type { Challenge, Post, SocialUser } from '@/types/social'
+import type { Challenge, Post, SocialNotification, SocialUser } from '@/types/social'
 
 /* Fuente remota fingida (paso 3b): por defecto se delega en la real con
    `disponible: false` (local, sin red) para no cambiar el resto de la
@@ -31,6 +31,18 @@ const estadoApiMock = vi.hoisted(() => ({
   listarReclamados: vi.fn(async (): Promise<Array<{ retoId: string; reclamadoEn: string | null }>> => []),
   reclamarReto: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
   registrarEventoMetrica: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
+  listarNotificaciones: vi.fn(
+    async (): Promise<{ notificaciones: SocialNotification[]; origen: 'remoto' | 'local' }> => ({
+      notificaciones: [],
+      origen: 'remoto',
+    }),
+  ),
+  marcarLeidaNotificacion: vi.fn(
+    async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false }),
+  ),
+  marcarTodasLeidasNotificacion: vi.fn(
+    async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false }),
+  ),
 }))
 
 vi.mock('@/lib/api', async (importOriginal) => {
@@ -68,6 +80,16 @@ vi.mock('@/lib/api', async (importOriginal) => {
       estadoApiMock.disponible
         ? { registrarEvento: estadoApiMock.registrarEventoMetrica }
         : real.crearFuenteMetricas({ ...opciones, cliente: null }),
+    ),
+    crearFuenteNotificaciones: vi.fn(
+      (opciones: Parameters<typeof real.crearFuenteNotificaciones>[0]) =>
+        estadoApiMock.disponible
+          ? {
+              listarNotificaciones: estadoApiMock.listarNotificaciones,
+              marcarLeida: estadoApiMock.marcarLeidaNotificacion,
+              marcarTodasLeidas: estadoApiMock.marcarTodasLeidasNotificacion,
+            }
+          : real.crearFuenteNotificaciones({ ...opciones, disponible: false }),
     ),
   }
 })
@@ -124,6 +146,12 @@ beforeEach(() => {
   estadoApiMock.listarReclamados.mockReset().mockResolvedValue([])
   estadoApiMock.reclamarReto.mockReset().mockResolvedValue({ ok: false })
   estadoApiMock.registrarEventoMetrica.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.listarNotificaciones.mockReset().mockResolvedValue({
+    notificaciones: [],
+    origen: 'remoto',
+  })
+  estadoApiMock.marcarLeidaNotificacion.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.marcarTodasLeidasNotificacion.mockReset().mockResolvedValue({ ok: false })
 })
 
 describe('feedPosts · visibilidad', () => {
@@ -489,6 +517,102 @@ describe('notificaciones · acciones sobre entradas y personas ajenas', () => {
     social.toggleFollow(other)
     expect(social.isFollowing(other)).toBe(false)
     expect(social.state.notifications).toHaveLength(1)
+  })
+})
+
+/* Paso 3d-B: la campana lee del adaptador remoto con sesión (las
+   filas las crean los disparadores de 0007 con el destinatario
+   real) y «marcar leída» escribe en remoto en segundo plano. Sin
+   sesión no se intenta nada: el cambio se queda en local. */
+describe('notificaciones remotas (3d-B)', () => {
+  const UUID_ANA = '11111111-1111-4111-8111-111111111111'
+
+  function entrarComoAna(sesion: ReturnType<typeof useSesionStore>) {
+    sesion.usuario = { id: UUID_ANA, email: 'ana@correo.com', user_metadata: {} } as never
+    sesion.perfil = {
+      id: UUID_ANA,
+      apodo: 'ana',
+      nombre: 'Ana Exploradora',
+      biografia: '',
+      avatar_url: null,
+      huellas: 10,
+      huellas_mes: 3,
+      en_bienvenida: false,
+      demo: false,
+    }
+  }
+
+  const avisoRemoto: SocialNotification = {
+    id: 'n-remota-3db',
+    kind: 'comment',
+    text: 'Alguien comentó tu entrada.',
+    href: '/comunidad/p09',
+    createdAt: '2026-12-21T09:00:00.000Z',
+    read: false,
+  }
+
+  it('con sesión fusiona las remotas una sola vez, sin duplicar ni perder las locales', async () => {
+    estadoApiMock.disponible = true
+    estadoApiMock.listarNotificaciones.mockResolvedValue({
+      notificaciones: [avisoRemoto],
+      origen: 'remoto',
+    })
+
+    const social = freshStore()
+    const sesion = useSesionStore()
+    const localesAntes = social.state.notifications.length
+
+    /* Sin sesión, la lectura remota ni se intenta. */
+    await social.cargarNotificacionesRemotas()
+    expect(estadoApiMock.listarNotificaciones).not.toHaveBeenCalled()
+
+    entrarComoAna(sesion)
+    await vi.waitFor(() =>
+      expect(
+        social.state.notifications.filter((item) => item.id === 'n-remota-3db'),
+      ).toHaveLength(1),
+    )
+    expect(social.state.notifications).toHaveLength(localesAntes + 1)
+
+    /* Una segunda lectura no duplica la misma notificación. */
+    await social.cargarNotificacionesRemotas()
+    expect(
+      social.state.notifications.filter((item) => item.id === 'n-remota-3db'),
+    ).toHaveLength(1)
+  })
+
+  it('marcar leída y marcar todas escriben en remoto solo con sesión real', async () => {
+    estadoApiMock.disponible = true
+    estadoApiMock.marcarLeidaNotificacion.mockResolvedValue({ ok: true })
+    estadoApiMock.marcarTodasLeidasNotificacion.mockResolvedValue({ ok: true })
+
+    const social = freshStore()
+    const primera = social.state.notifications[0]
+    if (!primera) throw new Error('La siembra local trae notificaciones')
+
+    /* Sin sesión: solo local, la fuente remota no se toca. */
+    social.markNotificationRead(primera.id)
+    expect(primera.read).toBe(true)
+    expect(estadoApiMock.marcarLeidaNotificacion).not.toHaveBeenCalled()
+
+    primera.read = false
+    entrarComoAna(useSesionStore())
+
+    social.markNotificationRead(primera.id)
+    expect(primera.read).toBe(true)
+    await vi.waitFor(() =>
+      expect(estadoApiMock.marcarLeidaNotificacion).toHaveBeenCalledWith(primera.id, {
+        usuarioId: UUID_ANA,
+      }),
+    )
+
+    social.markAllNotificationsRead()
+    expect(social.state.notifications.every((item) => item.read)).toBe(true)
+    await vi.waitFor(() =>
+      expect(estadoApiMock.marcarTodasLeidasNotificacion).toHaveBeenCalledWith({
+        usuarioId: UUID_ANA,
+      }),
+    )
   })
 })
 

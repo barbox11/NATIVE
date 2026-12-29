@@ -45,6 +45,18 @@ export {
   registrarEvento,
   type OpcionesMetricas,
 } from './metricas'
+export {
+  MAX_NOTIFICACIONES,
+  NOTIFICACION_COLUMNAS,
+  crearFuenteNotificaciones,
+  crearFuenteNotificacionesLocal,
+  crearFuenteNotificacionesRemota,
+  mapearNotificacion,
+  type CargadorNotificacionesLocal,
+  type NotificacionRemota,
+  type OpcionesFuenteNotificaciones,
+  type OpcionesNotificacionesRemotas,
+} from './notificaciones'
 
 export interface OpcionesFuenteEntradas {
   /** Cargador del feed local; el store presta su estado. */

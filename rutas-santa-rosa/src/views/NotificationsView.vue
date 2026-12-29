@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { Bell, Check } from '@lucide/vue'
 import SocialShell from '@/components/social/SocialShell.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
@@ -8,6 +8,13 @@ import { timeAgo } from '@/utils/time'
 import type { SocialNotification } from '@/types/social'
 
 const social = useSocialStore()
+
+/* Al abrir la página se refresca desde el adaptador (remoto con
+   sesión → fallback local, dentro del store): alguien pudo
+   comentar, marcar útil o seguirte con la pestaña abierta. */
+onMounted(() => {
+  void social.cargarNotificacionesRemotas()
+})
 
 usePageMeta(() => ({
   title: 'Notificaciones',

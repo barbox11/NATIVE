@@ -15,6 +15,7 @@ import {
   crearFuenteEntradas,
   crearFuenteEscrituras,
   crearFuenteMetricas,
+  crearFuenteNotificaciones,
   crearFuenteRetos,
   fusionarFeed,
 } from '@/lib/api'
@@ -687,6 +688,7 @@ export const useSocialStore = defineStore('social', () => {
       asegurarUsuarioDeSesion()
       cargarFeedRemoto()
       void cargarRetosRemotos()
+      void cargarNotificacionesRemotas()
     },
     { flush: 'sync' },
   )
@@ -807,6 +809,81 @@ export const useSocialStore = defineStore('social', () => {
   }
 
   void cargarRetosRemotos()
+
+  /* ---------------- Notificaciones remotas (paso 3d-B) ----------------
+     Las filas las crea la BD (disparadores de la migración 0007 con
+     el destinatario real: RLS impide crearlas ajenas desde el
+     navegador). Aquí solo se leen las propias y se fusionan sin
+     pisar lo local; marcar leída escribe en remoto en segundo
+     plano, como el resto de escrituras de 3c. */
+  const fuenteNotificaciones = crearFuenteNotificaciones({
+    local: () => state.value.notifications,
+    identidad: () => sesion.idReal,
+  })
+
+  /**
+   * Fusión aditiva remoto → local, por id de notificación.
+   * Lo remoto manda en kind/texto/enlace/fecha; `read` es monótono:
+   * si ya se leyó en cualquier lado, queda leída (un «marcar leída»
+   * local sin red no debe resucitarse como no leída al fusionar).
+   * Se reordena por fecha y se aplica el mismo tope de 40 del store.
+   */
+  function fusionarNotificaciones(remotas: SocialNotification[]): boolean {
+    const porId = new Map(
+      state.value.notifications.map((item) => [item.id, item]),
+    )
+    let changed = false
+
+    for (const remota of remotas) {
+      const local = porId.get(remota.id)
+      if (!local) {
+        state.value.notifications.push({ ...remota })
+        changed = true
+        continue
+      }
+      const read = local.read || remota.read
+      if (
+        local.kind !== remota.kind ||
+        local.text !== remota.text ||
+        local.href !== remota.href ||
+        local.createdAt !== remota.createdAt ||
+        local.read !== read
+      ) {
+        local.kind = remota.kind
+        local.text = remota.text
+        local.createdAt = remota.createdAt
+        local.read = read
+        if (remota.href !== undefined) local.href = remota.href
+        else delete local.href
+        changed = true
+      }
+    }
+
+    if (!changed) return false
+    state.value.notifications = [...state.value.notifications]
+      .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
+      .slice(0, 40)
+    return true
+  }
+
+  /**
+   * Lectura remota de mis notificaciones (en segundo plano). Sin
+   * sesión no se intenta; si el selector cae a local o algo falla,
+   * no toca nada: nunca lanza. La llaman el arranque, el cambio de
+   * sesión y las vistas al abrir la campana.
+   */
+  async function cargarNotificacionesRemotas(): Promise<void> {
+    if (!sesion.idReal) return
+    try {
+      const listado = await fuenteNotificaciones.listarNotificaciones()
+      if (listado.origen !== 'remoto' || listado.notificaciones.length === 0) return
+      fusionarNotificaciones(listado.notificaciones)
+    } catch {
+      /* La campana sigue con el inventario local. */
+    }
+  }
+
+  void cargarNotificacionesRemotas()
 
   function syncMonth() {
     if (state.value.leagueMonth !== monthKey()) ensureMonth(state.value)
@@ -1838,10 +1915,19 @@ export const useSocialStore = defineStore('social', () => {
   function markNotificationRead(id: string) {
     const notification = state.value.notifications.find((item) => item.id === id)
     if (notification) notification.read = true
+    /* Remoto en segundo plano (solo con sesión real): si el id es
+       local (semilla o aviso del propio store), el UPDATE no toca
+       ninguna fila y no pasa nada. La UI ya quedó marcada. */
+    escribirEnSegundoPlano(() =>
+      fuenteNotificaciones.marcarLeida(id, { usuarioId: miId.value }),
+    )
   }
 
   function markAllNotificationsRead() {
     for (const notification of state.value.notifications) notification.read = true
+    escribirEnSegundoPlano(() =>
+      fuenteNotificaciones.marcarTodasLeidas({ usuarioId: miId.value }),
+    )
   }
 
   function resetDemo() {
@@ -1899,6 +1985,8 @@ export const useSocialStore = defineStore('social', () => {
     cargarFeedRemoto,
     /** Reintento de la lectura remota de retos. */
     cargarRetosRemotos,
+    /** Reintento de la lectura remota de notificaciones propias. */
+    cargarNotificacionesRemotas,
     /** Métrica remota de vista de ruta (fire-and-forget, nunca lanza). */
     registrarVistaRuta,
     me,

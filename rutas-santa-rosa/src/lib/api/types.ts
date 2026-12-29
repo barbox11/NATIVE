@@ -1,4 +1,4 @@
-import type { Challenge, Post, PostComment, SocialUser } from '@/types/social'
+import type { Challenge, Post, PostComment, SocialNotification, SocialUser } from '@/types/social'
 
 /** De dónde salieron las entradas de una lectura del feed. */
 export type OrigenEntradas = 'remoto' | 'local'
@@ -176,18 +176,72 @@ export interface FuenteMetricas {
   ): Promise<ResultadoEscritura>
 }
 
+/* ---------------- Notificaciones (paso 3d-B) ----------------
+   Lectura y «marcar leída» de `notificaciones` (0002:149-158). La
+   creación en remoto ya no la hace el cliente: la hacen los
+   disparadores `security definer` de la migración 0007, porque la
+   RLS `notificaciones_alta` (0002:336) solo deja insertar las
+   propias y el destinatario real suele ser otra persona. Aquí solo
+   se leen las propias (`notificaciones_lectura`, 0002:335) y se
+   marcan leídas las propias (`notificaciones_edita`, 0002:337).
+   El tipo de dominio es el mismo `SocialNotification` que ya pinta
+   la campana: el adaptador mapea `tipo` en español a `kind`. */
+
+/** Valores de `notificaciones.tipo` (CHECK de 0002:152). */
+export type TipoNotificacionRemota =
+  | 'util'
+  | 'comentario'
+  | 'seguir'
+  | 'rango'
+  | 'reto'
+  | 'entrada'
+
+/** `kind` de dominio (`SocialNotification['kind']`, `types/social.ts`). */
+export type TipoNotificacion = SocialNotification['kind']
+
+/** Resultado de listar notificaciones: inventario y su origen. */
+export interface ListadoNotificaciones {
+  notificaciones: SocialNotification[]
+  origen: OrigenEntradas
+}
+
+/**
+ * Fuente de notificaciones propias. Nunca lanza: sin sesión, sin
+ * backend, sin red o con RLS denegada devuelve lista vacía (la
+ * remota) o el inventario local (el selector) y `{ ok: false }`.
+ */
+export interface FuenteNotificaciones {
+  /** Mis notificaciones, más recientes primero (tope 40, 0007). */
+  listarNotificaciones(): Promise<ListadoNotificaciones>
+  /** Marca una sola como leída (`leida = true` en `notificaciones`). */
+  marcarLeida(
+    id: string,
+    contexto: ContextoEscritura,
+  ): Promise<ResultadoEscritura>
+  /** Marca todas mis pendientes como leídas. */
+  marcarTodasLeidas(contexto: ContextoEscritura): Promise<ResultadoEscritura>
+}
+
+/**
+ * Cargador del inventario local de notificaciones: lo presta el
+ * store (`() => state.value.notifications`, localStorage + semillas).
+ */
+export type CargadorNotificacionesLocal = () => SocialNotification[]
+
 /**
  * Fuentes por dominio.
  *
- * Lectura: `entradas` (3a), `guias` (ver `guias.ts`), `retos` (3d).
- * Escrituras: `escrituras` (3c), `metricas` (3d). Los demás dominios del
- * plan (§7.2: `fuenteUsuarios`, `fuenteComentarios`, `fuenteSeguimientos`,
- * `fuenteNotificaciones`, `fuenteModeracion`, `fuenteCuaderno`) se irán
- * añadiendo con esta misma forma, uno a uno.
+ * Lectura: `entradas` (3a), `guias` (ver `guias.ts`), `retos` (3d),
+ * `notificaciones` (3d-B).
+ * Escrituras: `escrituras` (3c), `metricas` (3d), `notificaciones`
+ * (3d-B). Los demás dominios del plan (§7.2: `fuenteUsuarios`,
+ * `fuenteComentarios`, `fuenteSeguimientos`, `fuenteModeracion`,
+ * `fuenteCuaderno`) se irán añadiendo con esta misma forma, uno a uno.
  */
 export interface FuenteDatos {
   entradas: FuenteEntradas
   escrituras: FuenteEscrituras
   retos?: FuenteRetos
   metricas?: FuenteMetricas
+  notificaciones?: FuenteNotificaciones
 }
