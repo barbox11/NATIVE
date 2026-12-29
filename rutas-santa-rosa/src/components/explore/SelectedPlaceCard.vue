@@ -200,7 +200,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.22);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -212,7 +212,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
   color: var(--cat-ink);
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 600;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
@@ -253,7 +253,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   left: 12px;
   bottom: 8px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-9);
   font-weight: 400;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
@@ -268,7 +268,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 }
 
 .spot__title {
-  font-size: 19px;
+  font-size: var(--fs-18);
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
@@ -278,7 +278,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   align-items: center;
   gap: 7px;
   flex-wrap: wrap;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-soft);
 }
 
@@ -299,7 +299,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   gap: 3px;
   padding: 2px 6px;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-clay);
   background: var(--color-clay-soft);
@@ -311,7 +311,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 }
 
 .spot__desc {
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.45;
   color: var(--color-ink-mute);
   display: -webkit-box;
@@ -339,9 +339,9 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -354,7 +354,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 .spot__stats dd {
   margin: 3px 0 0;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -372,8 +372,13 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   background: var(--color-moss-soft);
   color: var(--color-ink);
   transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
+    border-color 0.15s var(--ease-out),
+    background 0.15s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+
+.spot__route:active {
+  transform: scale(0.98);
 }
 
 .spot__route:hover {
@@ -397,14 +402,14 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 
 .spot__route-kicker {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
 
 .spot__route-name {
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -418,7 +423,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   gap: 2px;
   margin-left: auto;
   flex: none;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-moss-dark);
 }
@@ -446,9 +451,9 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   border-radius: 11px;
   background: color-mix(in srgb, var(--color-river) 6%, transparent);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
   text-decoration: none;
@@ -484,11 +489,11 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   border-radius: 12px;
   background: var(--color-ink);
   color: var(--color-paper);
-  font-size: 13px;
+  font-size: var(--fs-13);
   font-weight: 600;
   transition:
-    background 0.15s ease-out,
-    transform 0.15s ease-out;
+    background 0.15s var(--ease-out),
+    transform 0.16s var(--ease-out);
 }
 
 .spot__cta:active {
@@ -516,9 +521,14 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   background: var(--color-card);
   color: var(--color-ink-soft);
   transition:
-    color 0.15s ease,
-    border-color 0.15s ease,
-    background 0.15s ease;
+    color 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out),
+    background 0.15s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+
+.spot__icon:active {
+  transform: scale(0.97);
 }
 
 .spot__icon:hover {
@@ -558,7 +568,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   }
 
   .spot__title {
-    font-size: 17px;
+    font-size: var(--fs-18);
   }
 
   .spot__stats > div {
@@ -566,7 +576,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   }
 
   .spot__stats dd {
-    font-size: 12px;
+    font-size: var(--fs-13);
   }
 
   .spot__cta,
@@ -577,7 +587,9 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 
 @media (prefers-reduced-motion: reduce) {
   .spot__close:active,
-  .spot__cta:active {
+  .spot__cta:active,
+  .spot__icon:active,
+  .spot__route:active {
     transform: none;
   }
 }

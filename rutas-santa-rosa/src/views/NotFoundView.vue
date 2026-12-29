@@ -103,8 +103,8 @@ usePageMeta(() => ({
   align-items: center;
   gap: 10px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-clay-ink);
 }
@@ -121,8 +121,8 @@ usePageMeta(() => ({
   font-family: var(--font-mono);
   font-size: clamp(72px, 15vw, 168px);
   font-weight: 500;
-  line-height: 0.8;
-  letter-spacing: -0.06em;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: color-mix(in srgb, var(--color-line-strong) 62%, transparent);
   font-variant-numeric: tabular-nums;
   user-select: none;
@@ -131,15 +131,15 @@ usePageMeta(() => ({
 .page h1 {
   margin-top: clamp(14px, 2vw, 22px);
   font-size: clamp(40px, 6.4vw, 78px);
-  line-height: 0.94;
-  letter-spacing: -0.045em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .page__lede {
   max-width: 48ch;
   margin-top: 16px;
-  font-size: 14px;
+  font-size: var(--fs-13);
   line-height: 1.65;
   color: var(--color-ink-soft);
 }

@@ -125,7 +125,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: var(--color-card);
   color: var(--color-ink-soft);
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   white-space: nowrap;
   transition:
@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
 
 .chip__count {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 500;
   opacity: 1;
   font-variant-numeric: tabular-nums;

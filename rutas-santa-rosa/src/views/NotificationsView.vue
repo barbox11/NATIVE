@@ -32,9 +32,8 @@ function markRead(item: SocialNotification) {
 <template>
   <SocialShell>
     <header class="s-page-head">
-      <p class="s-kicker">Notificaciones · Comunidad NATIVE</p>
       <div class="s-page-head__row">
-        <h1>Lo que dejó <em>tu gente.</em></h1>
+        <h1>Lo que dejó tu gente.</h1>
         <span class="s-stamp">Reacciones<br />comentarios<br />seguidores</span>
       </div>
       <p class="s-page-head__lede">
@@ -157,9 +156,9 @@ function markRead(item: SocialNotification) {
   background: transparent;
   color: var(--color-ink-mute);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
   transition:
@@ -188,9 +187,9 @@ function markRead(item: SocialNotification) {
   background: transparent;
   color: var(--color-ink);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
   transition: border-color 0.14s ease;
@@ -279,7 +278,7 @@ function markRead(item: SocialNotification) {
 
 .np-item__text {
   color: var(--color-ink);
-  font-size: 14.5px;
+  font-size: var(--fs-16);
   line-height: 1.45;
 }
 
@@ -290,8 +289,8 @@ function markRead(item: SocialNotification) {
 .np-item__body small {
   color: var(--color-ink-mute);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -307,9 +306,9 @@ function markRead(item: SocialNotification) {
   background: var(--color-river);
   color: var(--color-on-dark);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 

@@ -67,7 +67,7 @@ const { toasts, dismiss } = useToast()
 
 .toast__text {
   flex: 1;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 500;
   line-height: 1.35;
   color: var(--color-ink);

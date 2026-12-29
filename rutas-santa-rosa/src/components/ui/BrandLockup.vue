@@ -69,16 +69,16 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 
 .brand__text strong {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: var(--fs-18);
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.012em;
 }
 
 .brand__text small {
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
   white-space: nowrap;
@@ -101,12 +101,12 @@ withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 }
 
 .brand--compact .brand__text strong {
-  font-size: 15px;
+  font-size: var(--fs-16);
   letter-spacing: 0.014em;
 }
 
 .brand--compact .brand__text small {
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.14em;
 }
 

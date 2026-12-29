@@ -30,6 +30,7 @@ import RankProgress from '@/components/social/RankProgress.vue'
 import SocialShell from '@/components/social/SocialShell.vue'
 import UserAvatar from '@/components/social/UserAvatar.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
+import { nombreTransicionPublicacion } from '@/anim/transiciones'
 import { CATEGORY_META } from '@/data/categories'
 import { PLACES } from '@/data/places'
 import { protectedAreaById } from '@/data/protected-areas'
@@ -646,12 +647,20 @@ function submitComment() {
 
         <div v-if="post.photos.length" class="gallery" :class="{ 'gallery--one': post.photos.length === 1 }">
           <figure v-for="(photo, index) in post.photos" :key="photo.id" class="gallery__item">
+            <!-- La primera foto es el destino del elemento compartido
+                 tarjeta → ficha (misma semilla/foto que en el feed). -->
             <PostArt
               :seed="photo.seed"
               :category="post.category"
               :alt="photo.alt"
               :src="photo.src"
               :quiet="post.photos.length > 1"
+              :style="
+                index === 0
+                  ? `view-transition-name: ${nombreTransicionPublicacion(post.id)}`
+                  : undefined
+              "
+              v-bind="index === 0 ? { 'data-vt-destino': '' } : {}"
             />
             <figcaption>
               <span>{{ String(index + 1).padStart(2, '0') }}</span>
@@ -1007,8 +1016,8 @@ function submitComment() {
   margin-top: -6px;
   margin-bottom: 10px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
   text-decoration: none;
@@ -1058,7 +1067,7 @@ function submitComment() {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
 }
 
@@ -1075,7 +1084,7 @@ function submitComment() {
 
 .entry__who > span {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1085,9 +1094,14 @@ function submitComment() {
   border: 1px solid var(--color-ink);
   border-radius: 999px;
   background: var(--color-ink);
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-paper);
+  transition: transform 0.16s var(--ease-out);
+}
+
+.follow:active {
+  transform: scale(0.97);
 }
 
 .follow.is-on {
@@ -1111,7 +1125,7 @@ function submitComment() {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1134,9 +1148,9 @@ function submitComment() {
 }
 
 .entry h1 {
-  font-size: clamp(32px, 5vw, 50px);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  font-size: clamp(var(--fs-28), 5vw, var(--fs-56));
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -1144,7 +1158,7 @@ function submitComment() {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
 }
 
@@ -1178,9 +1192,9 @@ function submitComment() {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink);
 }
@@ -1192,13 +1206,13 @@ function submitComment() {
 
 .report__head time {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
 
 .report__advice {
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.5;
   color: var(--color-ink-soft);
 }
@@ -1212,7 +1226,7 @@ function submitComment() {
   padding-top: 7px;
   border-top: 1px dashed color-mix(in srgb, var(--rep) 26%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1222,7 +1236,7 @@ function submitComment() {
   border: 1px solid color-mix(in srgb, var(--rep) 40%, transparent);
   border-radius: 999px;
   background: var(--color-card);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink);
 }
@@ -1263,13 +1277,18 @@ function submitComment() {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink-mute);
   text-decoration: none;
   transition:
-    background 0.16s ease,
-    color 0.16s ease;
+    background 0.16s var(--ease-out),
+    color 0.16s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+
+.act:not(:disabled):active {
+  transform: scale(0.97);
 }
 
 .act svg {
@@ -1339,9 +1358,9 @@ function submitComment() {
 .entry__edit-kicker {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-river);
 }
@@ -1358,9 +1377,9 @@ function submitComment() {
 .entry__edit-field > span,
 .entry__edit-field legend {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1380,14 +1399,14 @@ function submitComment() {
   background: var(--color-card);
   color: var(--color-ink);
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: var(--fs-16);
   line-height: 1.5;
 }
 
 @media (max-width: 899px) {
   .entry__edit-field input[type='text'],
   .entry__edit-field textarea {
-    font-size: 16px;
+    font-size: var(--fs-16);
   }
 }
 
@@ -1418,9 +1437,9 @@ function submitComment() {
   border-radius: 999px;
   background: var(--color-card);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
   cursor: pointer;
@@ -1440,7 +1459,7 @@ function submitComment() {
 
 .entry__edit-error {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--color-clay-ink);
 }
 
@@ -1465,7 +1484,7 @@ function submitComment() {
   border: 1px solid color-mix(in srgb, var(--color-amber) 40%, transparent);
   border-radius: 12px;
   background: var(--color-amber-soft);
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.5;
   color: var(--color-amber-ink);
 }
@@ -1495,9 +1514,9 @@ function submitComment() {
 .entry__report-kicker {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1520,7 +1539,7 @@ function submitComment() {
   align-items: center;
   gap: 9px;
   margin: 14px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
 }
 
@@ -1577,14 +1596,14 @@ function submitComment() {
   align-items: center;
   gap: 7px;
   padding: 8px 11px;
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.4;
   color: var(--color-ink-mute);
 }
 
 .gallery__item figcaption span {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-moss-dark);
 }
 
@@ -1597,7 +1616,7 @@ function submitComment() {
 
 .entry__body > p {
   max-width: 68ch;
-  font-size: 15px;
+  font-size: var(--fs-16);
   line-height: 1.75;
   color: var(--color-ink-soft);
   white-space: pre-line;
@@ -1630,8 +1649,8 @@ function submitComment() {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1644,7 +1663,7 @@ function submitComment() {
 .entry__stats dd {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
@@ -1653,7 +1672,7 @@ function submitComment() {
 .entry__stats-route {
   overflow: hidden;
   font-family: var(--font-sans) !important;
-  font-size: 11px !important;
+  font-size: var(--fs-11) !important;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1669,7 +1688,7 @@ function submitComment() {
 
 .entry__tags li {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-river-ink);
 }
 
@@ -1698,7 +1717,7 @@ function submitComment() {
 }
 
 .comments__head h2 {
-  font-size: 22px;
+  font-size: var(--fs-22);
   letter-spacing: -0.02em;
 }
 
@@ -1711,7 +1730,7 @@ function submitComment() {
   border-radius: 999px;
   background: var(--color-paper-2);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1755,8 +1774,8 @@ function submitComment() {
   border-radius: 999px;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
   cursor: pointer;
@@ -1785,9 +1804,9 @@ function submitComment() {
   border: 0;
   background: none;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
   cursor: pointer;
@@ -1857,7 +1876,7 @@ function submitComment() {
 }
 
 .comments__meta a {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink);
   text-decoration: none;
@@ -1869,20 +1888,20 @@ function submitComment() {
 
 .comments__meta time {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
 .comments__body {
   max-width: 62ch;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.55;
   color: var(--color-ink-soft);
 }
 
 .comments__empty {
   margin-bottom: 14px;
-  font-size: 12px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
 }
 
@@ -1904,12 +1923,12 @@ function submitComment() {
 
 .comments__field .s-textarea {
   min-height: 74px;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
 }
 
 @media (max-width: 899px) {
   .comments__field .s-textarea {
-    font-size: 16px;
+    font-size: var(--fs-16);
   }
 }
 
@@ -1945,7 +1964,7 @@ function submitComment() {
 .author__head h2 {
   overflow: hidden;
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1953,12 +1972,12 @@ function submitComment() {
 
 .author__head p {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
 .author__bio {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.55;
   color: var(--color-ink-mute);
 }
@@ -1970,12 +1989,12 @@ function submitComment() {
   padding-top: 10px;
   border-top: 1px dashed var(--color-line);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
 .author__stats strong {
-  font-size: 10px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
@@ -1997,6 +2016,25 @@ function submitComment() {
 .trail__art {
   display: block;
   height: 118px;
+  overflow: hidden;
+}
+
+.trail__art :deep(.art) {
+  transition: transform 0.25s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trail:hover .trail__art :deep(.art) {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .follow:active,
+  .act:not(:disabled):active,
+  .trail:hover .trail__art :deep(.art) {
+    transform: none;
+  }
 }
 
 .trail__body {
@@ -2007,13 +2045,13 @@ function submitComment() {
 }
 
 .trail__body strong {
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   color: var(--color-ink);
 }
 
 .trail__body small {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -2023,13 +2061,13 @@ function submitComment() {
 
 .place__name {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: var(--fs-18);
   line-height: 1.15;
 }
 
 .place__desc {
   margin-top: 5px;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.55;
   color: var(--color-ink-mute);
 }
@@ -2044,8 +2082,8 @@ function submitComment() {
 
 .place__stats dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -2053,7 +2091,7 @@ function submitComment() {
 .place__stats dd {
   margin: 2px 0 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
@@ -2092,7 +2130,7 @@ function submitComment() {
 .related__body strong {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   line-height: 1.35;
   color: var(--color-ink);
@@ -2102,7 +2140,7 @@ function submitComment() {
 
 .related__body small {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -2185,22 +2223,22 @@ function submitComment() {
 
 .park__kicker {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
 
 .park__head h2 {
   margin-top: 1px;
-  font-size: 14px;
+  font-size: var(--fs-13);
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
 }
 
 .park__text {
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.55;
   color: var(--color-ink-soft);
 }
@@ -2215,8 +2253,8 @@ function submitComment() {
   gap: 3px;
   width: fit-content;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   text-decoration: none;

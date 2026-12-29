@@ -93,9 +93,8 @@ function decide(decision: 'avalado' | 'rechazado') {
 <template>
   <SocialShell>
     <header class="s-page-head">
-      <p class="s-kicker">Aval de guía · {{ area.name.replace('Parque Nacional Natural ', 'PNN ') }}</p>
       <div class="s-page-head__row">
-        <h1>Guiar aquí <em>se autoriza.</em></h1>
+        <h1>Guiar aquí se autoriza.</h1>
         <span class="s-stamp">Solicitud<br />de aval<br />NATIVE</span>
       </div>
       <p class="s-page-head__lede">
@@ -563,23 +562,23 @@ function decide(decision: 'avalado' | 'rechazado') {
 
 .gate__kicker {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .gate__body h2 {
   margin-top: 1px;
-  font-size: clamp(20px, 2.4vw, 25px);
+  font-size: clamp(var(--fs-22), 2.4vw, var(--fs-28));
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 
 .gate__body > p {
   max-width: 74ch;
   margin-top: 5px;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
@@ -595,15 +594,15 @@ function decide(decision: 'avalado' | 'rechazado') {
 
 .gate__facts dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.07em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .gate__facts dd {
   margin: 1px 0 0;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink);
 }
@@ -621,7 +620,7 @@ function decide(decision: 'avalado' | 'rechazado') {
   border-radius: 999px;
   background: var(--color-card);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-amber-ink);
 }
 
@@ -653,16 +652,16 @@ function decide(decision: 'avalado' | 'rechazado') {
 .aval-form__title {
   padding: 0;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
 
 .aval-form__lede {
   margin-top: -4px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.55;
   color: var(--color-ink-mute);
 }
@@ -728,12 +727,12 @@ function decide(decision: 'avalado' | 'rechazado') {
 }
 
 .kind__option strong {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
 .kind__option small {
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.4;
   color: var(--color-ink-mute);
 }
@@ -763,12 +762,12 @@ function decide(decision: 'avalado' | 'rechazado') {
 }
 
 .ruia strong {
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
 .ruia small {
-  font-size: 10px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -844,7 +843,7 @@ function decide(decision: 'avalado' | 'rechazado') {
   flex-wrap: wrap;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
@@ -853,15 +852,15 @@ function decide(decision: 'avalado' | 'rechazado') {
   border-radius: 999px;
   background: var(--color-moss-soft);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-style: normal;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
 
 .doc__body small {
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.4;
   color: var(--color-ink-mute);
 }
@@ -882,7 +881,7 @@ function decide(decision: 'avalado' | 'rechazado') {
 
 .aval-form__count strong {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: var(--fs-22);
   font-weight: 600;
   line-height: 1;
   color: var(--color-moss-dark);
@@ -891,7 +890,7 @@ function decide(decision: 'avalado' | 'rechazado') {
 
 .aval-form__count span {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -902,7 +901,7 @@ function decide(decision: 'avalado' | 'rechazado') {
   padding: 9px 11px;
   border-radius: 9px;
   background: var(--color-amber-soft);
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-amber-ink);
 }
@@ -949,7 +948,7 @@ function decide(decision: 'avalado' | 'rechazado') {
 }
 
 .review__text {
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.55;
   color: var(--color-ink-soft);
 }
@@ -970,7 +969,7 @@ function decide(decision: 'avalado' | 'rechazado') {
   align-items: flex-start;
   gap: 5px;
   margin-top: 9px;
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -989,14 +988,14 @@ function decide(decision: 'avalado' | 'rechazado') {
 }
 
 .req h3 {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 700;
   color: var(--color-ink);
 }
 
 .req p {
   margin-top: 2px;
-  font-size: 10px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1006,7 +1005,7 @@ function decide(decision: 'avalado' | 'rechazado') {
   gap: 4px;
   margin: 6px 0 0;
   padding-left: 15px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-soft);
 }
@@ -1015,7 +1014,7 @@ function decide(decision: 'avalado' | 'rechazado') {
   margin-top: 11px;
   padding-top: 9px;
   border-top: 1px dashed var(--color-line);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -1039,13 +1038,13 @@ function decide(decision: 'avalado' | 'rechazado') {
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
 .dates strong {
   max-width: 62%;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   text-align: right;
   color: var(--color-ink);

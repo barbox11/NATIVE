@@ -82,7 +82,7 @@ function isCurrent(section: string) {
   padding: 6px max(10px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));
   border-top: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
   background: color-mix(in srgb, var(--color-card) 94%, transparent);
-  backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.1);
   box-shadow: 0 -14px 34px -26px rgba(35, 35, 35, 0.6);
 }
 
@@ -92,7 +92,7 @@ function isCurrent(section: string) {
   align-items: center;
   gap: 3px;
   padding: 6px 2px 5px;
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--color-ink-mute);
@@ -144,7 +144,7 @@ function isCurrent(section: string) {
 }
 
 .snav__publish-label {
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
 }
 
@@ -161,7 +161,7 @@ function isCurrent(section: string) {
   border-radius: 999px;
   background: var(--color-ink-soft);
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-paper);
 }

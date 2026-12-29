@@ -37,7 +37,7 @@ const label = computed(() => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-moss-soft) 58%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
   letter-spacing: 0.04em;
   line-height: 1.4;

@@ -103,9 +103,8 @@ const notice = ref('')
 
     <template v-else>
       <header class="s-page-head">
-        <p class="s-kicker">Moderación · Comunidad NATIVE</p>
-        <div class="s-page-head__row">
-          <h1>Cuidar es <em>también decir basta.</em></h1>
+          <div class="s-page-head__row">
+          <h1>Cuidar es también decir basta.</h1>
           <span class="s-stamp">Denuncias<br />decisiones<br />registro</span>
         </div>
         <p class="s-page-head__lede">
@@ -289,7 +288,7 @@ const notice = ref('')
   border: 0;
   border-radius: 999px;
   background: transparent;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink-mute);
   cursor: pointer;
@@ -307,13 +306,13 @@ const notice = ref('')
 .md-tabs button span {
   display: grid;
   place-items: center;
-  min-width: 18px;
-  height: 16px;
+  min-width: 20px;
+  height: 20px;
   padding: 0 5px;
   border-radius: 999px;
   background: var(--color-paper-3);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-soft);
 }
 
@@ -322,8 +321,8 @@ const notice = ref('')
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.07em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
@@ -340,8 +339,8 @@ const notice = ref('')
   border-radius: 12px;
   background: color-mix(in srgb, var(--color-river) 8%, var(--color-card));
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
 }
@@ -400,8 +399,8 @@ const notice = ref('')
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -436,7 +435,7 @@ const notice = ref('')
   gap: 4px;
   align-self: flex-start;
   max-width: 100%;
-  font-size: 15px;
+  font-size: var(--fs-16);
   font-weight: 600;
   color: var(--color-ink);
   text-decoration: none;
@@ -455,14 +454,14 @@ const notice = ref('')
 
 .md-item__reason {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.5;
   color: var(--color-ink-soft);
 }
 
 .md-item__meta {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.04em;
   color: var(--color-ink-mute);
 }
@@ -506,15 +505,15 @@ const notice = ref('')
 }
 
 .md-history__head h2 {
-  font-size: 20px;
+  font-size: var(--fs-22);
   letter-spacing: -0.02em;
   color: var(--color-ink);
 }
 
 .md-history__head span {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -524,7 +523,7 @@ const notice = ref('')
   padding: 14px 16px;
   border: 1px dashed var(--color-line-strong);
   border-radius: 14px;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.55;
   color: var(--color-ink-mute);
 }
@@ -551,7 +550,7 @@ const notice = ref('')
 
 .md-history__time {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.04em;
   color: var(--color-ink-mute);
 }
@@ -562,7 +561,7 @@ const notice = ref('')
 
 .md-history__event {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.5;
   color: var(--color-ink-soft);
 }
@@ -579,7 +578,7 @@ const notice = ref('')
 
 .md-history__reason {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-13);
   line-height: 1.45;
   color: var(--color-ink-mute);
 }

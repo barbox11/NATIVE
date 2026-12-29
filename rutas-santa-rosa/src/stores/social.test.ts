@@ -1,9 +1,57 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { CURRENT_USER_ID } from '@/data/social'
-import type { Post } from '@/types/social'
+import type { Post, SocialUser } from '@/types/social'
+
+/* Fuente remota fingida (paso 3b): por defecto se delega en la real con
+   `disponible: false` (local, sin red) para no cambiar el resto de la
+   suite; el describe de sesión la activa para contar reintentos. Las
+   escrituras (3c) se fingen igual: sin esto, con `.env.local` presente los
+   tests con sesión intentarían POST reales contra Supabase. */
+const estadoApiMock = vi.hoisted(() => ({
+  disponible: false,
+  listarRemota: vi.fn(
+    async (): Promise<{
+      entradas: Post[]
+      autores: SocialUser[]
+      origen: 'remoto' | 'local'
+    }> => ({ entradas: [], autores: [], origen: 'local' }),
+  ),
+  crearEntrada: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
+  marcarUtil: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
+  crearComentario: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
+  seguir: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
+}))
+
+vi.mock('@/lib/api', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/api')>()
+  return {
+    ...real,
+    crearFuenteEntradas: vi.fn((opciones: Parameters<typeof real.crearFuenteEntradas>[0]) =>
+      estadoApiMock.disponible
+        ? { listar: estadoApiMock.listarRemota }
+        : real.crearFuenteEntradas({ ...opciones, disponible: false }),
+    ),
+    crearFuenteEscrituras: vi.fn(
+      (opciones: Parameters<typeof real.crearFuenteEscrituras>[0]) =>
+        estadoApiMock.disponible
+          ? {
+              entradas: {
+                crear: estadoApiMock.crearEntrada,
+                marcarUtil: estadoApiMock.marcarUtil,
+              },
+              comentarios: { crear: estadoApiMock.crearComentario },
+              seguimientos: { seguir: estadoApiMock.seguir },
+            }
+          : real.crearFuenteEscrituras({ ...opciones, disponible: false }),
+    ),
+  }
+})
+
 import { useSocialStore } from './social'
+import { useSesionStore } from './sesion'
+import { fusionarFeed } from '@/lib/api'
 
 function freshStore() {
   setActivePinia(createPinia())
@@ -43,6 +91,12 @@ function makePost(overrides: Partial<Post> & Pick<Post, 'id' | 'authorId'>): Pos
 
 beforeEach(() => {
   window.localStorage.clear()
+  /* Escrituras remotas (3c): por defecto fallan en silencio, como el local. */
+  estadoApiMock.disponible = false
+  estadoApiMock.crearEntrada.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.marcarUtil.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.crearComentario.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.seguir.mockReset().mockResolvedValue({ ok: false })
 })
 
 describe('feedPosts · visibilidad', () => {
@@ -550,3 +604,381 @@ describe('persistencia · entradas semilla borradas', () => {
     expect(social.postById('p09')).toBeTruthy()
   })
 })
+
+/* ---------------- Paso 3b: sesión real ↔ identidad social ----------------
+   La sesión se simula sobre la tienda `sesion` (mismos refs que llena
+   `onAuthStateChange` en `sesion.ts`); el feed remoto va mockeado vía
+   `@/lib/api`. `perfiles.id` ES `auth.uid()` (migración 0002:34). */
+describe('sesión real (3b) · identidad', () => {
+  const UUID_ANA = '11111111-1111-4111-8111-111111111111'
+
+  function entrarComoAna(sesion: ReturnType<typeof useSesionStore>) {
+    sesion.usuario = { id: UUID_ANA, email: 'ana@correo.com', user_metadata: {} } as never
+    sesion.perfil = {
+      id: UUID_ANA,
+      apodo: 'ana',
+      nombre: 'Ana Exploradora',
+      biografia: 'Camino con niebla.',
+      avatar_url: null,
+      huellas: 10,
+      huellas_mes: 3,
+      en_bienvenida: false,
+      demo: false,
+    }
+  }
+
+  function salirDeSesion(sesion: ReturnType<typeof useSesionStore>) {
+    sesion.usuario = null
+    sesion.perfil = null
+  }
+
+  afterEach(() => {
+    estadoApiMock.disponible = false
+    estadoApiMock.listarRemota.mockClear()
+    estadoApiMock.listarRemota.mockImplementation(async () => ({
+      entradas: [],
+      autores: [],
+      origen: 'local',
+    }))
+  })
+
+  it('sin sesión manda el demo local: miId y autoría son «me»', () => {
+    const social = freshStore()
+    const sesion = useSesionStore()
+
+    expect(sesion.idReal).toBeNull()
+    expect(social.miId).toBe(CURRENT_USER_ID)
+    expect(social.me.id).toBe(CURRENT_USER_ID)
+
+    const resultado = social.addPost({
+      type: 'nota',
+      title: 'Nota sin sesión',
+      body: 'Cuerpo suficiente para publicar sin cuenta.',
+      photos: [],
+      visibility: 'publico',
+    })
+
+    expect(resultado.post.authorId).toBe(CURRENT_USER_ID)
+    expect(social.myPosts.map((post) => post.id)).toContain(resultado.post.id)
+  })
+
+  it('con sesión el «yo» es el id real: me, autoría y checks propios lo usan', () => {
+    const social = freshStore()
+    const sesion = useSesionStore()
+    const usuariosAntes = social.state.users.length
+
+    entrarComoAna(sesion)
+
+    expect(sesion.idReal).toBe(UUID_ANA)
+    expect(social.miId).toBe(UUID_ANA)
+    expect(social.me.id).toBe(UUID_ANA)
+    expect(social.me.handle).toBe('ana')
+    expect(social.me.name).toBe('Ana Exploradora')
+    /* Ana no existía en local: se crea una sola vez, sin tocar al demo. */
+    expect(social.state.users).toHaveLength(usuariosAntes + 1)
+    expect(social.state.users.filter((user) => user.id === UUID_ANA)).toHaveLength(1)
+
+    const resultado = social.addPost({
+      type: 'nota',
+      title: 'Nota con sesión',
+      body: 'Cuerpo suficiente para publicar con cuenta real.',
+      photos: [],
+      visibility: 'publico',
+    })
+    expect(resultado.post.authorId).toBe(UUID_ANA)
+    expect(social.myPosts.map((post) => post.id)).toContain(resultado.post.id)
+
+    /* Checks de identidad propia con el id real… */
+    expect(social.toggleUseful(resultado.post.id).active).toBe(false)
+    social.toggleSave(resultado.post.id)
+    expect(social.savedPosts.map((post) => post.id)).toContain(resultado.post.id)
+    expect(
+      social.updatePost(resultado.post.id, {
+        title: 'Nota con sesión editada',
+        body: 'Cuerpo suficiente para editar la nota.',
+        tags: '',
+        visibility: 'publico',
+      }).ok,
+    ).toBe(true)
+
+    /* …y un comentario mío se puede editar como tal. */
+    const ajena = social.state.posts.find((post) => post.authorId !== UUID_ANA)
+    if (!ajena) throw new Error('No hay entradas ajenas')
+    social.addComment(ajena.id, 'Comentario con sesión')
+    const comentario = ajena.comments.at(-1)
+    expect(comentario?.authorId).toBe(UUID_ANA)
+    expect(social.updateComment(ajena.id, comentario?.id ?? '', 'Comentario editado')).toBe(true)
+  })
+
+  it('con solo el usuario de Auth (perfil aún en camino) ya manda el id real', () => {
+    const social = freshStore()
+    const sesion = useSesionStore()
+
+    sesion.usuario = {
+      id: UUID_ANA,
+      email: 'ana@correo.com',
+      user_metadata: { full_name: 'Ana Exploradora' },
+    } as never
+
+    expect(social.miId).toBe(UUID_ANA)
+    expect(social.me.id).toBe(UUID_ANA)
+    expect(social.me.handle).toBe('ana')
+  })
+
+  it('perfil en sesión con el mismo @apodo que el demo: no duplica y remapea «me» al id real', () => {
+    const social = freshStore()
+    const sesion = useSesionStore()
+    const usuariosAntes = social.state.users.length
+    const miaAntes = social.state.posts.find((post) => post.authorId === CURRENT_USER_ID)
+    if (!miaAntes) throw new Error('No hay entradas propias sembradas')
+    const idMiaAntes = miaAntes.id
+
+    sesion.usuario = { id: UUID_ANA, email: 'explorador@correo.com', user_metadata: {} } as never
+    sesion.perfil = {
+      id: UUID_ANA,
+      apodo: social.userByHandle('explorador')?.handle ?? 'explorador',
+      nombre: 'Explorador NATIVE',
+      biografia: '',
+      avatar_url: null,
+      huellas: 860,
+      huellas_mes: 145,
+      en_bienvenida: true,
+      demo: false,
+    }
+
+    expect(social.state.users).toHaveLength(usuariosAntes)
+    expect(social.miId).toBe(UUID_ANA)
+    expect(social.me.id).toBe(UUID_ANA)
+    expect(social.me.handle).toBe('explorador')
+    /* Las entradas demo de «me» quedan remapeadas al id real. */
+    expect(social.postById(idMiaAntes)?.authorId).toBe(UUID_ANA)
+    expect(social.myPosts.map((post) => post.id)).toContain(idMiaAntes)
+
+    /* Al salir en la misma sesión, el demo se restaura tal cual. */
+    salirDeSesion(sesion)
+    expect(social.miId).toBe(CURRENT_USER_ID)
+    expect(social.me.id).toBe(CURRENT_USER_ID)
+    expect(social.state.users).toHaveLength(usuariosAntes)
+    expect(social.postById(idMiaAntes)?.authorId).toBe(CURRENT_USER_ID)
+  })
+
+  it('salir vuelve al demo «me» y reentrar no duplica al usuario real', () => {
+    const social = freshStore()
+    const sesion = useSesionStore()
+
+    entrarComoAna(sesion)
+    expect(social.me.id).toBe(UUID_ANA)
+
+    salirDeSesion(sesion)
+    expect(sesion.idReal).toBeNull()
+    expect(social.miId).toBe(CURRENT_USER_ID)
+    expect(social.me.id).toBe(CURRENT_USER_ID)
+
+    entrarComoAna(sesion)
+    expect(social.state.users.filter((user) => user.id === UUID_ANA)).toHaveLength(1)
+    expect(social.state.users.filter((user) => user.handle === 'ana')).toHaveLength(1)
+    expect(social.me.id).toBe(UUID_ANA)
+  })
+
+  it('cambiar de sesión reintenta el feed remoto; la fusión no duplica', async () => {
+    const autoraRemota: SocialUser = {
+      id: UUID_ANA,
+      name: 'Ana Exploradora',
+      handle: 'ana',
+      bio: 'Camino con niebla.',
+      huellas: 10,
+      monthlyHuellas: 3,
+      avatarColor: '#078080',
+      joinedAt: '2026-01-01T00:00:00.000Z',
+      location: 'Santa Rosa de Cabal',
+      followers: 0,
+      stats: { outings: 0, distanceKm: 0, elevationGainM: 0 },
+    }
+    const entradaRemota = makePost({ id: 'p-remoto-3b', authorId: UUID_ANA })
+
+    estadoApiMock.disponible = true
+    estadoApiMock.listarRemota.mockImplementation(async () => ({
+      entradas: [entradaRemota],
+      autores: [autoraRemota],
+      origen: 'remoto',
+    }))
+
+    const social = freshStore()
+    const sesion = useSesionStore()
+
+    /* La lectura inicial fusiona la entrada remota una sola vez. */
+    await vi.waitFor(() => expect(estadoApiMock.listarRemota).toHaveBeenCalledTimes(1))
+    await vi.waitFor(() =>
+      expect(social.state.posts.filter((post) => post.id === 'p-remoto-3b')).toHaveLength(1),
+    )
+
+    /* Entrar: se reintenta el feed con la identidad nueva… */
+    entrarComoAna(sesion)
+    await vi.waitFor(() => expect(estadoApiMock.listarRemota).toHaveBeenCalledTimes(2))
+
+    /* …y salir también; en ambos casos sin duplicar entrada ni usuaria. */
+    salirDeSesion(sesion)
+    await vi.waitFor(() => expect(estadoApiMock.listarRemota).toHaveBeenCalledTimes(3))
+
+    expect(social.state.posts.filter((post) => post.id === 'p-remoto-3b')).toHaveLength(1)
+    expect(social.state.users.filter((user) => user.id === UUID_ANA)).toHaveLength(1)
+    expect(social.state.users.filter((user) => user.handle === 'ana')).toHaveLength(1)
+  })
+})
+
+/* ---------------- Paso 3c: escrituras remotas en segundo plano ----------------
+   El estado local manda: la escritura remota solo se intenta con sesión real,
+   nunca bloquea y su fallo no borra el cambio del usuario. La fuente va
+   fingida vía `@/lib/api` (arriba): sin esto, con `.env.local` los tests
+   intentarían POST reales. */
+describe('escrituras remotas (3c)', () => {
+  const UUID_ANA = '11111111-1111-4111-8111-111111111111'
+
+  function entrarComoAna(sesion: ReturnType<typeof useSesionStore>) {
+    sesion.usuario = { id: UUID_ANA, email: 'ana@correo.com', user_metadata: {} } as never
+    sesion.perfil = {
+      id: UUID_ANA,
+      apodo: 'ana',
+      nombre: 'Ana Exploradora',
+      biografia: '',
+      avatar_url: null,
+      huellas: 10,
+      huellas_mes: 3,
+      en_bienvenida: false,
+      demo: false,
+    }
+  }
+
+  function publicar(social: ReturnType<typeof useSocialStore>) {
+    return social.addPost({
+      type: 'nota',
+      title: 'Nota de prueba 3c',
+      body: 'Cuerpo suficiente para una escritura remota de prueba.',
+      photos: [],
+      visibility: 'publico',
+    }).post
+  }
+
+  it('sin sesión no se intenta ninguna escritura remota', () => {
+    estadoApiMock.disponible = true
+    const social = freshStore()
+
+    publicar(social)
+    const ajena = social.state.posts.find((post) => post.authorId !== CURRENT_USER_ID)
+    if (!ajena) throw new Error('No hay entradas ajenas sembradas')
+    social.addComment(ajena.id, 'Comentario sin sesión')
+    social.toggleUseful(ajena.id)
+    social.toggleFollow(ajena.authorId)
+
+    expect(estadoApiMock.crearEntrada).not.toHaveBeenCalled()
+    expect(estadoApiMock.crearComentario).not.toHaveBeenCalled()
+    expect(estadoApiMock.marcarUtil).not.toHaveBeenCalled()
+    expect(estadoApiMock.seguir).not.toHaveBeenCalled()
+  })
+
+  it('con sesión, las cuatro acciones escriben en remoto con el id real', () => {
+    estadoApiMock.disponible = true
+    const social = freshStore()
+    const sesion = useSesionStore()
+    entrarComoAna(sesion)
+
+    const mia = publicar(social)
+    expect(estadoApiMock.crearEntrada).toHaveBeenCalledWith(mia, { usuarioId: UUID_ANA })
+
+    const ajena = social.state.posts.find(
+      (post) => post.authorId !== UUID_ANA && post.authorId !== CURRENT_USER_ID,
+    )
+    if (!ajena) throw new Error('No hay entradas ajenas sembradas')
+
+    social.addComment(ajena.id, 'Comentario con sesión')
+    const comentario = ajena.comments.at(-1)
+    expect(estadoApiMock.crearComentario).toHaveBeenCalledWith(ajena.id, comentario, {
+      usuarioId: UUID_ANA,
+    })
+
+    social.toggleUseful(ajena.id)
+    expect(estadoApiMock.marcarUtil).toHaveBeenCalledWith(ajena.id, true, {
+      usuarioId: UUID_ANA,
+    })
+    social.toggleUseful(ajena.id)
+    expect(estadoApiMock.marcarUtil).toHaveBeenLastCalledWith(ajena.id, false, {
+      usuarioId: UUID_ANA,
+    })
+
+    const otro = strangerId(social.state.following)
+    social.toggleFollow(otro)
+    expect(estadoApiMock.seguir).toHaveBeenCalledWith(otro, true, { usuarioId: UUID_ANA })
+    social.toggleFollow(otro)
+    expect(estadoApiMock.seguir).toHaveBeenLastCalledWith(otro, false, {
+      usuarioId: UUID_ANA,
+    })
+  })
+
+  it('si la escritura remota falla, el cambio local sobrevive en silencio', async () => {
+    estadoApiMock.disponible = true
+    estadoApiMock.crearEntrada.mockResolvedValueOnce({ ok: false })
+    const social = freshStore()
+    const sesion = useSesionStore()
+    entrarComoAna(sesion)
+
+    const mia = publicar(social)
+    await vi.waitFor(() => expect(estadoApiMock.crearEntrada).toHaveBeenCalled())
+
+    expect(social.postById(mia.id)).toEqual(mia)
+    expect(social.myPosts.map((post) => post.id)).toContain(mia.id)
+  })
+
+  it('reconcilia el id remoto de la entrada y no duplica al releer el feed', async () => {
+    estadoApiMock.disponible = true
+    estadoApiMock.crearEntrada.mockResolvedValueOnce({ ok: true, id: 'p-remoto-3c' })
+    const social = freshStore()
+    const sesion = useSesionStore()
+    entrarComoAna(sesion)
+
+    const mia = publicar(social)
+    const idLocal = mia.id
+    await vi.waitFor(() => expect(social.postById('p-remoto-3c')).toBeTruthy())
+
+    expect(social.postById(idLocal)).toBeUndefined()
+
+    /* Releer el feed remoto con el id ya reconciliado no crea otra entrada. */
+    const fusion = fusionarFeed(
+      { posts: social.state.posts, usuarios: social.state.users },
+      {
+        entradas: [makePost({ id: 'p-remoto-3c', authorId: UUID_ANA })],
+        autores: [],
+        origen: 'remoto',
+      },
+    )
+    expect(fusion.posts.filter((post) => post.id === 'p-remoto-3c')).toHaveLength(1)
+  })
+
+  it('reconcilia el id remoto del comentario y remapea sus respuestas', async () => {
+    estadoApiMock.disponible = true
+    estadoApiMock.crearComentario
+      .mockResolvedValueOnce({ ok: true, id: 'c-remoto-3c' })
+      .mockResolvedValueOnce({ ok: false })
+    const social = freshStore()
+    const sesion = useSesionStore()
+    entrarComoAna(sesion)
+
+    const ajena = social.state.posts.find(
+      (post) => post.authorId !== UUID_ANA && post.authorId !== CURRENT_USER_ID,
+    )
+    if (!ajena) throw new Error('No hay entradas ajenas sembradas')
+
+    social.addComment(ajena.id, 'Comentario raíz')
+    const raiz = ajena.comments.at(-1)
+    if (!raiz) throw new Error('El comentario raíz no se creó')
+    social.addComment(ajena.id, 'Respuesta al comentario', raiz.id)
+    const respuesta = ajena.comments.at(-1)
+    if (!respuesta) throw new Error('La respuesta no se creó')
+    expect(respuesta.parentId).toBe(raiz.id)
+
+    await vi.waitFor(() =>
+      expect(ajena.comments.some((item) => item.id === 'c-remoto-3c')).toBe(true),
+    )
+    expect(respuesta.parentId).toBe('c-remoto-3c')
+  })
+})
+

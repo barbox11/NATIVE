@@ -31,7 +31,10 @@ function cambiarModo() {
 
 function enviar() {
   if (!acepta.value) {
-    sesion.error = 'Necesitamos tu autorización para crear la cuenta (Ley 1581).'
+    sesion.error =
+      modo.value === 'crear'
+        ? 'Para crear la cuenta necesitamos tu autorización (Ley 1581).'
+        : 'Para entrar necesitamos tu autorización (Ley 1581).'
     return
   }
   void (modo.value === 'crear' ? sesion.crearCuenta() : sesion.entrarConClave())
@@ -39,7 +42,10 @@ function enviar() {
 
 function conGoogle() {
   if (!acepta.value) {
-    sesion.error = 'Necesitamos tu autorización para crear la cuenta (Ley 1581).'
+    sesion.error =
+      modo.value === 'crear'
+        ? 'Para crear la cuenta necesitamos tu autorización (Ley 1581).'
+        : 'Para entrar necesitamos tu autorización (Ley 1581).'
     return
   }
   void sesion.entrarConGoogle()
@@ -58,10 +64,10 @@ function irAlPerfil() {
 
 <template>
   <SocialShell>
+    <div class="acceso-col">
     <header class="s-page-head">
-      <p class="s-kicker">Cuenta · NATIVE</p>
       <div class="s-page-head__row">
-        <h1>Entra <em>a la casa.</em></h1>
+        <h1>Entra a la casa.</h1>
         <span class="s-stamp">Con contraseña<br />tus datos<br />Ley 1581</span>
       </div>
       <p class="s-page-head__lede">
@@ -151,7 +157,16 @@ function irAlPerfil() {
           </div>
 
           <div class="s-field">
-            <label for="ac-clave">{{ modo === 'crear' ? 'Contraseña' : 'Tu contraseña' }}</label>
+            <div class="ac-clave-row">
+              <label for="ac-clave">{{ modo === 'crear' ? 'Contraseña' : 'Tu contraseña' }}</label>
+              <a
+                class="s-hint ac-olvidada"
+                href="mailto:bcandamil5@gmail.com?subject=Recuperar%20contrase%C3%B1a%20%C2%B7%20NATIVE"
+                target="_blank"
+                rel="noopener"
+                >¿Olvidaste tu contraseña?</a
+              >
+            </div>
             <div class="ac-input">
               <Lock aria-hidden="true" />
               <input
@@ -194,7 +209,7 @@ function irAlPerfil() {
           <button
             type="submit"
             class="btn btn--primary ac-submit"
-            :disabled="!acepta || sesion.estadoClave !== 'reposo'"
+            :disabled="sesion.estadoClave !== 'reposo'"
           >
             {{
               sesion.estadoClave !== 'reposo'
@@ -222,7 +237,7 @@ function irAlPerfil() {
         <button
           type="button"
           class="ac-google"
-          :disabled="!acepta || !sesion.disponible"
+          :disabled="!sesion.disponible"
           @click="conGoogle"
         >
           <span class="ac-google__g" aria-hidden="true">G</span>
@@ -236,17 +251,23 @@ function irAlPerfil() {
         <span><LogOut aria-hidden="true" /> Cierra la sesión cuando termines</span>
       </p>
     </template>
+    </div>
   </SocialShell>
 </template>
 
 <style scoped>
+.acceso-col {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
 .ac-panel {
   padding: clamp(20px, 3vw, 30px);
   border: 1px solid var(--color-line);
   border-radius: 20px;
   background: var(--color-card);
   box-shadow: 0 14px 40px -30px rgb(0 0 0 / 0.35);
-  max-width: 620px;
+  max-width: 100%;
 }
 
 .ac-panel--quiet {
@@ -256,15 +277,15 @@ function irAlPerfil() {
 .ac-cargando {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .ac-panel h2 {
   margin: 0 0 8px;
-  font-size: clamp(22px, 3vw, 28px);
+  font-size: clamp(var(--fs-22), 3vw, var(--fs-28));
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -272,7 +293,7 @@ function irAlPerfil() {
 .ac-lede {
   margin: 0 0 18px;
   max-width: 60ch;
-  font-size: 15px;
+  font-size: var(--fs-16);
   line-height: 1.6;
   color: var(--color-ink-mute);
 }
@@ -313,7 +334,7 @@ function irAlPerfil() {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 14px;
+  font-size: var(--fs-13);
   color: var(--color-ink);
 }
 
@@ -335,8 +356,8 @@ function irAlPerfil() {
   border: 1px solid var(--color-line-strong);
   border-radius: 14px;
   background: var(--color-card);
-  font-family: var(--font-body);
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-16);
   font-weight: 600;
   color: var(--color-ink);
   cursor: pointer;
@@ -364,7 +385,7 @@ function irAlPerfil() {
   border: 1px solid var(--color-line);
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 700;
   color: var(--color-ink-mute);
 }
@@ -387,8 +408,8 @@ function irAlPerfil() {
 
 .ac-sep span {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -431,8 +452,8 @@ function irAlPerfil() {
   border-radius: 8px;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
   cursor: pointer;
@@ -443,17 +464,36 @@ function irAlPerfil() {
   background: color-mix(in srgb, var(--color-moss-soft) 40%, transparent);
 }
 
-.ac-input .s-field,
-.s-field .s-hint {
-  margin-top: 6px;
+.ac-clave-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
 }
 
-.ac-code {
+/* Replica `.s-field > label` (social.css) al dejar de ser hijo directo. */
+.ac-clave-row label {
   font-family: var(--font-mono);
-  font-size: 22px;
-  letter-spacing: 0.42em;
-  text-align: center;
-  padding-left: 0.42em;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.ac-clave-row .ac-olvidada {
+  margin-top: 0;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.ac-olvidada:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.s-field .s-hint {
+  margin-top: 6px;
 }
 
 .ac-submit {
@@ -470,17 +510,6 @@ function irAlPerfil() {
   align-self: center;
 }
 
-.ac-enviado {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--color-ink-mute);
-}
-
-.ac-enviado strong {
-  color: var(--color-ink);
-}
-
 .ac-check {
   display: flex;
   align-items: flex-start;
@@ -488,7 +517,7 @@ function irAlPerfil() {
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--color-line);
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.55;
   color: var(--color-ink-mute);
   cursor: pointer;
@@ -525,13 +554,14 @@ function irAlPerfil() {
 }
 
 .ac-foot {
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
   margin: 18px 0 0;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -546,6 +576,12 @@ function irAlPerfil() {
   width: 13px;
   height: 13px;
   color: var(--color-river);
+}
+
+@media (max-width: 760px) {
+  .acceso-col {
+    max-width: none;
+  }
 }
 
 @media (max-width: 560px) {

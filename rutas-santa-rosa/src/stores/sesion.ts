@@ -120,6 +120,20 @@ export const useSesionStore = defineStore('sesion', () => {
   const dentro = computed(() => usuario.value !== null)
   const correoUsuario = computed(() => usuario.value?.email ?? '')
 
+  /**
+   * Id real del usuario en sesión (paso 3b).
+   *
+   * `perfiles.id` ES `auth.uid()`, sin columna intermedia: así lo fijan
+   * `0002_esquema_espanol.sql:34` (`id uuid primary key references
+   * auth.users (id)`), la política `entradas_alta_propia`
+   * (`autor_id = auth.uid()`, línea 295-296) y el disparador de
+   * `0003_perfil_al_registrar.sql:59-60`, que inserta el perfil con
+   * `new.id` (el id de `auth.users`). Por eso el id del perfil sincronizado
+   * y el id del usuario de Auth son el mismo valor; se prefiere el del
+   * perfil cuando ya llegó y se cae al de Auth mientras tanto.
+   */
+  const idReal = computed<string | null>(() => perfil.value?.id ?? usuario.value?.id ?? null)
+
   /** Contraseña mínima aceptada. */
   const CLAVE_MINIMA = 8
 
@@ -212,6 +226,11 @@ export const useSesionStore = defineStore('sesion', () => {
     clave.value = ''
   }
 
+  /* Suscripción viva a `onAuthStateChange`: arranca en `iniciar()` y se
+     libera en `detener()`. Guardar la referencia evita doble registro si
+     `iniciar()` se llama dos veces (p. ej. doble montaje en desarrollo). */
+  let suscripcionAuth: { unsubscribe: () => void } | null = null
+
   /** Arranca la escucha de sesión. Se llama una vez, desde App.vue. */
   function iniciar() {
     const cliente = obtenerCliente()
@@ -219,6 +238,7 @@ export const useSesionStore = defineStore('sesion', () => {
       cargando.value = false
       return
     }
+    if (suscripcionAuth) return
 
     void cliente.auth.getSession().then(async ({ data }) => {
       usuario.value = data.session?.user ?? null
@@ -226,7 +246,7 @@ export const useSesionStore = defineStore('sesion', () => {
       cargando.value = false
     })
 
-    cliente.auth.onAuthStateChange((_evento, session) => {
+    const { data } = cliente.auth.onAuthStateChange((_evento, session) => {
       usuario.value = session?.user ?? null
       if (usuario.value) {
         void sincronizarPerfil()
@@ -235,6 +255,17 @@ export const useSesionStore = defineStore('sesion', () => {
         consentimientoPendiente.value = false
       }
     })
+    suscripcionAuth = data.subscription
+  }
+
+  /**
+   * Deja de escuchar cambios de sesión (limpieza SPA): desuscribe el
+   * listener de Auth. Volver a llamar a `iniciar()` lo rearma. Sin
+   * suscripción activa no hace nada.
+   */
+  function detener() {
+    suscripcionAuth?.unsubscribe()
+    suscripcionAuth = null
   }
 
   /** Pide el código de 6 dígitos al correo. */
@@ -611,6 +642,8 @@ export const useSesionStore = defineStore('sesion', () => {
     perfil,
     dentro,
     correoUsuario,
+    /** Id real (`perfiles.id` = `auth.uid()`) o null sin sesión. */
+    idReal,
     consentimientoPendiente,
     error,
     correo,
@@ -620,6 +653,7 @@ export const useSesionStore = defineStore('sesion', () => {
     estadoVerificacion,
     estadoClave,
     iniciar,
+    detener,
     enviarCodigo,
     verificarCodigo,
     entrarConClave,

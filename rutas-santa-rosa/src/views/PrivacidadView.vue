@@ -14,9 +14,8 @@ const version = '1.0 · 15 de diciembre de 2026'
 <template>
   <SocialShell>
     <header class="s-page-head">
-      <p class="s-kicker">Legal · Hábeas data</p>
       <div class="s-page-head__row">
-        <h1>Política de <em>Tratamiento de Datos.</em></h1>
+        <h1>Política de Tratamiento de Datos.</h1>
         <span class="s-stamp">Ley 1581<br />de 2012<br />Colombia</span>
       </div>
       <p class="s-page-head__lede">
@@ -204,14 +203,14 @@ const version = '1.0 · 15 de diciembre de 2026'
 
 .doc section h2 {
   margin: 0 0 10px;
-  font-size: clamp(19px, 2.4vw, 23px);
+  font-size: clamp(var(--fs-18), 2.4vw, var(--fs-22));
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
 .doc p {
   margin: 0 0 12px;
-  font-size: 15px;
+  font-size: var(--fs-16);
   line-height: 1.65;
   color: var(--color-ink-soft);
 }
@@ -238,16 +237,16 @@ const version = '1.0 · 15 de diciembre de 2026'
 
 .doc-dl dt {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .doc-dl dd {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--fs-16);
   line-height: 1.5;
   color: var(--color-ink);
 }
@@ -256,7 +255,7 @@ const version = '1.0 · 15 de diciembre de 2026'
   width: 100%;
   border-collapse: collapse;
   margin: 0 0 14px;
-  font-size: 14px;
+  font-size: var(--fs-13);
 }
 
 .doc-table th,
@@ -270,9 +269,9 @@ const version = '1.0 · 15 de diciembre de 2026'
 
 .doc-table th {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -288,7 +287,7 @@ const version = '1.0 · 15 de diciembre de 2026'
 
 .doc-table td:last-child {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   text-transform: uppercase;
   color: var(--color-ink-mute);
   white-space: nowrap;
@@ -300,7 +299,7 @@ const version = '1.0 · 15 de diciembre de 2026'
   border-left: 3px solid var(--color-river);
   border-radius: 12px;
   background: color-mix(in srgb, var(--color-river) 6%, var(--color-card));
-  font-size: 14px !important;
+  font-size: var(--fs-13) !important;
 }
 
 .doc-list {
@@ -315,7 +314,7 @@ const version = '1.0 · 15 de diciembre de 2026'
 .doc-list li {
   position: relative;
   padding-left: 20px;
-  font-size: 15px;
+  font-size: var(--fs-16);
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
@@ -351,7 +350,7 @@ const version = '1.0 · 15 de diciembre de 2026'
   justify-content: center;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 700;
   color: var(--color-river);
 }
@@ -360,7 +359,7 @@ const version = '1.0 · 15 de diciembre de 2026'
   padding-top: 16px;
   border-top: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: 10.5px !important;
+  font-size: var(--fs-11) !important;
   line-height: 1.7 !important;
   letter-spacing: 0.02em;
   color: var(--color-ink-mute) !important;
@@ -372,7 +371,7 @@ const version = '1.0 · 15 de diciembre de 2026'
   }
 
   .doc-table {
-    font-size: 12.5px;
+    font-size: var(--fs-13);
   }
 
   .doc-table th,

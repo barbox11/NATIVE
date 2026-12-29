@@ -30,7 +30,7 @@ withDefaults(
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
   line-height: 1;
@@ -51,7 +51,7 @@ withDefaults(
 
 .rating__count {
   color: var(--color-ink-mute);
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 500;
 }
 </style>

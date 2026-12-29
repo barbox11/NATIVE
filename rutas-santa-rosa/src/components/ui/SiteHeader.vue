@@ -393,7 +393,7 @@ onBeforeUnmount(() => {
   position: relative;
   padding: 7px 10px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-ink-soft);
@@ -423,13 +423,13 @@ onBeforeUnmount(() => {
 .nav__count {
   display: inline-grid;
   place-items: center;
-  min-width: 17px;
-  height: 17px;
+  min-width: 20px;
+  height: 20px;
   padding: 0 4px;
   border-radius: 999px;
   background: var(--color-moss-soft);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
   line-height: 1;
   color: var(--color-moss-dark);
@@ -452,7 +452,7 @@ onBeforeUnmount(() => {
   padding: 0 13px;
   border-radius: 999px;
   background: var(--color-moss);
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-on-moss);
   text-decoration: none;
@@ -516,14 +516,14 @@ onBeforeUnmount(() => {
   right: 1px;
   display: grid;
   place-items: center;
-  min-width: 14px;
-  height: 14px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 3px;
   border: 2px solid var(--color-paper);
   border-radius: 999px;
   background: var(--color-clay);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
   line-height: 1;
   color: #fff;
@@ -569,7 +569,7 @@ onBeforeUnmount(() => {
   border-color: transparent;
   background: var(--color-moss);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 700;
   color: var(--color-on-moss);
   overflow: hidden;
@@ -605,7 +605,7 @@ onBeforeUnmount(() => {
 
 .cuenta__correo {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1.35;
   color: var(--color-ink);
@@ -615,7 +615,7 @@ onBeforeUnmount(() => {
 .cuenta__apodo {
   margin: 2px 0 0;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   letter-spacing: 0.03em;
   color: var(--color-ink-mute);
 }
@@ -629,8 +629,8 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  font-family: var(--font-body);
-  font-size: 13.5px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-ink-soft);
   text-align: left;
@@ -711,9 +711,9 @@ onBeforeUnmount(() => {
 
 .notifs__head h2 {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -725,7 +725,7 @@ onBeforeUnmount(() => {
   border: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.03em;
   color: var(--color-moss-dark);
 }
@@ -802,14 +802,14 @@ onBeforeUnmount(() => {
 }
 
 .notifs__text {
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.45;
   color: var(--color-ink-soft);
 }
 
 .notifs__item small {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -818,8 +818,8 @@ onBeforeUnmount(() => {
   padding: 9px 14px;
   border-top: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   text-decoration: none;
@@ -886,7 +886,7 @@ onBeforeUnmount(() => {
   gap: 10px;
   padding: 11px 12px;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-ink-soft);
   text-decoration: none;
@@ -912,8 +912,8 @@ onBeforeUnmount(() => {
   border-top: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
   border-radius: 0 0 10px 10px;
   background: transparent;
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-clay);
   text-align: left;
@@ -1095,7 +1095,7 @@ onBeforeUnmount(() => {
 
   .nav__link {
     padding: 6px 8px;
-    font-size: 12px;
+    font-size: var(--fs-13);
   }
 
   .site-head__actions {
@@ -1128,7 +1128,7 @@ onBeforeUnmount(() => {
 
   .nav__link {
     padding: 6px 7px;
-    font-size: 11.5px;
+    font-size: var(--fs-11);
   }
 
   .site-head__publish {
@@ -1215,7 +1215,7 @@ onBeforeUnmount(() => {
   }
 
   .site-head__inner :deep(.brand__text strong) {
-    font-size: 14px;
+    font-size: var(--fs-13);
   }
 }
 

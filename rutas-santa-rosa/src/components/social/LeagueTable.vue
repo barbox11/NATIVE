@@ -83,7 +83,7 @@ thead th {
   padding: 0 6px 8px;
   border-bottom: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -119,7 +119,7 @@ tbody tr.is-me td:last-child {
 
 .lt__pos span {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-mute);
 }
@@ -131,7 +131,7 @@ tbody tr.is-me td:last-child {
   height: 22px;
   border-radius: 999px;
   background: var(--color-paper-2);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink-soft);
 }
@@ -169,7 +169,7 @@ tbody tr:nth-child(3) .lt__medal {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1.25;
   color: var(--color-ink);
@@ -180,7 +180,7 @@ tbody tr:nth-child(3) .lt__medal {
 
 .lt__name small {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 400;
   color: var(--color-ink-mute);
 }
@@ -201,7 +201,7 @@ tbody tr:nth-child(3) .lt__medal {
 
 .lt__score strong {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
@@ -210,8 +210,8 @@ tbody tr:nth-child(3) .lt__medal {
 .lt__score small {
   display: block;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }

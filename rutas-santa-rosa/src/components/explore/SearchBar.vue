@@ -93,13 +93,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 14px;
+  font-size: var(--fs-13);
   font-weight: 500;
 }
 
 @media (max-width: 899px) {
   .search__input {
-    font-size: 16px;
+    font-size: var(--fs-16);
   }
 }
 
@@ -116,7 +116,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   flex: none;
   padding: 1px 6px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 500;
   color: var(--color-ink-mute);
   background: var(--color-paper-2);

@@ -18,7 +18,6 @@ import SocialShell from '@/components/social/SocialShell.vue'
 import UserAvatar from '@/components/social/UserAvatar.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { CATEGORY_META } from '@/data/categories'
-import { CURRENT_USER_ID } from '@/data/social'
 import { useSocialStore } from '@/stores/social'
 import { formatNumber } from '@/utils/format'
 import type { Post, SocialUser } from '@/types/social'
@@ -62,9 +61,11 @@ const tags = computed(() => {
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
 })
 
+/* El «yo» es `social.me` (id real con sesión, `'me'` sin ella): nunca
+   se lista a uno mismo entre las personas a descubrir. */
 const people = computed<SocialUser[]>(() =>
   [...social.state.users]
-    .filter((user) => user.id !== CURRENT_USER_ID)
+    .filter((user) => user.id !== social.me.id)
     .sort((a, b) => b.followers - a.followers),
 )
 
@@ -144,9 +145,8 @@ watch(activeTag, (value) => {
 <template>
   <SocialShell>
     <header class="s-page-head">
-      <p class="s-kicker">Explorar · Comunidad NATIVE</p>
       <div class="s-page-head__row">
-        <h1>Encuentra <em>el próximo camino.</em></h1>
+        <h1>Encuentra el próximo camino.</h1>
         <span class="s-stamp">Explorar<br />el<br />territorio</span>
       </div>
       <p class="s-page-head__lede">
@@ -362,13 +362,13 @@ watch(activeTag, (value) => {
   border-radius: 13px;
   background: var(--color-card);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--color-ink);
 }
 
 @media (max-width: 899px) {
   .search__input {
-    font-size: 16px;
+    font-size: var(--fs-16);
   }
 }
 
@@ -416,7 +416,7 @@ watch(activeTag, (value) => {
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-card);
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink-mute);
 }
@@ -454,7 +454,7 @@ watch(activeTag, (value) => {
   border-radius: 999px;
   background: var(--color-paper);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   letter-spacing: 0.02em;
   color: var(--color-ink-soft);
 }
@@ -558,7 +558,7 @@ watch(activeTag, (value) => {
   flex-direction: column;
   gap: 2px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: #fffffe;
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
 }
@@ -587,7 +587,7 @@ watch(activeTag, (value) => {
 .cell__foot strong {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   line-height: 1.3;
   color: #fffffe;
@@ -598,7 +598,7 @@ watch(activeTag, (value) => {
 
 .cell__foot small {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: rgba(255, 254, 254, 0.78);
 }
 
@@ -646,7 +646,7 @@ watch(activeTag, (value) => {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   color: var(--color-ink);
 }
 
@@ -658,14 +658,14 @@ watch(activeTag, (value) => {
 
 .person__id small {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
 .person__bio {
   overflow: hidden;
   max-width: 54ch;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.45;
   color: var(--color-ink-soft);
   text-overflow: ellipsis;
@@ -711,27 +711,27 @@ watch(activeTag, (value) => {
   border-radius: 999px;
   background: var(--color-paper-2);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-13);
   color: var(--color-moss-dark);
 }
 
 .tag-row__label {
   flex: 1;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-ink);
 }
 
 .tag-row__count {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
 .tag-row__go {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
@@ -752,7 +752,7 @@ watch(activeTag, (value) => {
   }
 
   .cell__foot strong {
-    font-size: 9.5px;
+    font-size: var(--fs-11);
     -webkit-line-clamp: 1;
   }
 

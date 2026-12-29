@@ -588,7 +588,7 @@ onBeforeUnmount(() => {
   box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
   backdrop-filter: blur(8px);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   letter-spacing: 0.04em;
   color: var(--color-ink-soft);
   white-space: nowrap;
@@ -630,12 +630,12 @@ onBeforeUnmount(() => {
 }
 
 .map-fallback h2 {
-  font-size: 19px;
+  font-size: var(--fs-18);
 }
 
 .map-fallback p {
   max-width: 34ch;
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
 }
 
@@ -653,7 +653,7 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--color-card) 94%, transparent);
   box-shadow: 0 18px 40px -26px rgba(35, 35, 35, 0.8);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   letter-spacing: 0.06em;
   color: var(--color-ink-soft);
   transform: translate(-50%, -50%);
@@ -681,7 +681,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-card) 96%, transparent);
   box-shadow: 0 18px 40px -26px rgba(35, 35, 35, 0.8);
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.3;
   color: var(--color-ink-soft);
   transform: translateX(-50%);
@@ -702,7 +702,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 999px;
   background: var(--color-ink);
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 700;
   color: var(--color-paper);
 }

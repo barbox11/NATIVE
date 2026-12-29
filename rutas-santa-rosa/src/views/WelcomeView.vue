@@ -98,12 +98,11 @@ function finish() {
 <template>
   <SocialShell>
     <header class="s-page-head">
-      <p class="s-kicker">Bienvenida · Comunidad NATIVE</p>
       <div class="s-page-head__row">
-        <h1>Hazte <em>de la casa.</em></h1>
+        <h1>Hazte de la casa.</h1>
         <span class="s-stamp">3 pasos<br />1 minuto<br />sin señal</span>
       </div>
-      <p class="s-page-head__lede">
+      <p class="s-page-head__lede wz-editorial">
         Tu nombre en cada salida, tu primera ruta guardada y tres misiones para arrancar.
         Todo se guarda en este dispositivo y puedes saltártelo cuando quieras.
       </p>
@@ -256,6 +255,12 @@ function finish() {
 </template>
 
 <style scoped>
+/* Línea editorial de bienvenida: frase completa en Instrument Serif. */
+.wz-editorial {
+  font-family: var(--font-accent);
+  font-style: italic;
+}
+
 .wz-steps {
   display: flex;
   flex-wrap: wrap;
@@ -275,9 +280,9 @@ function finish() {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-moss-soft) 30%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -317,7 +322,7 @@ function finish() {
 
 .wz-panel h2 {
   margin: 0 0 8px;
-  font-size: clamp(22px, 3vw, 28px);
+  font-size: clamp(var(--fs-22), 3vw, var(--fs-28));
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -325,7 +330,7 @@ function finish() {
 .wz-lede {
   margin: 0 0 20px;
   max-width: 62ch;
-  font-size: 15px;
+  font-size: var(--fs-16);
   line-height: 1.6;
   color: var(--color-ink-mute);
 }
@@ -345,7 +350,7 @@ function finish() {
 
 .wz-handle span {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
 }
 
@@ -396,22 +401,22 @@ function finish() {
 
 .wz-routes__cat {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
 }
 
 .wz-routes strong {
-  font-size: 15px;
+  font-size: var(--fs-16);
   font-weight: 600;
   color: var(--color-ink);
 }
 
 .wz-routes small {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -458,7 +463,7 @@ function finish() {
   border-radius: 999px;
   background: var(--color-card);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 700;
   color: var(--color-ink-mute);
 }
@@ -483,7 +488,7 @@ function finish() {
 }
 
 .wz-missions__text strong {
-  font-size: 14.5px;
+  font-size: var(--fs-16);
   font-weight: 600;
   color: var(--color-ink);
 }
@@ -493,7 +498,7 @@ function finish() {
 }
 
 .wz-missions__text small {
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
 }
 
@@ -514,9 +519,9 @@ function finish() {
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink);
 }
@@ -529,7 +534,7 @@ function finish() {
 
 .wz-notice p:last-child {
   margin-top: 6px;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.55;
   color: var(--color-ink-mute);
 }
@@ -537,9 +542,9 @@ function finish() {
 .wz-missions__done {
   flex: none;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-river);
 }
@@ -550,8 +555,8 @@ function finish() {
   gap: 8px 18px;
   margin: 18px 0 0;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }

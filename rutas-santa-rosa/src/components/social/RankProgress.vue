@@ -85,8 +85,8 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
 
 .rp__next {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.07em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--rp-mute);
 }
@@ -100,22 +100,22 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
 
 .rp__value strong {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--fs-28);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   color: var(--rp-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .rp__value span {
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--rp-mute);
 }
 
 .rp__ceiling {
   font-family: var(--font-mono);
-  font-size: 10px !important;
+  font-size: var(--fs-11) !important;
   font-weight: 500 !important;
 }
 
@@ -168,7 +168,7 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--rp-mute);
 }
 
@@ -180,8 +180,8 @@ const width = computed(() => `${Math.max(2, progress.value.percent).toFixed(1)}%
 .rp__link {
   flex: none;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   text-decoration: none;

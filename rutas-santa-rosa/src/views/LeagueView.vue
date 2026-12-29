@@ -53,7 +53,7 @@ const rules = [
     <header class="s-page-head">
       <p class="s-kicker">Temporada 2026 · Liga mensual</p>
       <div class="s-page-head__row">
-        <h1>La montaña también <em>se juega.</em></h1>
+        <h1>La montaña también se juega.</h1>
         <div class="countdown">
           <span>Cierra en</span>
           <strong>{{ reset }}</strong>
@@ -116,8 +116,7 @@ const rules = [
 
     <section class="rules" aria-labelledby="reglas-title">
       <div class="rules__intro">
-        <p class="s-kicker">Cómo se lee la liga</p>
-        <h2 id="reglas-title">Competir sin <em>romper el bosque.</em></h2>
+          <h2 id="reglas-title">Competir sin romper el bosque.</h2>
         <p>
           Los “Útil” de otras personas sí suman, con un tope por entrada. La liga premia el
           recorrido real y el reporte que ayuda a otras personas.
@@ -213,7 +212,6 @@ const rules = [
       </section>
 
       <section class="s-panel rail-cta">
-        <p class="rail-cta__kicker">Una salida más</p>
         <p class="rail-cta__text">
           Registra lo que caminaste este mes y mueve tu posición en la tabla.
         </p>
@@ -236,15 +234,15 @@ const rules = [
 .countdown span,
 .countdown small {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .countdown strong {
-  font-family: var(--font-display);
-  font-size: 26px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-28);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -316,7 +314,7 @@ const rules = [
   display: -webkit-box;
   overflow: hidden;
   max-width: 100%;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1.2;
   color: var(--color-ink);
@@ -327,7 +325,7 @@ const rules = [
 
 .podium__score {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
@@ -365,14 +363,14 @@ const rules = [
 
 .podium__base span {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: var(--fs-22);
   font-weight: 600;
   line-height: 1;
 }
 
 .podium__base small {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -383,8 +381,8 @@ const rules = [
 
 .league__hint {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -403,14 +401,14 @@ const rules = [
 }
 
 .challenges__head h2 {
-  font-size: 28px;
-  letter-spacing: -0.025em;
+  font-size: var(--fs-28);
+  letter-spacing: -0.02em;
 }
 
 .challenges__head span {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -439,9 +437,9 @@ const rules = [
 }
 
 .rules__intro h2 {
-  font-size: clamp(28px, 3.5vw, 38px);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-size: clamp(var(--fs-28), 3.5vw, var(--fs-40));
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .rules__intro h2 em {
@@ -451,7 +449,7 @@ const rules = [
 
 .rules__intro > p {
   max-width: 42ch;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
@@ -461,8 +459,8 @@ const rules = [
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   text-decoration: none;
@@ -497,20 +495,20 @@ const rules = [
 
 .rules__list > li > span {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
 .rules__list h3 {
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   letter-spacing: 0;
 }
 
 .rules__list p {
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -523,10 +521,10 @@ const rules = [
 
 .myweek__pos {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--fs-28);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   color: var(--color-moss-dark);
 }
 
@@ -546,7 +544,7 @@ const rules = [
 
 .myweek__who strong {
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-ink);
   text-overflow: ellipsis;
@@ -555,7 +553,7 @@ const rules = [
 
 .myweek__who span {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -568,25 +566,25 @@ const rules = [
 }
 
 .myweek__score strong {
-  font-family: var(--font-display);
-  font-size: 34px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-40);
   font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.035em;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .myweek__score span {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .myweek__gap {
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -599,8 +597,8 @@ const rules = [
   padding-top: 10px;
   border-top: 1px dashed var(--color-line);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   text-decoration: none;
@@ -654,12 +652,12 @@ const rules = [
 }
 
 .prizes strong {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
 .prizes span {
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.4;
   color: var(--color-ink-mute);
 }
@@ -669,7 +667,7 @@ const rules = [
   padding-top: 10px;
   border-top: 1px dashed var(--color-line);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -679,17 +677,9 @@ const rules = [
   border-color: color-mix(in srgb, var(--color-moss) 25%, var(--color-line));
 }
 
-.rail-cta__kicker {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-moss-dark);
-}
-
 .rail-cta__text {
   margin: 5px 0 10px;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-soft);
 }
@@ -713,7 +703,7 @@ const rules = [
   }
 
   .podium__score {
-    font-size: 9px;
+    font-size: var(--fs-11);
   }
 
   .countdown {
@@ -728,7 +718,7 @@ const rules = [
   }
 
   .podium__person > strong {
-    font-size: 11.5px;
+    font-size: var(--fs-11);
   }
 
   .podium__spot--1 .podium__base {
@@ -744,7 +734,7 @@ const rules = [
   }
 
   .podium__base span {
-    font-size: 20px;
+    font-size: var(--fs-22);
   }
 }
 </style>

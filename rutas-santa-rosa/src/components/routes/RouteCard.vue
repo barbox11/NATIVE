@@ -6,7 +6,8 @@ import RouteArt from '@/components/routes/RouteArt.vue'
 import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import { CATEGORY_META } from '@/data/categories'
 import type { TrailRoute } from '@/data/routes'
-import { DIFFICULTY_LABEL, formatDuration, formatKm } from '@/utils/format'
+import { nombreTransicionRuta } from '@/anim/transiciones'
+import { DIFFICULTY_LABEL, formatDecimal, formatDuration } from '@/utils/format'
 
 const props = withDefaults(
   defineProps<{
@@ -32,6 +33,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
     <RouterLink
       :to="`/rutas/${route.slug}`"
       class="rcard__media"
+      :data-vt="nombreTransicionRuta(route.slug)"
       :aria-label="`Abrir la ruta ${route.name}`"
     >
       <span class="rcard__frame">
@@ -66,11 +68,11 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
       <dl class="rcard__stats">
         <div>
           <dt>Distancia</dt>
-          <dd>{{ formatKm(route.distanceKm) }}</dd>
+          <dd>{{ formatDecimal(route.distanceKm) }}<small>km</small></dd>
         </div>
         <div>
           <dt>Desnivel</dt>
-          <dd>+{{ route.elevationGainM }} m</dd>
+          <dd>+{{ route.elevationGainM }}<small>m</small></dd>
         </div>
         <div>
           <dt>Duración</dt>
@@ -109,15 +111,9 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   border-radius: 18px;
   background: var(--color-card);
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
-}
-
-.rcard:hover {
-  border-color: var(--color-line-strong);
-  transform: translateY(-2px);
-  box-shadow: 0 26px 50px -38px rgba(35, 35, 35, 0.85);
+    border-color 0.2s var(--ease-out),
+    box-shadow 0.22s var(--ease-out),
+    transform 0.22s var(--ease-out);
 }
 
 .rcard--flip .rcard__media {
@@ -141,11 +137,25 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   position: absolute;
   inset: 0;
   display: block;
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.25s var(--ease-out);
 }
 
-.rcard:hover .rcard__frame {
-  transform: scale(1.04);
+/* Magnificación solo con ratón/puntero fino: en táctil el :hover se
+   quedaba pegado tras tocar la tarjeta. */
+@media (hover: hover) and (pointer: fine) {
+  .rcard:hover {
+    border-color: var(--color-line-strong);
+    transform: translateY(-2px);
+    box-shadow: 0 26px 50px -38px rgba(35, 35, 35, 0.85);
+  }
+
+  .rcard:hover .rcard__frame {
+    transform: scale(1.03);
+  }
+
+  .rcard__cta:hover svg {
+    transform: translate(2px, -2px);
+  }
 }
 
 .rcard__no {
@@ -160,10 +170,10 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   background: rgba(248, 245, 242, 0.92);
   backdrop-filter: blur(6px);
   font-family: var(--font-display);
-  font-size: 27px;
+  font-size: var(--fs-28);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
   box-shadow: 0 10px 24px -18px rgba(35, 35, 35, 0.9);
@@ -172,9 +182,9 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 .rcard__no small {
   margin-top: 3px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -191,9 +201,9 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   background: rgba(248, 245, 242, 0.86);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--cat-ink);
 }
@@ -214,17 +224,17 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 
 .rcard__kicker {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--cat-ink);
 }
 
 .rcard__title {
-  font-size: clamp(22px, 2.2vw, 30px);
-  line-height: 1.02;
-  letter-spacing: -0.032em;
+  font-size: clamp(var(--fs-22), 2.2vw, var(--fs-28));
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .rcard__title a {
@@ -239,7 +249,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 
 .rcard__summary {
   max-width: 46ch;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -260,8 +270,8 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 
 .rcard__stats dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -269,12 +279,22 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 .rcard__stats dd {
   margin: 4px 0 0;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-16);
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.rcard__stats dd small {
+  font-size: 0.7em;
+  font-weight: 500;
+  color: var(--color-ink-mute);
+}
+
+.rcard--mini .rcard__stats dd {
+  font-size: var(--fs-13);
 }
 
 .rcard__profile {
@@ -290,7 +310,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   align-self: flex-start;
   margin-top: auto;
   padding-top: 4px;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--cat-ink);
@@ -300,11 +320,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 .rcard__cta svg {
   width: 15px;
   height: 15px;
-  transition: transform 0.2s ease;
-}
-
-.rcard__cta:hover svg {
-  transform: translate(2px, -2px);
+  transition: transform 0.2s var(--ease-out);
 }
 
 /* --- Tarjeta principal --- */
@@ -322,11 +338,11 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 }
 
 .rcard--lead .rcard__title {
-  font-size: clamp(28px, 3.4vw, 44px);
+  font-size: clamp(var(--fs-28), 3.4vw, var(--fs-40));
 }
 
 .rcard--lead .rcard__summary {
-  font-size: 14.5px;
+  font-size: var(--fs-16);
 }
 
 /* --- Tarjeta pequeña (otras rutas) --- */
@@ -345,7 +361,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 }
 
 .rcard--mini .rcard__title {
-  font-size: 20px;
+  font-size: var(--fs-22);
 }
 
 .rcard--mini .rcard__summary,
@@ -363,7 +379,7 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
 }
 
 .rcard--mini .rcard__no {
-  font-size: 20px;
+  font-size: var(--fs-22);
   padding: 4px 9px 5px;
 }
 
@@ -389,16 +405,24 @@ const duration = computed(() => props.route.durationLabel ?? formatDuration(prop
   }
 
   .rcard--lead .rcard__title {
-    font-size: 27px;
+    font-size: var(--fs-28);
   }
 
   .rcard__summary {
-    font-size: 13px;
+    font-size: var(--fs-13);
   }
 
   .rcard__stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rcard:hover,
+  .rcard:hover .rcard__frame,
+  .rcard__cta:hover svg {
+    transform: none;
   }
 }
 </style>

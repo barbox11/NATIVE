@@ -113,9 +113,9 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   border-radius: 14px;
   background: var(--color-card);
   transition:
-    border-color 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
+    border-color 0.18s var(--ease-out),
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
 }
 
 /* Pestaña de color: como el lomo de una ficha de archivo */
@@ -135,16 +135,22 @@ const number = computed(() => String(props.index).padStart(2, '0'))
     bottom 0.2s ease;
 }
 
-.card:hover {
-  border-color: var(--color-line-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 28px -22px rgba(35, 35, 35, 0.9);
-}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--color-line-strong);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -22px rgba(35, 35, 35, 0.9);
+  }
 
-.card:hover .card__tab {
-  top: 8px;
-  bottom: 8px;
-  opacity: 1;
+  .card:hover .card__swatch svg {
+    transform: scale(1.08);
+  }
+
+  .card:hover .card__tab {
+    top: 8px;
+    bottom: 8px;
+    opacity: 1;
+  }
 }
 
 .card.is-selected {
@@ -214,6 +220,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   width: 23px;
   height: 23px;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+  transition: transform 0.2s var(--ease-out);
 }
 
 .card__body {
@@ -233,16 +240,16 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--cat-ink);
 }
 
 .card__no {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 600;
   letter-spacing: 0;
   padding: 0 4px;
@@ -256,7 +263,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   padding: 1px 7px;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 500;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -267,10 +274,10 @@ const number = computed(() => String(props.index).padStart(2, '0'))
 .card__title {
   display: block;
   font-family: var(--font-display);
-  font-size: 16.5px;
+  font-size: var(--fs-16);
   font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
 }
 
@@ -280,7 +287,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 12px;
+  font-size: var(--fs-13);
   line-height: 1.4;
   color: var(--color-ink-mute);
 }
@@ -291,7 +298,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   align-items: center;
   gap: 4px 9px;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--color-ink-soft);
 }
 
@@ -300,7 +307,7 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   align-items: center;
   gap: 3px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -350,9 +357,14 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   background: transparent;
   color: var(--color-ink-mute);
   transition:
-    color 0.15s ease,
-    background 0.15s ease,
-    border-color 0.15s ease;
+    color 0.15s var(--ease-out),
+    background 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+
+.card__save:active {
+  transform: scale(0.97);
 }
 
 .card__save:hover {
@@ -391,6 +403,14 @@ const number = computed(() => String(props.index).padStart(2, '0'))
   .card__traits {
     gap: 3px;
     padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .card:hover .card__swatch svg,
+  .card__save:active {
+    transform: none;
   }
 }
 </style>

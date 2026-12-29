@@ -105,6 +105,16 @@ function claim() {
   border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-card);
+  transition:
+    transform 0.22s var(--ease-out),
+    box-shadow 0.22s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ch:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 34px -26px rgba(35, 35, 35, 0.55);
+  }
 }
 
 .ch.is-done {
@@ -126,9 +136,9 @@ function claim() {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-amber-ink);
 }
@@ -143,7 +153,7 @@ function claim() {
   align-items: center;
   gap: 3px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -153,13 +163,13 @@ function claim() {
 }
 
 .ch h3 {
-  font-size: 17px;
+  font-size: var(--fs-18);
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
 .ch__desc {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -174,20 +184,20 @@ function claim() {
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 5px;
-  font-size: 10px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
 .ch__numbers strong {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-13);
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .ch__numbers span:last-child {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
 }
 
 .ch__track {
@@ -217,9 +227,9 @@ function claim() {
 
 .ch__reward {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
@@ -230,16 +240,21 @@ function claim() {
   border: 1px solid var(--color-ink);
   border-radius: 999px;
   background: var(--color-ink);
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-paper);
   transition:
-    background 0.16s ease,
-    opacity 0.16s ease;
+    background 0.16s var(--ease-out),
+    opacity 0.16s var(--ease-out),
+    transform 0.16s var(--ease-out);
 }
 
 .ch__claim:hover:not(:disabled) {
   background: var(--color-moss-dark);
+}
+
+.ch__claim:not(:disabled):active {
+  transform: scale(0.97);
 }
 
 .ch__claim:disabled {
@@ -253,7 +268,7 @@ function claim() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-moss-dark);
 }
@@ -261,5 +276,12 @@ function claim() {
 .ch__claimed svg {
   width: 13px;
   height: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch:hover,
+  .ch__claim:not(:disabled):active {
+    transform: none;
+  }
 }
 </style>

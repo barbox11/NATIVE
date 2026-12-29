@@ -2,6 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute as useRouterLocation, useRouter } from 'vue-router'
 import { ArrowUpRight, Compass, MapPin, Plus, Sparkles, Trophy, Users } from '@lucide/vue'
+import { AnimatePresence, MotionConfig, motion } from 'motion-v'
+
+/* Curva de entrada de la casa (--ease-out): la misma familia que usa el
+   resto de la capa de movimiento, para que motion-v conviva con GSAP y
+   las View Transitions sin una segunda identidad de movimiento. */
+const EASE_OUT: [number, number, number, number] = [0.2, 0.8, 0.2, 1]
 import ChallengeCard from '@/components/social/ChallengeCard.vue'
 import LeagueTable from '@/components/social/LeagueTable.vue'
 import PostCard from '@/components/social/PostCard.vue'
@@ -185,9 +191,8 @@ onBeforeUnmount(() => {
       </svg>
 
       <div class="hero__body" v-reveal="{ y: 26, duration: 0.8 }">
-        <p class="s-kicker s-kicker--light">Bitácora compartida · Santa Rosa de Cabal</p>
         <h1 id="comunidad-titulo">
-          El territorio se cuenta <em>entre todos.</em>
+          El territorio se cuenta entre todos.
         </h1>
         <span
           class="beta-chip"
@@ -274,25 +279,56 @@ onBeforeUnmount(() => {
       <button type="button" @click="clearScope">Quitar filtro</button>
     </div>
 
-    <div id="feed" class="feedbar">
-      <div class="feedbar__tabs" role="group" aria-label="Filtrar publicaciones">
-        <button
-          v-for="tab in FEED_TABS"
-          :key="tab.id"
-          type="button"
-          :aria-pressed="social.feedFilter === tab.id"
-          :class="{ 'is-active': social.feedFilter === tab.id }"
-          @click="setFilter(tab.id)"
-        >
-          {{ tab.label }}
-        </button>
+    <!-- motion-v solo aquí: la píldora compartida entre pestañas y el
+         reorden/salida del feed al filtrar. GSAP (v-reveal) y las View
+         Transitions (tarjeta→ficha) siguen mandando en el resto; con
+         movimiento reducido, MotionConfig apaga transform/layout y
+         queda solo el fundido de opacidad. -->
+    <MotionConfig reduced-motion="user">
+      <div id="feed" class="feedbar">
+        <div class="feedbar__tabs" role="group" aria-label="Filtrar publicaciones">
+          <button
+            v-for="tab in FEED_TABS"
+            :key="tab.id"
+            type="button"
+            :aria-pressed="social.feedFilter === tab.id"
+            :class="{ 'is-active': social.feedFilter === tab.id }"
+            @click="setFilter(tab.id)"
+          >
+            <motion.span
+              v-if="social.feedFilter === tab.id"
+              layout-id="feed-activa"
+              class="feedbar__tab-pill"
+              aria-hidden="true"
+              :transition="{ duration: 0.32, ease: EASE_OUT }"
+            />
+            <span class="feedbar__tab-label">{{ tab.label }}</span>
+          </button>
+        </div>
+        <span class="feedbar__count">{{ countLabel }}</span>
       </div>
-      <span class="feedbar__count">{{ countLabel }}</span>
-    </div>
 
-    <TransitionGroup name="card" tag="div" class="feed" :aria-busy="loadingMore">
-      <PostCard v-for="post in visiblePosts" :key="post.id" :post="post" />
-    </TransitionGroup>
+      <div class="feed" :aria-busy="loadingMore">
+        <AnimatePresence mode="popLayout">
+          <motion.div
+            v-for="post in visiblePosts"
+            :key="post.id"
+            class="feed__item"
+            layout
+            :initial="{ opacity: 0, y: 12 }"
+            :animate="{ opacity: 1, y: 0 }"
+            :exit="{ opacity: 0, y: 8, scale: 0.99 }"
+            :transition="{
+              duration: 0.26,
+              ease: EASE_OUT,
+              layout: { duration: 0.34, ease: EASE_OUT },
+            }"
+          >
+            <PostCard :post="post" />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
 
     <div ref="sentinel" class="feed-sentinel" aria-hidden="true" />
 
@@ -493,9 +529,9 @@ onBeforeUnmount(() => {
 }
 
 .hero h1 {
-  font-size: clamp(38px, 5.4vw, 64px);
-  line-height: 0.94;
-  letter-spacing: -0.04em;
+  font-size: clamp(var(--fs-40), 5.4vw, var(--fs-72));
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -516,9 +552,9 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: rgba(248, 245, 242, 0.12);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   line-height: 1.25;
   text-transform: uppercase;
   color: #f8f5f2;
@@ -527,7 +563,7 @@ onBeforeUnmount(() => {
 
 .hero__lede {
   max-width: 50ch;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.65;
   color: rgba(255, 254, 254, 0.72);
   text-wrap: pretty;
@@ -570,19 +606,19 @@ onBeforeUnmount(() => {
 
 .hero__stats dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(255, 254, 254, 0.62);
 }
 
 .hero__stats dd {
   margin: 3px 0 0;
-  font-family: var(--font-display);
-  font-size: 28px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-28);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--color-on-dark);
   font-variant-numeric: tabular-nums;
 }
@@ -590,7 +626,7 @@ onBeforeUnmount(() => {
 .hero__stats dd small {
   margin-left: 2px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 0.7em;
   font-weight: 500;
   color: rgba(255, 254, 254, 0.62);
 }
@@ -604,9 +640,9 @@ onBeforeUnmount(() => {
   border: 1px dashed rgba(232, 184, 119, 0.5);
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   line-height: 1.35;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.12em;
   text-align: center;
   text-transform: uppercase;
   color: #f7a89b;
@@ -663,15 +699,15 @@ onBeforeUnmount(() => {
 }
 
 .wz-banner__text strong {
-  font-size: 14.5px;
+  font-size: var(--fs-16);
   font-weight: 650;
   color: var(--color-ink);
 }
 
 .wz-banner__text small {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -682,9 +718,9 @@ onBeforeUnmount(() => {
   gap: 5px;
   flex: none;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-river-ink);
 }
@@ -724,13 +760,13 @@ onBeforeUnmount(() => {
 }
 
 .quick__text strong {
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   color: var(--color-ink);
 }
 
 .quick__text small {
   overflow: hidden;
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -744,7 +780,7 @@ onBeforeUnmount(() => {
   padding: 0 13px;
   border-radius: 999px;
   background: var(--color-moss);
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-on-moss);
   white-space: nowrap;
@@ -777,17 +813,31 @@ onBeforeUnmount(() => {
 }
 
 .feedbar__tabs button {
+  position: relative;
   height: 29px;
   padding: 0 13px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink-mute);
-  transition:
-    background 0.16s ease,
-    color 0.16s ease;
+  transition: color 0.16s ease;
+}
+
+/* La píldora la dibuja motion-v (layoutId): se desplaza entre pestañas
+   en vez de saltar. Con movimiento reducido se coloca sin animar. */
+.feedbar__tab-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-card);
+  box-shadow: 0 2px 6px -2px rgba(35, 35, 35, 0.2);
+}
+
+.feedbar__tab-label {
+  position: relative;
+  z-index: 1;
 }
 
 .feedbar__tabs button:hover {
@@ -795,15 +845,13 @@ onBeforeUnmount(() => {
 }
 
 .feedbar__tabs button.is-active {
-  background: var(--color-card);
   color: var(--color-ink);
-  box-shadow: 0 2px 6px -2px rgba(35, 35, 35, 0.2);
 }
 
 .feedbar__count {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -812,6 +860,12 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* Envoltura de cada tarjeta para el layout/exit de motion-v: ocupa el
+   ancho de la columna como ocupaba la tarjeta directamente. */
+.feed__item {
+  min-width: 0;
 }
 
 #feed {
@@ -876,8 +930,8 @@ onBeforeUnmount(() => {
   gap: 7px;
   margin-top: 14px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -913,8 +967,8 @@ onBeforeUnmount(() => {
 
 .feed-more small {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -929,9 +983,9 @@ onBeforeUnmount(() => {
   padding-top: 18px;
   border-top: 1px dashed color-mix(in srgb, var(--color-line) 85%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   line-height: 1.6;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-align: center;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1012,7 +1066,7 @@ onBeforeUnmount(() => {
 .me__head h2 {
   overflow: hidden;
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -1021,7 +1075,7 @@ onBeforeUnmount(() => {
 
 .me__head p {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1049,7 +1103,7 @@ onBeforeUnmount(() => {
 
 .me__stats strong {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: var(--fs-18);
   font-weight: 600;
   line-height: 1;
   color: var(--color-ink);
@@ -1057,8 +1111,8 @@ onBeforeUnmount(() => {
 
 .me__stats span {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1075,8 +1129,8 @@ onBeforeUnmount(() => {
   padding-top: 10px;
   border-top: 1px dashed color-mix(in srgb, var(--color-line) 80%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   text-decoration: none;
@@ -1096,7 +1150,7 @@ onBeforeUnmount(() => {
   padding-top: 9px;
   border-top: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -1138,8 +1192,8 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-river) 8%, var(--color-card));
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
 }
@@ -1163,8 +1217,8 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: var(--color-card);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink);
   cursor: pointer;
@@ -1204,15 +1258,15 @@ onBeforeUnmount(() => {
 
 .rail-near small {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.07em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
 
 .rail-near strong {
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1.3;
   color: var(--color-ink);
@@ -1223,7 +1277,7 @@ onBeforeUnmount(() => {
 
 .rail-near span {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1258,7 +1312,7 @@ onBeforeUnmount(() => {
 
 .rail-routes__text strong {
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink);
   text-overflow: ellipsis;
@@ -1267,7 +1321,7 @@ onBeforeUnmount(() => {
 
 .rail-routes__text small {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 

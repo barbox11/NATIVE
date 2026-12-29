@@ -13,6 +13,7 @@ import { CATEGORY_META, CATEGORY_ORDER, type CategoryId } from '@/data/categorie
 import { rankFor, RANKS } from '@/data/ranks'
 import { ROUTES, routeIndex, type TrailRoute } from '@/data/routes'
 import { usePageMeta } from '@/composables/usePageMeta'
+import { nombreTransicionPublicacion, nombreTransicionRuta } from '@/anim/transiciones'
 import { useSocialStore } from '@/stores/social'
 import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatNumber } from '@/utils/format'
 import { timeAgo } from '@/utils/time'
@@ -113,7 +114,6 @@ usePageMeta(() => ({
         <div class="hero__shade" aria-hidden="true" />
 
         <div class="hero__inner wrap" v-reveal="{ y: 26, duration: 0.9 }">
-          <p class="hero__kicker">Guía de campo · Eje Cafetero</p>
           <h1 class="hero__title">Rutas</h1>
           <p class="hero__tagline">de Santa Rosa de Cabal</p>
           <p class="hero__lede">
@@ -128,10 +128,24 @@ usePageMeta(() => ({
             </a>
           </div>
 
-          <p class="hero__meta">
-            {{ String(ROUTES.length).padStart(2, '0') }} rutas · {{ formatNumber(totals.km) }} km ·
-            {{ formatNumber(totals.gain) }} m de desnivel · 14 puntos
-          </p>
+          <div class="hero__data">
+            <span class="hero__datum">
+              <strong>{{ String(ROUTES.length).padStart(2, '0') }}</strong>
+              <small>Rutas</small>
+            </span>
+            <span class="hero__datum">
+              <strong>{{ formatNumber(totals.km) }}<small>km</small></strong>
+              <small>Kilómetros de traza</small>
+            </span>
+            <span class="hero__datum">
+              <strong>{{ formatNumber(totals.gain) }}<small>m</small></strong>
+              <small>Desnivel</small>
+            </span>
+            <span class="hero__datum">
+              <strong>14</strong>
+              <small>Puntos</small>
+            </span>
+          </div>
         </div>
 
         <div class="hero__foot">
@@ -146,9 +160,8 @@ usePageMeta(() => ({
       <section class="terrains">
         <div class="wrap">
           <header class="sec" v-reveal>
-            <p class="sec__kicker">Explora por terreno</p>
             <div class="sec__row">
-              <h2 class="sec__title">Cuatro formas de <em>entrar</em> al bosque.</h2>
+              <h2 class="sec__title">Cuatro formas de entrar al bosque.</h2>
               <p class="sec__note">
                 Ríos, senderos, ciclorrutas y acampadas. Elige un terreno y el índice se filtra
                 solo.
@@ -199,8 +212,7 @@ usePageMeta(() => ({
         <div class="wrap">
           <header class="sec sec--split" v-reveal>
             <div>
-              <p class="sec__kicker">El índice</p>
-              <h2 class="sec__title">Seis rutas, <em>una por página.</em></h2>
+              <h2 class="sec__title">Seis rutas, una por página.</h2>
             </div>
             <div class="sec__side">
               <p class="sec__note">
@@ -297,6 +309,7 @@ usePageMeta(() => ({
               <RouterLink
                 :to="`/rutas/${route.slug}`"
                 class="rrow__media"
+                :data-vt="nombreTransicionRuta(route.slug)"
                 :aria-label="`Abrir la ruta ${route.name}`"
               >
                 <span class="rrow__frame">
@@ -318,8 +331,7 @@ usePageMeta(() => ({
         <div class="wrap">
           <header class="community__head" v-reveal>
             <div>
-              <p class="community__kicker">Comunidad · Bitácora compartida</p>
-              <h2 id="community-title">Lo que el territorio <em>contó este mes.</em></h2>
+              <h2 id="community-title">Lo que el territorio contó este mes.</h2>
             </div>
             <div class="community__aside">
               <p>
@@ -344,7 +356,7 @@ usePageMeta(() => ({
               :to="`/comunidad/${post.id}`"
               class="note-card"
             >
-              <span class="note-card__art">
+              <span class="note-card__art" :data-vt="nombreTransicionPublicacion(post.id)">
                 <PostArt
                   :seed="post.photos[0]?.seed ?? 11"
                   :category="post.category"
@@ -411,8 +423,7 @@ usePageMeta(() => ({
       <section id="como-funciona" class="method">
         <div class="wrap">
           <header class="method__head" v-reveal>
-            <p class="method__kicker">Método de campo</p>
-            <h2>Tres pasos antes de <em>calzarte.</em></h2>
+            <h2>Tres pasos antes de calzarte.</h2>
             <p>
               No hace falta experiencia: cada ficha está escrita para decidir en cinco minutos y
               caminar con la información justa.
@@ -471,8 +482,7 @@ usePageMeta(() => ({
 
           <div class="invite__inner" v-reveal="{ y: 26 }">
             <div class="invite__copy">
-            <p class="sec__kicker">Mapa colaborativo</p>
-            <h2>Los catorce puntos,<br /><em>en una sola carta.</em></h2>
+            <h2>Los catorce puntos,<br />en una sola carta.</h2>
             <p>
               Filtra por río, sendero, ciclismo o acampada. Cada punto guarda coordenadas, acceso y
               señales de campo.
@@ -561,51 +571,29 @@ usePageMeta(() => ({
   text-align: center;
 }
 
-.hero__kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--color-moss-dark);
-}
-
-.hero__kicker::before,
-.hero__kicker::after {
-  content: '';
-  width: 30px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.45;
-}
-
 .hero__title {
   margin-top: 18px;
   font-size: clamp(92px, 15.6vw, 230px);
   font-weight: 800;
-  line-height: 0.8;
-  letter-spacing: -0.048em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
 }
 
 .hero__tagline {
   margin-top: 12px;
-  font-family: var(--font-accent);
-  font-style: italic;
-  font-size: clamp(24px, 3.2vw, 46px);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: clamp(var(--fs-22), 3.2vw, var(--fs-40));
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.015em;
-  color: var(--color-amber-ink);
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
 }
 
 .hero__lede {
   max-width: 50ch;
   margin-top: 22px;
-  font-size: clamp(13.5px, 1.2vw, 16px);
+  font-size: clamp(var(--fs-13), 1.2vw, var(--fs-16));
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
@@ -627,18 +615,18 @@ usePageMeta(() => ({
   padding: 0 24px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    background 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out),
+    transform 0.16s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
 }
 
 .hero__pill svg {
@@ -653,15 +641,69 @@ usePageMeta(() => ({
 
 .hero__pill--solid:hover {
   background: var(--color-moss-hover);
-  transform: translateY(-2px);
   box-shadow: 0 18px 34px -20px rgba(7, 128, 128, 0.7);
 }
 
-.hero__meta {
-  margin-top: 24px;
+.hero__pill:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero__pill--solid:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__pill:active,
+  .hero__pill--solid:hover {
+    transform: none;
+  }
+
+  .rrow:hover .rrow__frame,
+  .note-card:hover,
+  .note-card:hover .note-card__art :deep(.post-art) {
+    transform: none;
+  }
+}
+
+.hero__data {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 36px;
+  margin-top: 30px;
+}
+
+/* El dato como titular: Geist Mono a 600 con la etiqueta pequeña debajo,
+   en lugar de la línea de mayúsculas diminutas con puntos. */
+.hero__datum {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.hero__datum strong {
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.13em;
+  font-size: var(--fs-28);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__datum strong small {
+  font-size: 0.7em;
+  font-weight: 500;
+  color: var(--color-ink-mute);
+}
+
+.hero__datum > small {
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -690,8 +732,8 @@ usePageMeta(() => ({
   justify-content: space-between;
   height: 58px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.13em;
+  font-size: var(--fs-9);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -705,30 +747,6 @@ usePageMeta(() => ({
   gap: 22px;
 }
 
-.sec__kicker,
-.method__kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.sec__kicker {
-  color: var(--color-moss-dark);
-}
-
-.sec__kicker::before,
-.method__kicker::before {
-  content: '';
-  width: 28px;
-  height: 1px;
-  background: currentColor;
-}
-
 .sec__row {
   display: flex;
   align-items: flex-end;
@@ -739,8 +757,8 @@ usePageMeta(() => ({
 .sec__title {
   max-width: 18ch;
   font-size: clamp(38px, 5.2vw, 76px);
-  line-height: 0.93;
-  letter-spacing: -0.045em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
   text-wrap: balance;
 }
@@ -752,7 +770,7 @@ usePageMeta(() => ({
 
 .sec__note {
   max-width: 38ch;
-  font-size: 13px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
@@ -775,7 +793,7 @@ usePageMeta(() => ({
 
 .sec__count {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   letter-spacing: 0.14em;
   color: var(--color-amber-ink);
   font-variant-numeric: tabular-nums;
@@ -842,7 +860,7 @@ usePageMeta(() => ({
   align-items: center;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   /* La franja superior de la lámina es papel fijo: la tinta no cambia de tema. */
@@ -892,14 +910,14 @@ usePageMeta(() => ({
 
 .terrain__name {
   font-family: var(--font-display);
-  font-size: clamp(22px, 2.1vw, 31px);
+  font-size: clamp(var(--fs-22), 2.1vw, var(--fs-28));
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .terrain__desc {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.4;
   color: rgba(255, 254, 254, 0.7);
 }
@@ -946,7 +964,7 @@ usePageMeta(() => ({
   border: 1px solid var(--color-line-strong);
   border-radius: 999px;
   background: transparent;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-ink-soft);
   transition:
@@ -974,7 +992,7 @@ usePageMeta(() => ({
 
 .chip__count {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 500;
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
@@ -1024,7 +1042,7 @@ usePageMeta(() => ({
   align-items: center;
   gap: 10px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1059,9 +1077,9 @@ usePageMeta(() => ({
 
 .rrow h3 {
   margin-top: 14px;
-  font-size: clamp(24px, 2.35vw, 34px);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(var(--fs-22), 2.35vw, var(--fs-40));
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -1079,7 +1097,7 @@ usePageMeta(() => ({
   display: -webkit-box;
   margin-top: 10px;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.55;
   color: var(--color-ink-soft);
   -webkit-line-clamp: 3;
@@ -1098,8 +1116,8 @@ usePageMeta(() => ({
 
 .rrow__stats dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1107,7 +1125,7 @@ usePageMeta(() => ({
 .rrow__stats dd {
   margin: 4px 0 0;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink);
   white-space: nowrap;
@@ -1121,7 +1139,7 @@ usePageMeta(() => ({
   align-self: flex-start;
   margin-top: auto;
   padding-top: 14px;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 700;
   color: var(--color-moss-dark);
   text-decoration: none;
@@ -1151,11 +1169,13 @@ usePageMeta(() => ({
   position: absolute;
   inset: 0;
   display: block;
-  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.25s var(--ease-out);
 }
 
-.rrow:hover .rrow__frame {
-  transform: scale(1.045);
+@media (hover: hover) and (pointer: fine) {
+  .rrow:hover .rrow__frame {
+    transform: scale(1.03);
+  }
 }
 
 .rrow__km {
@@ -1168,7 +1188,7 @@ usePageMeta(() => ({
   background: rgba(35, 35, 35, 0.82);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.04em;
   color: #fffefe;
   font-variant-numeric: tabular-nums;
@@ -1176,7 +1196,7 @@ usePageMeta(() => ({
 
 .routes__empty {
   margin-top: 24px;
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--color-ink-soft);
 }
 
@@ -1202,30 +1222,10 @@ usePageMeta(() => ({
   gap: clamp(20px, 4vw, 52px);
 }
 
-.community__kicker {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-moss-dark);
-}
-
-.community__kicker::before {
-  content: "";
-  width: 22px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
-}
-
 .community__head h2 {
-  font-size: clamp(34px, 4.6vw, 58px);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  font-size: clamp(var(--fs-40), 4.6vw, var(--fs-56));
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -1242,7 +1242,7 @@ usePageMeta(() => ({
 
 .community__aside > p {
   max-width: 46ch;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.65;
   color: var(--color-ink-soft);
 }
@@ -1269,21 +1269,31 @@ usePageMeta(() => ({
   background: var(--color-card);
   text-decoration: none;
   transition:
-    border-color 0.18s ease,
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.note-card:hover {
-  border-color: var(--color-line-strong);
-  box-shadow: 0 18px 36px -28px rgba(35, 35, 35, 0.55);
-  transform: translateY(-2px);
+    border-color 0.18s var(--ease-out),
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
 }
 
 .note-card__art {
   display: block;
   height: 148px;
   overflow: hidden;
+}
+
+.note-card__art :deep(.post-art) {
+  transition: transform 0.25s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .note-card:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: 0 18px 36px -28px rgba(35, 35, 35, 0.55);
+    transform: translateY(-2px);
+  }
+
+  .note-card:hover .note-card__art :deep(.post-art) {
+    transform: scale(1.03);
+  }
 }
 
 .note-card__body {
@@ -1300,7 +1310,7 @@ usePageMeta(() => ({
   gap: 6px;
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1315,7 +1325,7 @@ usePageMeta(() => ({
   display: -webkit-box;
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: var(--fs-18);
   font-weight: 600;
   line-height: 1.14;
   letter-spacing: -0.02em;
@@ -1337,7 +1347,7 @@ usePageMeta(() => ({
   padding-top: 8px;
   border-top: 1px dashed color-mix(in srgb, var(--color-line) 80%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1375,16 +1385,16 @@ usePageMeta(() => ({
 
 .community__stats dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .community__stats dd {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 20px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-22);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -1403,8 +1413,8 @@ usePageMeta(() => ({
   padding: 3px 7px;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1420,8 +1430,8 @@ usePageMeta(() => ({
   gap: 4px;
   margin-left: 5px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   text-decoration: none;
@@ -1490,15 +1500,11 @@ usePageMeta(() => ({
   max-width: 760px;
 }
 
-.method__kicker {
-  color: var(--color-amber-ink);
-}
-
 .method__head h2 {
   margin-top: 16px;
   font-size: clamp(40px, 5.6vw, 82px);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -1510,7 +1516,7 @@ usePageMeta(() => ({
 .method__head p {
   max-width: 52ch;
   margin-top: 18px;
-  font-size: 14px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
@@ -1547,24 +1553,24 @@ usePageMeta(() => ({
 
 .steps__no {
   font-family: var(--font-display);
-  font-size: 48px;
+  font-size: var(--fs-56);
   font-weight: 600;
-  line-height: 0.78;
-  letter-spacing: -0.04em;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
 
 .steps h3 {
-  font-size: clamp(20px, 2vw, 27px);
+  font-size: clamp(var(--fs-22), 2vw, var(--fs-28));
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
 }
 
 .steps p {
   max-width: 46ch;
   margin-top: 7px;
-  font-size: 13px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-mute);
 }
@@ -1593,8 +1599,8 @@ usePageMeta(() => ({
 
 .note__label {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1602,7 +1608,7 @@ usePageMeta(() => ({
 .note__quote {
   margin-top: 12px;
   font-family: var(--font-display);
-  font-size: clamp(18px, 1.75vw, 23px);
+  font-size: clamp(var(--fs-18), 1.75vw, var(--fs-22));
   line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--color-ink);
@@ -1623,7 +1629,7 @@ usePageMeta(() => ({
   padding-top: 10px;
   border-top: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1673,15 +1679,11 @@ usePageMeta(() => ({
   gap: 48px;
 }
 
-.invite__copy .sec__kicker {
-  color: var(--color-moss-dark);
-}
-
 .invite h2 {
   margin-top: 16px;
   font-size: clamp(40px, 5.8vw, 86px);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .invite h2 em {
@@ -1692,7 +1694,7 @@ usePageMeta(() => ({
 .invite p {
   max-width: 44ch;
   margin-top: 18px;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
@@ -1721,10 +1723,10 @@ usePageMeta(() => ({
 
 .invite__facts strong {
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: var(--fs-28);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--color-amber-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -1732,8 +1734,8 @@ usePageMeta(() => ({
 .invite__facts span {
   max-width: 12ch;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-align: right;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -1825,18 +1827,18 @@ usePageMeta(() => ({
   }
 
   .hero__tagline {
-    font-size: clamp(21px, 6.4vw, 30px);
+    font-size: clamp(var(--fs-22), 6.4vw, var(--fs-28));
   }
 
   .hero__lede {
     max-width: 34ch;
-    font-size: 13.5px;
+    font-size: var(--fs-13);
   }
 
   .hero__pill {
     height: 46px;
     padding: 0 20px;
-    font-size: 12.5px;
+    font-size: var(--fs-13);
   }
 
   .hero__meta {
@@ -1904,7 +1906,7 @@ usePageMeta(() => ({
   }
 
   .steps__no {
-    font-size: 38px;
+    font-size: var(--fs-40);
   }
 
   .note {
@@ -1928,7 +1930,7 @@ usePageMeta(() => ({
   .chip {
     height: 32px;
     padding: 0 10px;
-    font-size: 11.5px;
+    font-size: var(--fs-11);
   }
 
   .invite__facts {

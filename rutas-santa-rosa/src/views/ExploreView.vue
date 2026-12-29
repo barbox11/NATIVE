@@ -455,8 +455,7 @@ function onViewportChange(event: MediaQueryListEvent) {
           </g>
         </svg>
 
-        <p class="eyebrow">Guía de campo · Eje Cafetero</p>
-        <h1>Tu próxima <em>salida</em> empieza aquí</h1>
+        <h1>Tu próxima salida empieza aquí</h1>
         <p class="panel__lede">
           Senderos, ríos, ciclorrutas y acampadas verificadas en Santa Rosa de Cabal.
         </p>
@@ -654,7 +653,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   background: var(--color-card);
   color: var(--color-ink);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   letter-spacing: 0.02em;
   transform: translateX(-50%);
@@ -763,7 +762,7 @@ function onViewportChange(event: MediaQueryListEvent) {
 .head__link {
   padding: 5px 2px;
   border-bottom: 1px solid transparent;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-ink-mute);
   text-decoration: none;
@@ -786,13 +785,13 @@ function onViewportChange(event: MediaQueryListEvent) {
 .head__count {
   display: inline-grid;
   place-items: center;
-  min-width: 16px;
-  height: 16px;
+  min-width: 20px;
+  height: 20px;
   padding: 0 4px;
   border-radius: 999px;
   background: var(--color-moss-soft);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
   line-height: 1;
   color: var(--color-moss-dark);
@@ -806,7 +805,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   border-radius: 999px;
   background: transparent;
   color: var(--color-ink-soft);
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   transition:
     background 0.15s ease,
@@ -858,7 +857,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   border-radius: 999px;
   background: var(--color-card);
   color: var(--color-ink);
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
   backdrop-filter: blur(8px);
@@ -904,18 +903,6 @@ function onViewportChange(event: MediaQueryListEvent) {
   mask-image: radial-gradient(120% 100% at 70% 20%, #000 30%, transparent 78%);
 }
 
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-moss-ink);
-}
-
 .eyebrow::before {
   content: '';
   width: 22px;
@@ -926,22 +913,17 @@ function onViewportChange(event: MediaQueryListEvent) {
 .panel__intro h1 {
   position: relative;
   margin-top: 10px;
-  font-size: clamp(26px, 2.35vw, 32px);
-  line-height: 1.02;
-  letter-spacing: -0.032em;
+  font-size: clamp(var(--fs-22), 2.35vw, var(--fs-40));
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-wrap: balance;
-}
-
-.panel__intro h1 em {
-  font-style: italic;
-  color: var(--color-moss-ink);
 }
 
 .panel__lede {
   position: relative;
   margin-top: 9px;
   max-width: 34ch;
-  font-size: 13px;
+  font-size: var(--fs-13);
   line-height: 1.45;
   color: var(--color-ink-mute);
 }
@@ -960,7 +942,7 @@ function onViewportChange(event: MediaQueryListEvent) {
 .profile__mark {
   flex: none;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--color-ink-mute);
@@ -1023,7 +1005,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   border-top: 1px solid var(--color-line);
   background: var(--color-paper-2);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   letter-spacing: 0.02em;
   color: var(--color-ink-mute);
 }
@@ -1062,7 +1044,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   background: color-mix(in srgb, var(--color-card) 86%, transparent);
   backdrop-filter: blur(8px);
   box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
@@ -1116,7 +1098,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   top: 3px;
   left: 50%;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--color-clay);
@@ -1137,7 +1119,7 @@ function onViewportChange(event: MediaQueryListEvent) {
   border-radius: 999px;
   background: var(--color-card);
   color: var(--color-ink);
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   box-shadow:
     0 14px 28px -20px rgba(35, 35, 35, 0.9),

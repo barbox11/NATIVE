@@ -19,7 +19,7 @@ import { ArrowUpRight } from '@lucide/vue'
     <div class="foot__inner">
       <div class="foot__cta">
         <p class="foot__eyebrow">Vuelve a la carta</p>
-        <h2>La montaña no se explica: <em>se camina.</em></h2>
+        <h2>La montaña no se explica: se camina.</h2>
         <RouterLink to="/mapa" class="btn btn--light">
           Abrir el mapa general
           <ArrowUpRight aria-hidden="true" />
@@ -97,22 +97,22 @@ import { ArrowUpRight } from '@lucide/vue'
 
 .foot__eyebrow {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #7cc4c2;
 }
 
+/* Manifiesto del pie: la frase entera va en Instrument Serif; es una de
+   las dos ranuras editoriales que conserva la serif en toda la app. */
 .foot__cta h2 {
-  font-size: clamp(32px, 4.4vw, 58px);
-  line-height: 0.98;
-  letter-spacing: -0.032em;
-  text-wrap: balance;
-}
-
-.foot__cta h2 em {
+  font-family: var(--font-accent);
   font-style: italic;
-  color: #f7a89b;
+  font-weight: 400;
+  font-size: clamp(var(--fs-28), 4.4vw, var(--fs-56));
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .foot__cols {
@@ -136,9 +136,9 @@ import { ArrowUpRight } from '@lucide/vue'
 .foot__col h3 {
   margin-bottom: 3px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
@@ -146,7 +146,7 @@ import { ArrowUpRight } from '@lucide/vue'
 .foot__col a,
 .foot__col span {
   width: fit-content;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   color: var(--color-ink);
   text-decoration: none;
 }
@@ -187,12 +187,14 @@ import { ArrowUpRight } from '@lucide/vue'
   padding-top: 18px;
   border-top: 1px solid rgba(255, 254, 254, 0.14);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   letter-spacing: 0.03em;
   color: rgba(255, 254, 254, 0.62);
 }
 
 .foot__base-mark {
+  /* Coordenadas del pie: marginalia mono decorativa, único 9 px junto al sello. */
+  font-size: var(--fs-9);
   color: #f7a89b;
 }
 

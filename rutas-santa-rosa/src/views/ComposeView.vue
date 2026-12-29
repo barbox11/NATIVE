@@ -473,9 +473,8 @@ function submit() {
 <template>
   <SocialShell>
     <header class="s-page-head">
-      <p class="s-kicker">Nueva entrada · Registro de campo</p>
       <div class="s-page-head__row">
-        <h1>Deja constancia <em>del camino.</em></h1>
+        <h1>Deja constancia del camino.</h1>
         <span class="s-stamp">Registro<br />de campo<br />NATIVE</span>
       </div>
       <p class="s-page-head__lede">
@@ -913,7 +912,7 @@ function submit() {
 }
 
 .draft-banner p {
-  font-size: 11px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-amber-ink);
 }
@@ -976,12 +975,12 @@ function submit() {
 }
 
 .type strong {
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   color: var(--color-ink);
 }
 
 .type small {
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.4;
   color: var(--color-ink-mute);
 }
@@ -1021,7 +1020,7 @@ function submit() {
   border: 0;
   border-radius: 7px;
   background: transparent;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink-mute);
 }
@@ -1041,8 +1040,8 @@ function submit() {
   border-radius: 9px;
   background: var(--color-paper);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1058,7 +1057,7 @@ function submit() {
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--color-moss-soft);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-moss-dark);
 }
@@ -1111,15 +1110,15 @@ function submit() {
 }
 
 .report-picker__option strong {
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.25;
   color: var(--color-ink);
 }
 
 .report-picker__option small {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1189,7 +1188,7 @@ function submit() {
   border: 1px dashed var(--color-line-strong);
   border-radius: 10px;
   background: color-mix(in srgb, var(--color-paper) 55%, transparent);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink-mute);
   transition:
@@ -1270,12 +1269,12 @@ function submit() {
 }
 
 .visibility__option strong {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
 .visibility__option small {
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.4;
   color: var(--color-ink-mute);
 }
@@ -1309,13 +1308,13 @@ function submit() {
 }
 
 .compose__summary strong {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
 .compose__summary span {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1330,7 +1329,7 @@ function submit() {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
   letter-spacing: 0.03em;
   color: var(--color-moss-dark);
@@ -1369,18 +1368,18 @@ function submit() {
 
 .preview__total strong {
   font-family: var(--font-display);
-  font-size: 42px;
+  font-size: var(--fs-40);
   font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--color-moss-dark);
   font-variant-numeric: tabular-nums;
 }
 
 .preview__total span {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1399,13 +1398,13 @@ function submit() {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
 .preview__items li strong {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-moss-dark);
 }
@@ -1417,7 +1416,7 @@ function submit() {
   padding: 8px 9px;
   border-radius: 8px;
   background: var(--color-amber-soft);
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.45;
   color: var(--color-amber-ink);
 }
@@ -1437,7 +1436,7 @@ function submit() {
   padding: 8px 9px;
   border-radius: 8px;
   background: var(--color-moss-soft);
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.45;
   color: var(--color-moss-dark);
 }
@@ -1472,7 +1471,7 @@ function submit() {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1502,7 +1501,7 @@ function submit() {
 }
 
 .compose__note p {
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.55;
   color: var(--color-ink-mute);
 }
@@ -1555,16 +1554,16 @@ function submit() {
 
 .park-gate__kicker {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .park-gate__title {
-  font-size: 14px;
+  font-size: var(--fs-13);
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
 }
 
@@ -1574,9 +1573,9 @@ function submit() {
   border-radius: 999px;
   background: var(--color-moss-soft);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   white-space: nowrap;
@@ -1588,7 +1587,7 @@ function submit() {
 }
 
 .park-gate__text {
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.55;
   color: var(--color-ink-soft);
 }
@@ -1602,7 +1601,7 @@ function submit() {
 
 .park-gate__rule {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.03em;
   color: var(--color-ink-mute);
 }
@@ -1611,7 +1610,7 @@ function submit() {
   display: flex;
   align-items: flex-start;
   gap: 5px;
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-clay-ink);
 }

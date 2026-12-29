@@ -72,6 +72,32 @@ export function refreshReveals(): void {
   ScrollTrigger.refresh()
 }
 
+/**
+ * Completa al instante los reveals ya disparados de la vista visible.
+ * Durante una View Transition la llegada se captura como instantánea:
+ * si el tween va a mitad, al acabar la transición el elemento vivo
+ * retrocede unos píxeles y de opacidad (salto visible). Completarlos
+ * dentro del callback deja el crossfade como única entrada; los que
+ * aún no han entrado en pantalla conservan su animación al hacer scroll.
+ */
+export function completarRevealsActivos(): void {
+  for (const trigger of ScrollTrigger.getAll()) {
+    if (!trigger.isActive) continue
+    /* El progreso se mueve en la animación asociada: en ScrollTrigger
+       `progress` es una propiedad de lectura, llamarla lanzaba un
+       TypeError dentro del callback de la View Transition y abortaba
+       la transición entera. */
+    const animacion = trigger.animation
+    if (!animacion) continue
+    animacion.progress(1, false)
+    /* Si clearProps sigue a mano (la animación ya ha renderizado el
+       final), se borran los estilos inline para que la transición de
+       Vue de salida mande con sus clases. */
+    const limpiar = (animacion as { clearProps?: (props: string) => void }).clearProps
+    if (typeof limpiar === 'function') limpiar.call(animacion, 'opacity,transform')
+  }
+}
+
 if (typeof window !== 'undefined') {
   // Las fuentes e imágenes pueden mover el layout tras el primer pintado.
   window.addEventListener('load', () => ScrollTrigger.refresh())

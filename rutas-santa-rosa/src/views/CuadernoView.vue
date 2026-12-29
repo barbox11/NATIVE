@@ -106,10 +106,9 @@ function announce(message: string) {
 
     <main id="contenido" tabindex="-1" class="wrap page">
       <header class="chead">
-        <p class="chead__kicker">Cuaderno de campo · NATIVE</p>
-
+  
         <div class="chead__row">
-          <h1>Lo que llevas <em>anotado.</em></h1>
+          <h1>Lo que llevas anotado.</h1>
           <p class="chead__lede">
             Rutas, lugares y notas guardados en este dispositivo. Sin cuenta y sin nube: si
             borras los datos del navegador, el cuaderno también se va.
@@ -411,24 +410,6 @@ function announce(message: string) {
   border-bottom: 1px solid var(--color-line);
 }
 
-.chead__kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--color-amber-ink);
-}
-
-.chead__kicker::before {
-  content: '';
-  width: 28px;
-  height: 1px;
-  background: currentColor;
-}
-
 .chead__row {
   display: flex;
   align-items: flex-end;
@@ -440,8 +421,8 @@ function announce(message: string) {
 .chead h1 {
   max-width: 14ch;
   font-size: clamp(42px, 6.4vw, 86px);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -453,7 +434,7 @@ function announce(message: string) {
 .chead__lede {
   max-width: 40ch;
   padding-bottom: 6px;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
@@ -482,19 +463,19 @@ function announce(message: string) {
 .stats dt {
   order: 2;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.14em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .stats dd {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 30px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-28);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -508,7 +489,7 @@ function announce(message: string) {
 
 .chead__actions .btn {
   height: 40px;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
 }
 
 .chead__actions .btn:disabled {
@@ -524,7 +505,7 @@ function announce(message: string) {
   padding: 0 6px 0 14px;
   border: 1px solid var(--color-clay-ink);
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   color: var(--color-clay-ink);
 }
 
@@ -534,7 +515,7 @@ function announce(message: string) {
   padding: 0 10px;
   border: 0;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
 }
 
@@ -569,14 +550,14 @@ function announce(message: string) {
 }
 
 .block__head h2 {
-  font-size: clamp(24px, 3vw, 36px);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(var(--fs-22), 3vw, var(--fs-40));
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .block__head span {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   letter-spacing: 0.12em;
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
@@ -631,7 +612,7 @@ function announce(message: string) {
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
@@ -650,9 +631,9 @@ function announce(message: string) {
 
 .row h3 {
   margin-top: 7px;
-  font-size: clamp(21px, 2.2vw, 28px);
+  font-size: clamp(var(--fs-22), 2.2vw, var(--fs-28));
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .row h3 a {
@@ -668,7 +649,7 @@ function announce(message: string) {
   display: -webkit-box;
   margin-top: 6px;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--fs-13);
   line-height: 1.5;
   color: var(--color-ink-mute);
   -webkit-line-clamp: 2;
@@ -682,7 +663,7 @@ function announce(message: string) {
   gap: 6px;
   margin-top: 9px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   color: var(--color-ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -697,9 +678,8 @@ function announce(message: string) {
   margin-top: 9px;
   padding-left: 10px;
   border-left: 2px solid var(--color-amber);
-  font-family: var(--font-accent);
-  font-style: italic;
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-16);
   line-height: 1.4;
   color: var(--color-ink-soft);
 }
@@ -715,7 +695,7 @@ function announce(message: string) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 700;
   color: var(--color-moss-ink);
   text-decoration: none;
@@ -788,9 +768,9 @@ function announce(message: string) {
 
 .memo__name {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-amber-ink);
   text-decoration: none;
@@ -831,14 +811,14 @@ function announce(message: string) {
   resize: vertical;
   background: transparent;
   font-family: var(--font-display);
-  font-size: 15.5px;
+  font-size: var(--fs-16);
   line-height: 1.4;
   color: var(--color-ink);
 }
 
 @media (max-width: 899px) {
   .memo textarea {
-    font-size: 16px;
+    font-size: var(--fs-16);
   }
 }
 
@@ -868,19 +848,19 @@ function announce(message: string) {
 }
 
 .empty__mark {
-  font-size: 22px;
+  font-size: var(--fs-22);
   color: var(--color-amber);
 }
 
 .empty h2 {
-  font-size: clamp(28px, 4vw, 42px);
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(var(--fs-28), 4vw, var(--fs-40));
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .empty p {
   max-width: 46ch;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-mute);
 }
@@ -895,7 +875,7 @@ function announce(message: string) {
 
 .empty__actions .btn {
   height: 40px;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
 }
 
 .privacy {
@@ -906,7 +886,7 @@ function announce(message: string) {
   padding-top: 16px;
   border-top: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   letter-spacing: 0.03em;
   color: var(--color-ink-mute);
 }
@@ -1060,7 +1040,7 @@ function announce(message: string) {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.03em;
   color: var(--color-ink-mute);
 }
@@ -1068,7 +1048,7 @@ function announce(message: string) {
 .save__body strong {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1.3;
   color: var(--color-ink);
@@ -1080,7 +1060,7 @@ function announce(message: string) {
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 

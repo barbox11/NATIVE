@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
 
 .profile__tip strong {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
 
 .profile__tip span {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }

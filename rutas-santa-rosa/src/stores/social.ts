@@ -11,6 +11,9 @@ import {
   SEED_POSTS,
   SEED_USERS,
 } from '@/data/social'
+import { crearFuenteEntradas, crearFuenteEscrituras, fusionarFeed } from '@/lib/api'
+import type { ResultadoEscritura } from '@/lib/api'
+import { useSesionStore } from '@/stores/sesion'
 import { record } from '@/lib/metrics'
 import { scorePost } from '@/lib/points'
 import { getAllPhotos, putPhotos, deletePhotos, clearPhotos, deletePhoto } from '@/lib/photos-db'
@@ -39,6 +42,12 @@ import type {
 const STORAGE_KEY = 'native.social.v2'
 const LEGACY_KEY = 'native.social.v1'
 const SAVE_DELAY = 240
+/**
+ * Timer único de guardado diferido. Vive en el módulo, no en la instancia:
+ * si se crean varias instancias del store (tests), solo la última programa
+ * la escritura y un timer viejo no pisa el estado recién guardado.
+ */
+let saveTimer = 0
 const DEFAULT_FOLLOWING = ['u-valentina', 'u-mariana', 'u-lachagra']
 /** Quiénes me siguen: da cara al grafo en el sentido inverso. */
 const DEFAULT_FOLLOWERS = ['u-camilo', 'u-julian', 'u-sofia']
@@ -299,6 +308,15 @@ function sanitizeHandle(value: string): string {
 }
 
 export const useSocialStore = defineStore('social', () => {
+  /* Identidad real (paso 3b): el «yo» deja de ser el provisional `'me'`
+     cuando hay sesión en Supabase. `sesion.idReal` es `perfiles.id`, que
+     ES `auth.uid()` (migración 0002:34, FK a `auth.users(id)`; el alta de
+     entradas exige `autor_id = auth.uid()`, 0002:295-296). Sin sesión se
+     conserva exactamente el usuario demo de siempre. Todos los checks de
+     identidad de este store leen `miId.value`, nunca el id fijo. */
+  const sesion = useSesionStore()
+  const miId = computed<string>(() => sesion.idReal ?? CURRENT_USER_ID)
+
   const state = ref<SocialState>(readStorage())
   const feedFilter = ref<FeedFilter>('parati')
   /* Ámbito territorial del feed: cuando llegas desde una ruta o un lugar,
@@ -308,8 +326,6 @@ export const useSocialStore = defineStore('social', () => {
   const rankUpNotice = ref<Rank | null>(null)
   /** Se enciende cuando el navegador ya no acepta más datos (cuota llena). */
   const storageFull = ref(false)
-
-  let saveTimer = 0
 
   /* Las fotos (de entradas y avatares) viven en IndexedDB; en localStorage
      solo queda el texto. Así la cuota deja de llenarse con base64 y las
@@ -458,18 +474,299 @@ export const useSocialStore = defineStore('social', () => {
     { deep: true },
   )
 
+  /* ---------------- Feed remoto (paso 3a) ----------------
+     El feed local ya se pinta; en segundo plano se intenta la lectura
+     remota y, si llega con filas, se fusiona sin pisar interacciones ni
+     entradas propias. Sin backend configurado o sin red, no hace nada. */
+  function cargarFeedRemoto() {
+    const fuente = crearFuenteEntradas({ local: () => state.value.posts })
+    void fuente
+      .listar()
+      .then((feed) => {
+        if (feed.origen !== 'remoto') return
+        const fusion = fusionarFeed(
+          { posts: state.value.posts, usuarios: state.value.users },
+          feed,
+        )
+        /* Solo se reasigna si hubo altas: nada de despertar al watch en vano. */
+        if (fusion.posts.length !== state.value.posts.length) {
+          state.value.posts = fusion.posts
+        }
+        if (fusion.usuarios.length !== state.value.users.length) {
+          state.value.users = fusion.usuarios
+        }
+      })
+      .catch(() => {
+        /* La app sigue con el feed local: nunca se rompe por falta de backend. */
+      })
+  }
+
+  /* ---------------- Identidad de sesión (paso 3b) ----------------
+     `sesion.ts` ya escucha `onAuthStateChange` y vuelca el resultado a
+     `usuario`/`perfil`; este store sigue el `idReal` derivado de ahí.
+     Al entrar/salir/cambiar de cuenta se asegura el usuario propio en
+     la lista local y se reintenta el feed remoto con la identidad nueva
+     (la fusión es aditiva e idempotente por id de entrada). Sin sesión,
+     `idReal` es null y todo vuelve al demo local `'me'`.
+     Los `watch` viven en el ámbito del store de Pinia: se detienen solos
+     al destruirlo (sin fuga de listeners). `flush: 'sync'` hace que el
+     id real mande en cuanto cambia la sesión, sin esperar un tick. */
+  interface DatosSesion {
+    id: string
+    apodo: string
+    nombre: string
+    biografia?: string
+    avatar_url?: string | null
+    huellas?: number
+    huellas_mes?: number
+  }
+
+  /** Datos del perfil en sesión; con solo `usuario` (perfil aún en camino), del usuario de Auth. */
+  function datosDeSesion(): DatosSesion | null {
+    const id = sesion.idReal
+    if (!id) return null
+    const perfil = sesion.perfil
+    if (perfil) {
+      return {
+        id: perfil.id,
+        apodo: perfil.apodo,
+        nombre: perfil.nombre,
+        biografia: perfil.biografia,
+        avatar_url: perfil.avatar_url,
+        huellas: perfil.huellas,
+        huellas_mes: perfil.huellas_mes,
+      }
+    }
+    const usuario = sesion.usuario
+    if (!usuario) return null
+    /* Misma derivación que usa `sesion.ts` al crear el perfil si falta. */
+    const apodoDerivado = sanitizeHandle(usuario.email?.split('@')[0] ?? '')
+    const meta = usuario.user_metadata as Record<string, unknown> | undefined
+    const nombreMeta =
+      typeof meta?.full_name === 'string' && meta.full_name.trim()
+        ? meta.full_name
+        : typeof meta?.name === 'string' && meta.name.trim()
+          ? meta.name
+          : ''
+    return {
+      id: usuario.id,
+      apodo: apodoDerivado.length >= 3 ? apodoDerivado : 'explorador',
+      nombre: nombreMeta.slice(0, 40) || apodoDerivado || 'Explorador',
+    }
+  }
+
+  /**
+   * Adopta el id real en un usuario ya conocido: remapea todas las
+   * referencias locales al id anterior. Es la migración de identidad de
+   * la demo (p. ej. `'me'` → uuid) para que entradas, «útil», guardados y
+   * comentarios sigan apuntando a la misma persona. El registro de
+   * moderación NO se toca: es inmutable y conserva el actor de su momento.
+   */
+  function renombrarIdUsuario(anterior: string, nuevo: string) {
+    if (!anterior || anterior === nuevo) return
+    const usuario = state.value.users.find((item) => item.id === anterior)
+    if (usuario) usuario.id = nuevo
+    const remapear = (ids: string[]) => ids.map((id) => (id === anterior ? nuevo : id))
+    state.value.following = remapear(state.value.following)
+    state.value.followers = remapear(state.value.followers)
+    for (const post of state.value.posts) {
+      if (post.authorId === anterior) post.authorId = nuevo
+      post.useful = remapear(post.useful)
+      post.usefulAwarded = remapear(post.usefulAwarded)
+      post.savedBy = remapear(post.savedBy)
+      for (const comment of post.comments) {
+        if (comment.authorId === anterior) comment.authorId = nuevo
+      }
+      if (post.report) post.report.confirmations = remapear(post.report.confirmations)
+    }
+    for (const reporte of state.value.moderation) {
+      if (reporte.reporterId === anterior) reporte.reporterId = nuevo
+    }
+    if (persistedPhotos.delete(`avatar:${anterior}`)) {
+      persistedPhotos.add(`avatar:${nuevo}`)
+    }
+  }
+
+  /** Refresca los datos descriptivos del usuario propio desde la sesión (lo local manda en huellas/stats). */
+  function aplicarDatosDeSesion(usuario: SocialUser, datos: DatosSesion) {
+    const apodoOcupado = state.value.users.some(
+      (item) =>
+        item.id !== usuario.id && item.handle.toLowerCase() === datos.apodo.toLowerCase(),
+    )
+    if (!apodoOcupado) usuario.handle = datos.apodo
+    usuario.name = datos.nombre
+    if (datos.biografia !== undefined) usuario.bio = datos.biografia
+    if (datos.avatar_url !== undefined) usuario.avatar_url = datos.avatar_url
+  }
+
+  /**
+   * Deja al usuario de la sesión presente en la lista local, sin duplicar:
+   * si ya existe por id se refresca; si existe otro con el mismo `@apodo`
+   * (la demo migrada, misma filosofía que `fusionarFeed`) adopta el id
+   * real remapeando referencias; si no existe, se crea. Nunca lanza.
+   */
+  /* Renombre aplicado al entrar (id local → id real), para poder
+     revertirlo al salir en la misma sesión y dejar el demo intacto.
+     Solo vive en memoria: tras recargar, la identidad ya viene fusionada
+     en el estado persistido y no hay nada que revertir. */
+  let renombreDeSesion: { anterior: string; nuevo: string } | null = null
+
+  function asegurarUsuarioDeSesion() {
+    try {
+      const datos = datosDeSesion()
+      if (!datos) return
+      if (renombreDeSesion && renombreDeSesion.nuevo !== datos.id) {
+        renombreDeSesion = null
+      }
+      let objetivo: SocialUser | undefined
+      const porId = state.value.users.find((item) => item.id === datos.id)
+      const porApodo = porId
+        ? undefined
+        : state.value.users.find(
+            (item) => item.handle.toLowerCase() === datos.apodo.toLowerCase(),
+          )
+      if (porId || porApodo) {
+        objetivo = porId ?? porApodo
+        /* Misma persona con id local (demo migrada): adopta el id real
+           remapeando referencias, sin crear un duplicado. */
+        if (porApodo) {
+          renombreDeSesion = { anterior: porApodo.id, nuevo: datos.id }
+          renombrarIdUsuario(porApodo.id, datos.id)
+        }
+        if (objetivo) aplicarDatosDeSesion(objetivo, datos)
+      } else {
+        objetivo = {
+          id: datos.id,
+          name: datos.nombre,
+          handle: datos.apodo,
+          bio: datos.biografia ?? '',
+          huellas: datos.huellas ?? 0,
+          monthlyHuellas: datos.huellas_mes ?? 0,
+          avatarColor: '#078080',
+          joinedAt: new Date().toISOString(),
+          location: 'Santa Rosa de Cabal',
+          followers: 0,
+          stats: { outings: 0, distanceKm: 0, elevationGainM: 0 },
+          ...(datos.avatar_url ? { avatar_url: datos.avatar_url } : {}),
+        }
+        state.value.users.push(objetivo)
+      }
+      /* El contador refleja la lista real de seguidores, igual que el
+         watch del demo: un usuario recién asegurado no puede decir 0
+         teniendo seguidores sembrados. */
+      if (objetivo) {
+        objetivo.followers = state.value.followers.filter((id) =>
+          state.value.users.some((item) => item.id === id),
+        ).length
+      }
+    } catch {
+      /* Sin usuario propio asegurado, `me` cae al respaldo de siempre. */
+    }
+  }
+
+  watch(
+    () => sesion.idReal,
+    (nuevo, anterior) => {
+      if (nuevo === anterior) return
+      /* Al salir, si esta sesión había renombrado a un usuario local
+         (p. ej. la demo «me»), se le devuelve su id anterior: el demo
+         local queda tal cual, sin entradas huérfanas de «yo». */
+      if (nuevo === null && renombreDeSesion) {
+        const { anterior: idLocal, nuevo: idReal } = renombreDeSesion
+        renombreDeSesion = null
+        const hayLocal = state.value.users.some((item) => item.id === idLocal)
+        const hayReal = state.value.users.some((item) => item.id === idReal)
+        if (hayReal && !hayLocal) renombrarIdUsuario(idReal, idLocal)
+      }
+      asegurarUsuarioDeSesion()
+      cargarFeedRemoto()
+    },
+    { flush: 'sync' },
+  )
+
+  /* El perfil puede aterrizar después que el usuario de Auth
+     (`sincronizarPerfil` es asíncrono): entonces solo refresca el usuario
+     propio, sin repetir la lectura remota — el id real no cambió. */
+  watch(
+    () => sesion.perfil,
+    (perfil) => {
+      if (perfil) asegurarUsuarioDeSesion()
+    },
+    { flush: 'sync' },
+  )
+
+  /* Si el store nace con una sesión ya activa, el alta se hace aquí
+     (`watch` sin `immediate` no se dispara en el arranque). */
+  asegurarUsuarioDeSesion()
+
+  void cargarFeedRemoto()
+
   function syncMonth() {
     if (state.value.leagueMonth !== monthKey()) ensureMonth(state.value)
   }
 
   const me = computed<SocialUser>(
     () =>
-      state.value.users.find((user) => user.id === CURRENT_USER_ID) ?? state.value.users[0],
+      state.value.users.find((user) => user.id === miId.value) ?? state.value.users[0],
   )
 
   const myRank = computed<Rank>(() => rankFor(me.value.huellas))
   const myProgress = computed(() => rankProgress(me.value.huellas))
   const leagueLabel = computed(() => monthLabel(state.value.leagueMonth))
+
+  /* ---------------- Escrituras remotas (paso 3c) ----------------
+     El estado local se actualiza PRIMERO, como siempre (su `persist` con
+     debounce no cambia); después, y solo con sesión real, se intenta la
+     escritura en PostgREST en segundo plano. Identidad y perfil se leen al
+     vuelo porque la sesión puede cambiar mientras el store vive. */
+  const escrituras = crearFuenteEscrituras({
+    identidad: () => sesion.idReal,
+    perfil: () => ({ apodo: me.value.handle, nombre: me.value.name }),
+  })
+
+  /**
+   * Escritura remota en segundo plano: nunca bloquea la acción ni rompe la
+   * app. Sin sesión real no se intenta (el cambio ya vive en local); con
+   * fallo remoto (red, RLS 42501, tabla ausente) se ignora en silencio.
+   */
+  function escribirEnSegundoPlano(tarea: () => Promise<ResultadoEscritura>): void {
+    if (!sesion.idReal) return
+    try {
+      void tarea().catch(() => undefined)
+    } catch {
+      /* Defensa extra: ninguna fuente debería lanzar de forma síncrona. */
+    }
+  }
+
+  /**
+   * Reconciliación de ids (paso 3c).
+   *
+   * Estrategia normal: el id es el mismo desde el inicio — `entradas.id` y
+   * `comentarios.id` son `text primary key` sin default (0002:51, 0002:81),
+   * así que el id que genera el store viaja tal cual al insert. Si el
+   * backend devolviera otro id, se renombra aquí (con sus referencias) para
+   * que `fusionarFeed` reconozca la fila al releer y no la duplique.
+   */
+  function reconciliarIdEntrada(anterior: string, nuevo: string) {
+    if (!anterior || anterior === nuevo) return
+    const post = state.value.posts.find((item) => item.id === anterior)
+    if (!post || state.value.posts.some((item) => item.id === nuevo)) return
+    post.id = nuevo
+    for (const reporte of state.value.moderation) {
+      if (reporte.targetId === anterior) reporte.targetId = nuevo
+    }
+  }
+
+  function reconciliarIdComentario(entradaId: string, anterior: string, nuevo: string) {
+    const post = postById(entradaId)
+    if (!post || !anterior || anterior === nuevo) return
+    const comentario = post.comments.find((item) => item.id === anterior)
+    if (!comentario || post.comments.some((item) => item.id === nuevo)) return
+    comentario.id = nuevo
+    for (const item of post.comments) {
+      if (item.parentId === anterior) item.parentId = nuevo
+    }
+  }
 
   const sortedByRecent = (posts: Post[]) =>
     [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
@@ -481,7 +778,7 @@ export const useSocialStore = defineStore('social', () => {
   const isVisiblePost = (post: Post) =>
     !post.hidden &&
     (post.visibility !== 'seguidores' ||
-      post.authorId === CURRENT_USER_ID ||
+      post.authorId === miId.value ||
       state.value.following.includes(post.authorId))
 
   /** Entradas visibles de una ruta: alimenta la bitácora de la ficha. */
@@ -521,7 +818,7 @@ export const useSocialStore = defineStore('social', () => {
     if (feedFilter.value === 'siguiendo') {
       list = list.filter(
         (post) =>
-          post.authorId === CURRENT_USER_ID || state.value.following.includes(post.authorId),
+          post.authorId === miId.value || state.value.following.includes(post.authorId),
       )
     } else if (feedFilter.value === 'salidas') {
       list = list.filter((post) => post.type === 'salida')
@@ -548,7 +845,7 @@ export const useSocialStore = defineStore('social', () => {
   const myPosts = computed<Post[]>(() =>
     sortedByRecent(
       state.value.posts.filter(
-        (post) => post.authorId === CURRENT_USER_ID && !post.hidden,
+        (post) => post.authorId === miId.value && !post.hidden,
       ),
     ),
   )
@@ -556,7 +853,7 @@ export const useSocialStore = defineStore('social', () => {
   const savedPosts = computed<Post[]>(() =>
     sortedByRecent(
       state.value.posts.filter(
-        (post) => post.savedBy.includes(CURRENT_USER_ID) && !post.hidden,
+        (post) => post.savedBy.includes(miId.value) && !post.hidden,
       ),
     ),
   )
@@ -570,7 +867,7 @@ export const useSocialStore = defineStore('social', () => {
   )
 
   const myMonthlyPosition = computed(
-    () => leaderboardMonthly.value.findIndex((user) => user.id === CURRENT_USER_ID) + 1,
+    () => leaderboardMonthly.value.findIndex((user) => user.id === miId.value) + 1,
   )
 
   const followingUsers = computed<SocialUser[]>(() =>
@@ -600,13 +897,13 @@ export const useSocialStore = defineStore('social', () => {
       .flatMap((post) => post.comments)
       .filter(
         (comment) =>
-          comment.authorId === CURRENT_USER_ID && isWithinDays(comment.createdAt, 7),
+          comment.authorId === miId.value && isWithinDays(comment.createdAt, 7),
       ).length,
   )
 
   const dailyPosts = computed(() =>
     state.value.posts.filter(
-      (post) => post.authorId === CURRENT_USER_ID && isToday(post.createdAt),
+      (post) => post.authorId === miId.value && isToday(post.createdAt),
     ).length,
   )
 
@@ -735,13 +1032,16 @@ export const useSocialStore = defineStore('social', () => {
   }
 
   function toggleFollow(id: string) {
-    if (id === CURRENT_USER_ID) return
+    if (id === miId.value) return
     const target = state.value.users.find((user) => user.id === id)
     if (!target) return
     const index = state.value.following.indexOf(id)
     if (index >= 0) {
       state.value.following.splice(index, 1)
       target.followers = Math.max(0, target.followers - 1)
+      escribirEnSegundoPlano(() =>
+        escrituras.seguimientos.seguir(id, false, { usuarioId: miId.value }),
+      )
     } else {
       state.value.following.unshift(id)
       target.followers += 1
@@ -754,11 +1054,14 @@ export const useSocialStore = defineStore('social', () => {
         text: `Ahora sigues a ${target.name}. Sus entradas aparecen en «Siguiendo».`,
         href: `/perfil/${target.handle}`,
       })
+      escribirEnSegundoPlano(() =>
+        escrituras.seguimientos.seguir(id, true, { usuarioId: miId.value }),
+      )
     }
   }
 
   function isUseful(post: Post): boolean {
-    return post.useful.includes(CURRENT_USER_ID)
+    return post.useful.includes(miId.value)
   }
 
   /**
@@ -767,21 +1070,27 @@ export const useSocialStore = defineStore('social', () => {
    */
   function toggleUseful(postId: string): UsefulResult {
     const post = postById(postId)
-    if (!post || post.authorId === CURRENT_USER_ID) {
+    if (!post || post.authorId === miId.value) {
       return { active: false, awarded: 0, capped: false }
     }
 
-    const index = post.useful.indexOf(CURRENT_USER_ID)
+    const index = post.useful.indexOf(miId.value)
     if (index >= 0) {
       post.useful.splice(index, 1)
+      escribirEnSegundoPlano(() =>
+        escrituras.entradas.marcarUtil(post.id, false, { usuarioId: miId.value }),
+      )
       return { active: false, awarded: 0, capped: post.usefulPoints >= USEFUL_PER_POST }
     }
 
-    post.useful.unshift(CURRENT_USER_ID)
+    post.useful.unshift(miId.value)
+    escribirEnSegundoPlano(() =>
+      escrituras.entradas.marcarUtil(post.id, true, { usuarioId: miId.value }),
+    )
     let awarded = 0
 
-    if (!post.usefulAwarded.includes(CURRENT_USER_ID)) {
-      post.usefulAwarded.push(CURRENT_USER_ID)
+    if (!post.usefulAwarded.includes(miId.value)) {
+      post.usefulAwarded.push(miId.value)
       awarded = Math.min(2, Math.max(0, USEFUL_PER_POST - post.usefulPoints))
       if (awarded > 0) {
         post.usefulPoints += awarded
@@ -813,13 +1122,13 @@ export const useSocialStore = defineStore('social', () => {
   /** Confirma que un reporte sigue vigente, o retira la confirmación. */
   function toggleReportConfirmation(postId: string): { ok: boolean; active: boolean; count: number } {
     const post = postById(postId)
-    if (!post?.report || post.authorId === CURRENT_USER_ID) {
+    if (!post?.report || post.authorId === miId.value) {
       return { ok: false, active: false, count: post?.report?.confirmations.length ?? 0 }
     }
 
-    const index = post.report.confirmations.indexOf(CURRENT_USER_ID)
+    const index = post.report.confirmations.indexOf(miId.value)
     if (index >= 0) post.report.confirmations.splice(index, 1)
-    else post.report.confirmations.unshift(CURRENT_USER_ID)
+    else post.report.confirmations.unshift(miId.value)
     post.report.updatedAt = new Date().toISOString()
 
     return {
@@ -830,15 +1139,15 @@ export const useSocialStore = defineStore('social', () => {
   }
 
   function isSaved(post: Post): boolean {
-    return post.savedBy.includes(CURRENT_USER_ID)
+    return post.savedBy.includes(miId.value)
   }
 
   function toggleSave(postId: string) {
     const post = postById(postId)
     if (!post) return
-    const index = post.savedBy.indexOf(CURRENT_USER_ID)
+    const index = post.savedBy.indexOf(miId.value)
     if (index >= 0) post.savedBy.splice(index, 1)
-    else post.savedBy.unshift(CURRENT_USER_ID)
+    else post.savedBy.unshift(miId.value)
   }
 
   function pushNotification(
@@ -887,17 +1196,27 @@ export const useSocialStore = defineStore('social', () => {
     }
 
     const beforeCount = commentsThisWeek.value
-    post.comments.push({
+    const comentario = {
       id: uid('c'),
-      authorId: CURRENT_USER_ID,
+      authorId: miId.value,
       body: text,
       createdAt: new Date().toISOString(),
       ...(parent ? { parentId: parent.id } : {}),
+    }
+    post.comments.push(comentario)
+    escribirEnSegundoPlano(async () => {
+      const resultado = await escrituras.comentarios.crear(post.id, comentario, {
+        usuarioId: miId.value,
+      })
+      if (resultado.ok && resultado.id) {
+        reconciliarIdComentario(post.id, comentario.id, resultado.id)
+      }
+      return resultado
     })
 
     /* Aviso al autor de la entrada: es el mismo mecanismo (y el mismo tipo)
        que el resto del store. Si el autor soy yo, no me aviso a mí mismo. */
-    if (post.authorId !== CURRENT_USER_ID) {
+    if (post.authorId !== miId.value) {
       const author = userById(post.authorId)
       pushNotification({
         kind: 'comment',
@@ -931,7 +1250,7 @@ export const useSocialStore = defineStore('social', () => {
 
     const comment = post.comments.find((item) => item.id === commentId)
     if (!comment) return false
-    if (comment.authorId !== 'me') return false
+    if (comment.authorId !== miId.value) return false
 
     if (typeof body !== 'string') return false
     const text = body.trim()
@@ -950,7 +1269,7 @@ export const useSocialStore = defineStore('social', () => {
     if (!post) return false
     const index = post.comments.findIndex((item) => item.id === commentId)
     if (index < 0) return false
-    if (post.comments[index].authorId !== CURRENT_USER_ID) return false
+    if (post.comments[index].authorId !== miId.value) return false
 
     post.comments.splice(index, 1)
     for (const reply of post.comments) {
@@ -980,7 +1299,7 @@ export const useSocialStore = defineStore('social', () => {
 
     const isNewRoute = Boolean(
       route && !state.value.posts.some(
-        (post) => post.authorId === CURRENT_USER_ID && post.routeId === route.id,
+        (post) => post.authorId === miId.value && post.routeId === route.id,
       ),
     )
     const dailyCount = dailyPosts.value
@@ -997,7 +1316,7 @@ export const useSocialStore = defineStore('social', () => {
     const status = input.reportStatus ? REPORT_STATUS[input.reportStatus] : undefined
     const post: Post = {
       id: uid('p'),
-      authorId: CURRENT_USER_ID,
+      authorId: miId.value,
       type: input.type,
       title: input.title.trim().slice(0, 120),
       body: input.body.trim().slice(0, 1200),
@@ -1030,6 +1349,13 @@ export const useSocialStore = defineStore('social', () => {
     }
 
     state.value.posts.unshift(post)
+    escribirEnSegundoPlano(async () => {
+      const resultado = await escrituras.entradas.crear(post, { usuarioId: miId.value })
+      if (resultado.ok && resultado.id) {
+        reconciliarIdEntrada(post.id, resultado.id)
+      }
+      return resultado
+    })
 
     /* Métrica de activación: publicación, con su tipo. */
     record('published', { type: post.type })
@@ -1087,7 +1413,7 @@ export const useSocialStore = defineStore('social', () => {
     if (handle.length < 3) return { ok: false, error: 'El usuario necesita 3 caracteres.' }
 
     const taken = state.value.users.some(
-      (user) => user.id !== CURRENT_USER_ID && user.handle === handle,
+      (user) => user.id !== miId.value && user.handle === handle,
     )
     if (taken) return { ok: false, error: 'Ese usuario ya está ocupado.' }
 
@@ -1115,14 +1441,14 @@ export const useSocialStore = defineStore('social', () => {
     me.value.avatarSrc = dataUrl
     /* La clave de IndexedDB es la misma: hay que reescribirla con la foto
        nueva (si no, seguiría llegando la anterior al recargar). */
-    persistedPhotos.delete(`avatar:${CURRENT_USER_ID}`)
+    persistedPhotos.delete(`avatar:${miId.value}`)
     return { ok: true }
   }
 
   function removeAvatar() {
     delete me.value.avatarSrc
-    if (photosInIdb) void deletePhoto(`avatar:${CURRENT_USER_ID}`)
-    persistedPhotos.delete(`avatar:${CURRENT_USER_ID}`)
+    if (photosInIdb) void deletePhoto(`avatar:${miId.value}`)
+    persistedPhotos.delete(`avatar:${miId.value}`)
   }
 
   function updatePost(
@@ -1130,7 +1456,7 @@ export const useSocialStore = defineStore('social', () => {
     patch: { title: string; body: string; tags: string; visibility: 'publico' | 'seguidores' },
   ): { ok: boolean; error?: string } {
     const post = postById(id)
-    if (!post || post.authorId !== CURRENT_USER_ID) {
+    if (!post || post.authorId !== miId.value) {
       return { ok: false, error: 'Solo puedes editar tus propias entradas.' }
     }
 
@@ -1158,7 +1484,7 @@ export const useSocialStore = defineStore('social', () => {
     const index = state.value.posts.findIndex((post) => post.id === id)
     if (index < 0) return false
     const post = state.value.posts[index]
-    if (post.authorId !== CURRENT_USER_ID) return false
+    if (post.authorId !== miId.value) return false
 
     if (post.usefulPoints > 0) {
       me.value.huellas = Math.max(0, me.value.huellas - post.usefulPoints)
@@ -1214,7 +1540,7 @@ export const useSocialStore = defineStore('social', () => {
   ) {
     const entry: ModerationLogEntry = {
       at,
-      actorId: CURRENT_USER_ID,
+      actorId: miId.value,
       action,
       targetLabel,
       ...(reason ? { reason } : {}),
@@ -1234,14 +1560,14 @@ export const useSocialStore = defineStore('social', () => {
     if (kind === 'post') {
       const post = postById(targetId)
       if (!post) return { ok: false, error: 'La entrada ya no existe.' }
-      if (post.authorId === CURRENT_USER_ID) {
+      if (post.authorId === miId.value) {
         return { ok: false, error: 'No puedes denunciar tu propia entrada.' }
       }
       targetLabel = post.title
     } else {
       const user = state.value.users.find((item) => item.id === targetId)
       if (!user) return { ok: false, error: 'Ese usuario no existe.' }
-      if (user.id === CURRENT_USER_ID) {
+      if (user.id === miId.value) {
         return { ok: false, error: 'No puedes denunciar tu propio perfil.' }
       }
       targetLabel = `@${user.handle}`
@@ -1250,7 +1576,7 @@ export const useSocialStore = defineStore('social', () => {
     const already = state.value.moderation.find(
       (report) =>
         report.targetId === targetId &&
-        report.reporterId === CURRENT_USER_ID &&
+        report.reporterId === miId.value &&
         report.status !== 'descartado',
     )
     if (already) return { ok: true, already: true }
@@ -1262,7 +1588,7 @@ export const useSocialStore = defineStore('social', () => {
       targetId,
       targetLabel,
       reason: text,
-      reporterId: CURRENT_USER_ID,
+      reporterId: miId.value,
       createdAt,
       status: 'pendiente',
     })
@@ -1454,6 +1780,10 @@ export const useSocialStore = defineStore('social', () => {
     rankUpNotice,
     storageFull,
     leagueLabel,
+    /** Id del «yo»: el real con sesión, `'me'` sin sesión (paso 3b). */
+    miId,
+    /** Reintento del feed remoto (p. ej. tras un cambio de sesión). */
+    cargarFeedRemoto,
     me,
     myRank,
     myProgress,

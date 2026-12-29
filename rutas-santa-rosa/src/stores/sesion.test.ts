@@ -160,3 +160,119 @@ describe('eliminarCuenta', () => {
     expect(store.usuario).toBeNull()
   })
 })
+
+/* ---------------- Paso 3b: escucha de sesión y limpieza ---------------- */
+describe('iniciar/detener · escucha de sesión (3b)', () => {
+  type SesionFalsa = { user: { id: string; email: string; user_metadata?: Record<string, unknown> } }
+  type CallbackAuth = (evento: string, session: SesionFalsa | null) => void
+
+  function clienteSesionFalso() {
+    let callback: CallbackAuth | null = null
+    const unsubscribe = vi.fn()
+    const perfilFila = {
+      id: 'u-9',
+      apodo: 'luis',
+      nombre: 'Luis',
+      biografia: '',
+      avatar_url: null,
+      huellas: 0,
+      huellas_mes: 0,
+      en_bienvenida: false,
+      demo: false,
+    }
+    const cliente = {
+      auth: {
+        getSession: vi.fn(async () => ({ data: { session: null } })),
+        onAuthStateChange: vi.fn((cb: CallbackAuth) => {
+          callback = cb
+          return { data: { subscription: { unsubscribe } } }
+        }),
+        signOut: vi.fn(async () => ({ error: null })),
+      },
+      from: vi.fn((tabla: string) => {
+        if (tabla === 'perfiles') {
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                maybeSingle: vi.fn(async () => ({ data: perfilFila, error: null })),
+              })),
+            })),
+          }
+        }
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                limit: vi.fn(async () => ({ data: [{ id: 1 }], error: null })),
+              })),
+            })),
+          })),
+        }
+      }),
+    }
+    return {
+      cliente,
+      unsubscribe,
+      emitir: (session: SesionFalsa | null) => callback?.('SIGNED_IN', session),
+    }
+  }
+
+  it('iniciar registra una sola escucha; el cambio de sesión vuelca usuario y perfil', async () => {
+    const falso = clienteSesionFalso()
+    estadoMock.cliente = falso.cliente
+    const store = freshStore()
+
+    store.iniciar()
+    store.iniciar()
+    expect(falso.cliente.auth.onAuthStateChange).toHaveBeenCalledTimes(1)
+    expect(falso.cliente.auth.getSession).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(store.cargando).toBe(false))
+
+    falso.emitir({ user: { id: 'u-9', email: 'luis@correo.com' } })
+    await vi.waitFor(() => expect(store.perfil?.apodo).toBe('luis'))
+
+    expect(store.usuario?.id).toBe('u-9')
+    /* `perfiles.id` ES `auth.uid()`: ambos ids coinciden (paso 3b). */
+    expect(store.idReal).toBe('u-9')
+  })
+
+  it('detener desuscribe la escucha y permite volver a iniciar', async () => {
+    const falso = clienteSesionFalso()
+    estadoMock.cliente = falso.cliente
+    const store = freshStore()
+
+    store.iniciar()
+    await vi.waitFor(() => expect(store.cargando).toBe(false))
+
+    store.detener()
+    store.detener()
+    expect(falso.unsubscribe).toHaveBeenCalledTimes(1)
+
+    store.iniciar()
+    expect(falso.cliente.auth.onAuthStateChange).toHaveBeenCalledTimes(2)
+    store.detener()
+  })
+
+  it('detener sin iniciar no lanza; idReal prefiere el perfil y cae al usuario de Auth', () => {
+    const store = freshStore()
+
+    expect(() => store.detener()).not.toThrow()
+    expect(store.idReal).toBeNull()
+
+    store.usuario = { id: 'auth-1', email: 'ana@correo.com' } as never
+    expect(store.idReal).toBe('auth-1')
+
+    store.perfil = {
+      id: 'perfil-1',
+      apodo: 'ana',
+      nombre: 'Ana',
+      biografia: '',
+      avatar_url: null,
+      huellas: 0,
+      huellas_mes: 0,
+      en_bienvenida: false,
+      demo: false,
+    }
+    expect(store.idReal).toBe('perfil-1')
+  })
+})

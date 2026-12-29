@@ -58,9 +58,9 @@ const ICONS: Record<RankIcon, Component> = {
   border-radius: 999px;
   background: var(--rank-soft);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   line-height: 1.5;
   color: var(--rank-ink);
@@ -76,7 +76,7 @@ const ICONS: Record<RankIcon, Component> = {
 .rank--md {
   gap: 5px;
   padding: 3px 9px 3px 8px;
-  font-size: 9.5px;
+  font-size: var(--fs-11);
 }
 
 .rank--md svg {
@@ -87,7 +87,7 @@ const ICONS: Record<RankIcon, Component> = {
 .rank--lg {
   gap: 7px;
   padding: 5px 11px 5px 10px;
-  font-size: 11px;
+  font-size: var(--fs-11);
 }
 
 .rank--lg svg {

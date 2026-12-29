@@ -95,7 +95,7 @@ async function update() {
 .update__body strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--fs-16);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -103,7 +103,7 @@ async function update() {
 
 .update__body p {
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.4;
   color: var(--color-night-soft);
 }
@@ -122,7 +122,7 @@ async function update() {
   border: 0;
   border-radius: 999px;
   background: var(--color-inverse-surface);
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 700;
   color: var(--color-inverse-ink);
   white-space: nowrap;

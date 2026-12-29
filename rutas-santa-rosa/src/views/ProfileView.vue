@@ -398,7 +398,6 @@ onMounted(() => {
         <div class="cover__main">
           <UserAvatar :user="user" :size="86" />
           <div class="cover__id">
-            <p class="cover__kicker">Bitácora de campo · NATIVE</p>
             <h1 id="perfil-nombre">{{ user.name }}</h1>
             <p class="cover__meta">
               <span>@{{ user.handle }}</span>
@@ -918,7 +917,6 @@ onMounted(() => {
         </section>
 
         <section v-if="isMe" class="s-panel rail-cta">
-          <p class="rail-cta__kicker">Tu cuaderno</p>
           <p class="rail-cta__text">
             Las rutas y lugares que guardaste siguen aquí, incluso sin señal.
           </p>
@@ -971,19 +969,11 @@ onMounted(() => {
   min-width: 220px;
 }
 
-.cover__kicker {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 254, 254, 0.62);
-}
-
 .cover h1 {
   margin-top: 3px;
-  font-size: clamp(30px, 4.4vw, 44px);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  font-size: clamp(var(--fs-28), 4.4vw, var(--fs-40));
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   color: var(--color-on-dark);
 }
 
@@ -994,7 +984,7 @@ onMounted(() => {
   gap: 4px;
   margin-top: 5px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: rgba(255, 254, 254, 0.6);
 }
 
@@ -1006,7 +996,7 @@ onMounted(() => {
 .cover__bio {
   max-width: 48ch;
   margin-top: 9px;
-  font-size: 12px;
+  font-size: var(--fs-13);
   line-height: 1.55;
   color: rgba(255, 254, 254, 0.7);
 }
@@ -1044,8 +1034,8 @@ onMounted(() => {
 .cover__report p {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(255, 254, 254, 0.75);
 }
@@ -1090,8 +1080,8 @@ onMounted(() => {
 
 .passport__top {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.14em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1099,18 +1089,18 @@ onMounted(() => {
 .passport__value {
   margin-top: 2px;
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: var(--fs-28);
   font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .passport__label {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1120,8 +1110,8 @@ onMounted(() => {
   padding-top: 6px;
   border-top: 1px dashed var(--color-line);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
 }
@@ -1151,19 +1141,19 @@ onMounted(() => {
 
 .stats dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .stats dd {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 24px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-22);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -1171,7 +1161,7 @@ onMounted(() => {
 .stats dd small {
   margin-left: 2px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 0.7em;
   font-weight: 500;
   color: var(--color-ink-mute);
 }
@@ -1185,7 +1175,7 @@ onMounted(() => {
 
 .edit__hint {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1238,9 +1228,9 @@ onMounted(() => {
   border: 0;
   background: none;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
   text-decoration: underline;
@@ -1261,7 +1251,7 @@ onMounted(() => {
   top: 50%;
   left: 12px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
   transform: translateY(-50%);
 }
@@ -1327,14 +1317,14 @@ onMounted(() => {
 }
 
 .bitacora__head h2 {
-  font-size: 28px;
-  letter-spacing: -0.025em;
+  font-size: var(--fs-28);
+  letter-spacing: -0.02em;
 }
 
 .bitacora__head span {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1365,7 +1355,7 @@ onMounted(() => {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink-mute);
 }
@@ -1380,7 +1370,7 @@ onMounted(() => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-line) 55%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
 }
 
@@ -1469,7 +1459,7 @@ onMounted(() => {
 .tile__foot strong {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   line-height: 1.3;
   color: #fffffe;
@@ -1481,7 +1471,7 @@ onMounted(() => {
 .tile__foot small {
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: rgba(255, 254, 254, 0.78);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1503,7 +1493,7 @@ onMounted(() => {
   }
 
   .tile__foot strong {
-    font-size: 9.5px;
+    font-size: var(--fs-11);
     -webkit-line-clamp: 1;
   }
 
@@ -1521,8 +1511,8 @@ onMounted(() => {
 .reward__kind {
   display: block;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1531,21 +1521,21 @@ onMounted(() => {
   display: block;
   margin-top: 3px;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--fs-16);
   font-weight: 600;
   color: var(--color-ink);
 }
 
 .reward p {
   margin-top: 2px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.45;
   color: var(--color-ink-mute);
 }
 
 .rail-count {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1588,12 +1578,12 @@ onMounted(() => {
 }
 
 .badges strong {
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
 .badges small {
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1613,7 +1603,7 @@ onMounted(() => {
   gap: 8px;
   padding: 7px 4px;
   border-radius: 7px;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
   text-decoration: none;
 }
@@ -1635,17 +1625,9 @@ onMounted(() => {
   border-color: color-mix(in srgb, var(--color-moss) 25%, var(--color-line));
 }
 
-.rail-cta__kicker {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-moss-dark);
-}
-
 .rail-cta__text {
   margin: 5px 0 10px;
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-soft);
 }
@@ -1668,7 +1650,7 @@ onMounted(() => {
 
   .passport__value {
     margin: 0;
-    font-size: 24px;
+    font-size: var(--fs-22);
   }
 
   .passport__rank {
@@ -1715,9 +1697,9 @@ onMounted(() => {
   gap: 8px;
   margin: 0 0 10px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1732,7 +1714,7 @@ onMounted(() => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-river) 14%, transparent);
   color: var(--color-river);
-  font-size: 9px;
+  font-size: var(--fs-11);
 }
 
 .people-list {
@@ -1777,7 +1759,7 @@ onMounted(() => {
 }
 
 .person-row__id strong {
-  font-size: 14.5px;
+  font-size: var(--fs-16);
   font-weight: 600;
   color: var(--color-ink);
   overflow: hidden;
@@ -1787,7 +1769,7 @@ onMounted(() => {
 
 .person-row__id small {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.03em;
   color: var(--color-ink-mute);
   overflow: hidden;
@@ -1798,8 +1780,8 @@ onMounted(() => {
 .person-row__follow {
   flex: none;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -1808,7 +1790,7 @@ onMounted(() => {
   padding: 14px 16px;
   border: 1px dashed var(--color-line-strong);
   border-radius: 14px;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.55;
   color: var(--color-ink-mute);
 }
@@ -1830,7 +1812,7 @@ onMounted(() => {
 
 .cuenta-eliminada {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-13);
   line-height: 1.55;
   color: var(--color-ink-soft);
 }
@@ -1850,7 +1832,7 @@ onMounted(() => {
   align-items: center;
   gap: 7px;
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-16);
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--color-alert-ink);

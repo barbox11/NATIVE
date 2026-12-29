@@ -18,6 +18,8 @@ import {
   WifiOff,
 } from '@lucide/vue'
 import ElevationProfile from '@/components/routes/ElevationProfile.vue'
+import GuiaParaEstaRuta from '@/components/routes/GuiaParaEstaRuta.vue'
+import RouteArt from '@/components/routes/RouteArt.vue'
 import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import PostCard from '@/components/social/PostCard.vue'
 import RouteCard from '@/components/routes/RouteCard.vue'
@@ -36,10 +38,11 @@ import { PLACES } from '@/data/places'
 import { GUIDE_REQUIREMENTS, protectedAreaById } from '@/data/protected-areas'
 import { ROUTES, getRoute, routeIndex, routeElevation } from '@/data/routes'
 import { usePageMeta } from '@/composables/usePageMeta'
+import { nombreTransicionRuta } from '@/anim/transiciones'
 import { useCuadernoStore } from '@/stores/cuaderno'
 import { useGuidesStore } from '@/stores/guides'
 import { useSocialStore } from '@/stores/social'
-import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatKm, formatNumber } from '@/utils/format'
+import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatNumber } from '@/utils/format'
 
 const current = useRoute()
 
@@ -281,11 +284,11 @@ watch(
         <dl class="quick" v-reveal="{ delay: 0.15, y: 24, duration: 0.7 }">
           <div>
             <dt>Distancia</dt>
-            <dd>{{ formatKm(trail.distanceKm) }}</dd>
+            <dd>{{ formatDecimal(trail.distanceKm) }}<small>km</small></dd>
           </div>
           <div>
             <dt>Desnivel +</dt>
-            <dd>{{ trail.elevationGainM }} m</dd>
+            <dd>{{ trail.elevationGainM }}<small>m</small></dd>
           </div>
           <div>
             <dt>Duración</dt>
@@ -297,6 +300,16 @@ watch(
           </div>
         </dl>
       </header>
+
+      <!-- Cabecera visual: mismo arte que la tarjeta del índice; es el
+           destino del elemento compartido tarjeta → ficha. -->
+      <figure
+        class="rhead__art"
+        data-vt-destino
+        :style="`view-transition-name: ${nombreTransicionRuta(trail.slug)}`"
+      >
+        <RouteArt :route="trail" quiet />
+      </figure>
 
       <section v-if="area" class="park" aria-labelledby="park-title" v-reveal="{ y: 24 }">
         <div class="park__head">
@@ -384,6 +397,11 @@ watch(
         </div>
       </section>
 
+      <!-- Acompañamiento aconsejado: solo en nivel medio / medio alto.
+           Va tras la cabecera de datos (y tras el aviso de parque si aplica,
+           para no duplicar dos bloques de guías) y antes del mapa. -->
+      <GuiaParaEstaRuta :dificultad="trail.difficulty" :ruta-slug="trail.slug" />
+
       <section class="board">
         <div ref="mapBlock" class="board__map">
           <RouteMap
@@ -400,7 +418,7 @@ watch(
             <h2>Perfil de elevación</h2>
             <span>
               {{ formatNumber(elevation.min) }} m → {{ formatNumber(elevation.max) }} m
-              <em>· +{{ formatNumber(trail.elevationGainM) }} m</em>
+              · +{{ formatNumber(trail.elevationGainM) }} m
             </span>
           </div>
 
@@ -544,7 +562,6 @@ watch(
       <section v-if="trail" class="bitacora" aria-labelledby="bitacora-title" v-reveal="{ y: 24 }">
         <div class="bitacora__head">
           <div>
-            <p class="eyebrow">De la comunidad</p>
             <h2 id="bitacora-title">Bitácora de la ruta</h2>
           </div>
           <div class="bitacora__actions">
@@ -580,7 +597,6 @@ watch(
       <section class="more">
         <div class="more__head" v-reveal>
           <div>
-            <p class="eyebrow">Sigue la huella</p>
             <h2>Otras rutas del índice</h2>
           </div>
           <RouterLink to="/" class="more__link">Ver todas</RouterLink>
@@ -638,8 +654,8 @@ watch(
   padding-block: 6px;
   margin-top: 16px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
   text-decoration: none;
@@ -672,8 +688,8 @@ watch(
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.15em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-ink);
 }
@@ -727,17 +743,31 @@ watch(
 .rhead h1 {
   margin-top: 14px;
   font-size: clamp(38px, 5.6vw, 78px);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .rhead__summary {
   max-width: 52ch;
   margin-top: 18px;
-  font-size: clamp(14px, 1.15vw, 15.5px);
+  font-size: clamp(var(--fs-13), 1.15vw, var(--fs-16));
   line-height: 1.55;
   color: var(--color-ink-soft);
+}
+
+.rhead__art {
+  margin: 0 0 clamp(20px, 3vw, 34px);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-paper-2);
+  aspect-ratio: 21 / 9;
+  max-height: 380px;
+}
+
+.rhead__art :deep(.art) {
+  height: 100%;
 }
 
 .rhead__meta {
@@ -747,7 +777,7 @@ watch(
   gap: 10px 14px;
   margin-top: 18px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -797,8 +827,8 @@ watch(
 
 .quick dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -806,11 +836,17 @@ watch(
 .quick dd {
   margin: 4px 0 0;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: var(--fs-18);
   font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
+}
+
+.quick dd small {
+  font-size: 0.7em;
+  font-weight: 500;
+  color: var(--color-ink-mute);
 }
 
 /* ------------------------------------------------------------------
@@ -846,31 +882,25 @@ watch(
 
 .board__profile-head h2 {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .board__profile-head span {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-soft);
   font-variant-numeric: tabular-nums;
-}
-
-.board__profile-head em {
-  font-style: normal;
-  color: var(--color-moss-ink);
-  font-weight: 600;
 }
 
 .board__scale {
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
@@ -887,9 +917,9 @@ watch(
 
 .story__lead {
   font-family: var(--font-display);
-  font-size: clamp(19px, 1.9vw, 23px);
+  font-size: clamp(var(--fs-18), 1.9vw, var(--fs-22));
   line-height: 1.4;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
 }
 
@@ -897,13 +927,13 @@ watch(
   float: left;
   margin: 4px 7px 0 0;
   font-size: 2.5em;
-  line-height: 0.78;
+  line-height: 1;
   color: var(--color-moss-ink);
 }
 
 .story__text {
   margin-top: 16px;
-  font-size: 14px;
+  font-size: var(--fs-13);
   line-height: 1.68;
   color: var(--color-ink-soft);
 }
@@ -912,8 +942,8 @@ watch(
   margin-top: clamp(34px, 4vw, 52px);
   padding-bottom: 12px;
   border-bottom: 1px solid var(--color-line);
-  font-size: clamp(22px, 2.2vw, 30px);
-  letter-spacing: -0.03em;
+  font-size: clamp(var(--fs-22), 2.2vw, var(--fs-28));
+  letter-spacing: -0.02em;
 }
 
 /* Paradas */
@@ -950,7 +980,7 @@ watch(
 .stop__no {
   padding-top: 2px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--color-moss-ink);
@@ -1011,7 +1041,7 @@ watch(
 
 .stop__kind {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-amber-ink);
@@ -1019,7 +1049,7 @@ watch(
 
 .stop__km {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
@@ -1027,17 +1057,17 @@ watch(
 .stop__name {
   display: block;
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: var(--fs-18);
   font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
 }
 
 .stop__note {
   display: block;
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -1057,7 +1087,7 @@ watch(
   border: 1px solid var(--color-line);
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.02em;
   color: var(--color-ink-soft);
 }
@@ -1078,7 +1108,7 @@ watch(
 .tips li {
   position: relative;
   padding-left: 20px;
-  font-size: 13px;
+  font-size: var(--fs-13);
   line-height: 1.55;
   color: var(--color-ink-soft);
 }
@@ -1117,9 +1147,9 @@ watch(
   padding-bottom: 10px;
   border-bottom: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1142,8 +1172,8 @@ watch(
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -1156,7 +1186,7 @@ watch(
 
 .facts dd {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.45;
   color: var(--color-ink-soft);
 }
@@ -1179,7 +1209,7 @@ watch(
 
 .side__note-label {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-amber-ink);
@@ -1188,7 +1218,7 @@ watch(
 .side__note p:last-child {
   margin-top: 5px;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--fs-16);
   line-height: 1.25;
   letter-spacing: -0.02em;
   color: var(--color-ink);
@@ -1212,14 +1242,14 @@ watch(
   resize: vertical;
   background: transparent;
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--fs-13);
   line-height: 1.5;
   color: var(--color-ink);
 }
 
 @media (max-width: 899px) {
   .side__memo textarea {
-    font-size: 16px;
+    font-size: var(--fs-16);
   }
 }
 
@@ -1235,7 +1265,7 @@ watch(
 
 .side__memo-hint {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.04em;
   color: var(--color-ink-mute);
 }
@@ -1260,9 +1290,9 @@ watch(
 
 .bitacora__head h2 {
   margin-top: 10px;
-  font-size: clamp(24px, 2.8vw, 38px);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(var(--fs-22), 2.8vw, var(--fs-40));
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .bitacora__actions {
@@ -1281,8 +1311,8 @@ watch(
   padding-bottom: 3px;
   border-bottom: 1px solid var(--color-line-strong);
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
   text-decoration: none;
@@ -1314,7 +1344,7 @@ watch(
 .bitacora__empty p {
   max-width: 56ch;
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-mute);
 }
@@ -1341,8 +1371,8 @@ watch(
   align-items: center;
   gap: 9px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-ink);
 }
@@ -1356,17 +1386,17 @@ watch(
 
 .more__head h2 {
   margin-top: 10px;
-  font-size: clamp(24px, 2.8vw, 38px);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(var(--fs-22), 2.8vw, var(--fs-40));
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .more__link {
   padding-bottom: 4px;
   border-bottom: 1px solid var(--color-line-strong);
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
   text-decoration: none;
@@ -1387,7 +1417,7 @@ watch(
   min-height: 18px;
   margin-top: 26px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   letter-spacing: 0.03em;
   color: var(--color-moss-ink);
 }
@@ -1404,14 +1434,14 @@ watch(
 }
 
 .missing h1 {
-  font-size: clamp(30px, 4vw, 54px);
-  line-height: 0.96;
-  letter-spacing: -0.04em;
+  font-size: clamp(var(--fs-28), 4vw, var(--fs-56));
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
 .missing p {
   max-width: 42ch;
-  font-size: 14px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
 }
 
@@ -1462,6 +1492,11 @@ watch(
     height: 340px;
   }
 
+  .rhead__art {
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+  }
+
   .rhead__meta-sep {
     display: none;
   }
@@ -1482,7 +1517,7 @@ watch(
   }
 
   .stop__name {
-    font-size: 17px;
+    font-size: var(--fs-18);
   }
 
   .more__head {
@@ -1540,23 +1575,23 @@ watch(
 
 .park__kicker {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.13em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
 }
 
 .park__head h2 {
   margin-top: 2px;
-  font-size: clamp(20px, 2.6vw, 26px);
+  font-size: clamp(var(--fs-22), 2.6vw, var(--fs-28));
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 
 .park__lede {
   max-width: 78ch;
   margin-top: 5px;
-  font-size: 12px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-soft);
 }
@@ -1574,15 +1609,15 @@ watch(
 
 .park__facts dt {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
 
 .park__facts dd {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1.35;
   color: var(--color-ink);
@@ -1598,7 +1633,7 @@ watch(
 .park__entries h3,
 .park__req-group h3 {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--color-ink);
@@ -1641,12 +1676,12 @@ watch(
 }
 
 .park__entries strong {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink);
 }
 
 .park__entries small {
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.45;
   color: var(--color-ink-mute);
 }
@@ -1660,8 +1695,8 @@ watch(
   border-radius: 10px;
   background: var(--color-paper);
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   cursor: pointer;
@@ -1683,7 +1718,7 @@ watch(
 
 .park__req-group p {
   margin: 2px 0 6px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -1693,14 +1728,14 @@ watch(
   gap: 4px;
   margin: 0;
   padding-left: 16px;
-  font-size: 11px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-soft);
 }
 
 .park__source {
   margin-top: 10px;
-  font-size: 10px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }
@@ -1721,7 +1756,7 @@ watch(
 
 .park__ok,
 .park__pending {
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   line-height: 1.45;
 }
 
@@ -1739,7 +1774,7 @@ watch(
   gap: 4px;
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   line-height: 1.5;
   color: var(--color-ink-mute);
 }

@@ -126,13 +126,13 @@ function onSort(event: Event) {
   display: flex;
   align-items: baseline;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
 }
 
 .list__count strong {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: var(--fs-16);
   font-weight: 600;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
@@ -155,7 +155,7 @@ function onSort(event: Event) {
   border-radius: 10px;
   background: var(--color-card);
   color: var(--color-ink-soft);
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   transition:
     background 0.15s ease,
@@ -182,13 +182,13 @@ function onSort(event: Event) {
 .filter-btn__badge {
   display: grid;
   place-items: center;
-  min-width: 15px;
-  height: 15px;
+  min-width: 19px;
+  height: 19px;
   padding: 0 4px;
   border-radius: 999px;
   background: var(--color-amber);
   color: #141414;
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   font-weight: 800;
 }
 
@@ -207,7 +207,7 @@ function onSort(event: Event) {
   border-radius: 10px;
   background: var(--color-card);
   color: var(--color-ink-soft);
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   text-overflow: ellipsis;
   cursor: pointer;
@@ -215,7 +215,7 @@ function onSort(event: Event) {
 
 @media (max-width: 899px) {
   .sort select {
-    font-size: 16px;
+    font-size: var(--fs-16);
   }
 }
 
@@ -279,13 +279,13 @@ function onSort(event: Event) {
 }
 
 .empty h3 {
-  font-size: 17px;
-  letter-spacing: -0.015em;
+  font-size: var(--fs-18);
+  letter-spacing: -0.01em;
 }
 
 .empty p {
   max-width: 30ch;
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.45;
   color: var(--color-ink-mute);
 }

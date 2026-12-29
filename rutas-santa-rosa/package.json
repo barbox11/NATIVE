@@ -12,11 +12,14 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@inspira-ui/plugins": "^0.0.2",
     "@lucide/vue": "^1.67.0",
     "@supabase/supabase-js": "^2.120.1",
     "gsap": "^3.15.1",
     "maplibre-gl": "^6.16.0",
+    "motion-v": "^2.15.0",
     "pinia": "^4.1.0",
+    "reka-ui": "^2.13.1",
     "vue": "^3.5.44",
     "vue-router": "^5.4.0"
   },
@@ -27,6 +30,7 @@
     "@vitejs/plugin-vue": "^6.0.10",
     "@vue/tsconfig": "^0.9.1",
     "happy-dom": "^21.0.4",
+    "shadcn-vue": "^2.9.0",
     "tailwindcss": "^4.3.4",
     "typescript": "~6.0.3",
     "vite": "^8.3.5",

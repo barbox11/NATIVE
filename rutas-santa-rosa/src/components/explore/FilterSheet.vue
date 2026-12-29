@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from 'reka-ui'
 import { RotateCcw, X } from '@lucide/vue'
 import { useExploreStore } from '@/stores/explore'
 import { DIFFICULTY_LABEL } from '@/utils/format'
@@ -13,215 +21,176 @@ const explore = useExploreStore()
 const { difficulty, onlyKid, onlyPet, onlyNoSignal, maxDistance, filtered, activeFilterCount } =
   storeToRefs(explore)
 
-const panel = ref<HTMLElement | null>(null)
-
 const DIFFICULTIES: Array<Difficulty | 'todas'> = ['todas', 'facil', 'moderada', 'dificil', 'extrema']
 
 function label(value: Difficulty | 'todas') {
   return value === 'todas' ? 'Todas' : DIFFICULTY_LABEL[value]
 }
 
-/* Trampa de foco: el Tab queda dentro del diálogo mientras esté abierto
-   (WCAG 2.4.3 / 2.1.2) y Escape lo cierra desde cualquier punto. */
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
-function focusables(): HTMLElement[] {
-  return panel.value ? Array.from(panel.value.querySelectorAll<HTMLElement>(FOCUSABLE)) : []
+/* El Dialog de Reka aporta lo que antes se hacía a mano en este archivo:
+   trampa de foco (WCAG 2.4.3 / 2.1.2), Escape, clic fuera, bloqueo de
+   scroll del body y ARIA. Aquí solo queda traducir su cierre al emit. */
+function onOpenChange(open: boolean) {
+  if (!open) emit('close')
 }
 
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    emit('close')
-    return
-  }
-  if (event.key !== 'Tab') return
-
-  const items = focusables()
-  if (!items.length) {
-    event.preventDefault()
-    panel.value?.focus()
-    return
-  }
-  const first = items[0]
-  const last = items[items.length - 1]
-  const active = document.activeElement
-  const inside = active instanceof Node && panel.value?.contains(active) === true
-
-  if (!inside) {
-    event.preventDefault()
-    ;(event.shiftKey ? last : first).focus()
-    return
-  }
-  if (event.shiftKey && (active === first || active === panel.value)) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && (active === last || active === panel.value)) {
-    event.preventDefault()
-    first.focus()
-  }
+/* Foco inicial en el propio panel (tabindex="-1"), como antes, no en el
+   primer control: quien abre la hoja conserva su contexto al leerla. */
+function onOpenAutoFocus(event: Event) {
+  event.preventDefault()
+  document.getElementById('filters-panel')?.focus()
 }
-
-let previousOverflow = ''
-let previousActiveElement: HTMLElement | null = null
-
-watch(
-  () => props.open,
-  async (open) => {
-    if (open) {
-      previousOverflow = document.body.style.overflow
-      previousActiveElement = document.activeElement instanceof HTMLElement ? document.activeElement : null
-      document.body.style.overflow = 'hidden'
-      await nextTick()
-      panel.value?.focus()
-      window.addEventListener('keydown', onKeydown, true)
-    } else {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKeydown, true)
-      /* El foco vuelve al control que abrió la hoja. */
-      previousActiveElement?.focus()
-      previousActiveElement = null
-    }
-  },
-)
-
-onBeforeUnmount(() => {
-  document.body.style.overflow = previousOverflow
-  window.removeEventListener('keydown', onKeydown, true)
-  previousActiveElement?.focus()
-  previousActiveElement = null
-})
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="fade">
-      <div v-if="open" class="overlay" @click.self="emit('close')">
-        <Transition name="drawer" appear>
-          <section
-            ref="panel"
-            id="filters-panel"
-            class="drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="filters-title"
-            tabindex="-1"
-          >
-            <header class="drawer__head">
-              <div>
-                <p class="drawer__eyebrow">Ajusta la búsqueda</p>
-                <h2 id="filters-title">Filtros del mapa</h2>
-              </div>
-              <button type="button" class="drawer__close" aria-label="Cerrar filtros" @click="emit('close')">
-                <X aria-hidden="true" />
-              </button>
-            </header>
+  <DialogRoot :open="props.open" modal @update:open="onOpenChange">
+    <DialogPortal>
+      <DialogOverlay class="overlay" />
+      <DialogContent
+        as="section"
+        id="filters-panel"
+        class="drawer"
+        tabindex="-1"
+        @open-auto-focus="onOpenAutoFocus"
+      >
+        <header class="drawer__head">
+          <div>
+            <p class="drawer__eyebrow">Ajusta la búsqueda</p>
+            <DialogTitle class="drawer__title">Filtros del mapa</DialogTitle>
+          </div>
+          <DialogClose as-child>
+            <button type="button" class="drawer__close" aria-label="Cerrar filtros">
+              <X aria-hidden="true" />
+            </button>
+          </DialogClose>
+        </header>
 
-            <div class="drawer__body scroll-area">
-              <fieldset class="group">
-                <legend class="group__label">Dificultad</legend>
-                <div class="segmented">
-                  <button
-                    v-for="value in DIFFICULTIES"
-                    :key="value"
-                    type="button"
-                    class="segmented__item"
-                    :class="{ 'is-active': difficulty === value }"
-                    :aria-pressed="difficulty === value"
-                    @click="difficulty = value"
-                  >
-                    {{ label(value) }}
-                  </button>
-                </div>
-              </fieldset>
+        <DialogDescription class="sr-only">
+          Dificultad, distancia máxima y compañía para acampar: los cambios se aplican al instante
+          sobre la lista de lugares.
+        </DialogDescription>
 
-              <div class="group">
-                <div class="group__row">
-                  <label class="group__label" for="distance-range">Distancia máxima</label>
-                  <output class="group__value" for="distance-range">{{ maxDistance }} km</output>
-                </div>
-                <input
-                  id="distance-range"
-                  v-model.number="maxDistance"
-                  class="range"
-                  type="range"
-                  min="1"
-                  max="30"
-                  step="1"
-                  :style="{ '--pct': `${((maxDistance - 1) / 29) * 100}%` }"
-                />
-                <div class="range__scale" aria-hidden="true">
-                  <span>1 km</span>
-                  <span>30 km</span>
-                </div>
-              </div>
-
-              <fieldset class="group">
-                <legend class="group__label">¿Con quién vas?</legend>
-
-                <label class="switch">
-                  <span class="switch__text">
-                    <strong>Apto para niños</strong>
-                    <small>Caminos cortos y seguros en familia</small>
-                  </span>
-                  <input v-model="onlyKid" type="checkbox" class="switch__input" />
-                  <span class="switch__track" aria-hidden="true"><span class="switch__thumb" /></span>
-                </label>
-
-                <label class="switch">
-                  <span class="switch__text">
-                    <strong>Apto para mascotas</strong>
-                    <small>Lugares donde puede entrar tu perro</small>
-                  </span>
-                  <input v-model="onlyPet" type="checkbox" class="switch__input" />
-                  <span class="switch__track" aria-hidden="true"><span class="switch__thumb" /></span>
-                </label>
-
-                <label class="switch">
-                  <span class="switch__text">
-                    <strong>Zona sin señal</strong>
-                    <small>Para desconectarte de verdad</small>
-                  </span>
-                  <input v-model="onlyNoSignal" type="checkbox" class="switch__input" />
-                  <span class="switch__track" aria-hidden="true"><span class="switch__thumb" /></span>
-                </label>
-              </fieldset>
-            </div>
-
-            <footer class="drawer__foot">
+        <div class="drawer__body scroll-area">
+          <fieldset class="group">
+            <legend class="group__label">Dificultad</legend>
+            <div class="segmented">
               <button
+                v-for="value in DIFFICULTIES"
+                :key="value"
                 type="button"
-                class="drawer__reset"
-                :disabled="activeFilterCount === 0"
-                @click="explore.clearFilters()"
+                class="segmented__item"
+                :class="{ 'is-active': difficulty === value }"
+                :aria-pressed="difficulty === value"
+                @click="difficulty = value"
               >
-                <RotateCcw aria-hidden="true" />
-                Limpiar
+                {{ label(value) }}
               </button>
-              <button type="button" class="drawer__apply" @click="emit('close')">
-                Ver {{ filtered.length }} {{ filtered.length === 1 ? 'lugar' : 'lugares' }}
-              </button>
-            </footer>
-          </section>
-        </Transition>
-      </div>
-    </Transition>
-  </Teleport>
+            </div>
+          </fieldset>
+
+          <div class="group">
+            <div class="group__row">
+              <label class="group__label" for="distance-range">Distancia máxima</label>
+              <output class="group__value" for="distance-range">{{ maxDistance }} km</output>
+            </div>
+            <input
+              id="distance-range"
+              v-model.number="maxDistance"
+              class="range"
+              type="range"
+              min="1"
+              max="30"
+              step="1"
+              :style="{ '--pct': `${((maxDistance - 1) / 29) * 100}%` }"
+            />
+            <div class="range__scale" aria-hidden="true">
+              <span>1 km</span>
+              <span>30 km</span>
+            </div>
+          </div>
+
+          <fieldset class="group">
+            <legend class="group__label">¿Con quién vas?</legend>
+
+            <label class="switch">
+              <span class="switch__text">
+                <strong>Apto para niños</strong>
+                <small>Caminos cortos y seguros en familia</small>
+              </span>
+              <input v-model="onlyKid" type="checkbox" class="switch__input" />
+              <span class="switch__track" aria-hidden="true"><span class="switch__thumb" /></span>
+            </label>
+
+            <label class="switch">
+              <span class="switch__text">
+                <strong>Apto para mascotas</strong>
+                <small>Lugares donde puede entrar tu perro</small>
+              </span>
+              <input v-model="onlyPet" type="checkbox" class="switch__input" />
+              <span class="switch__track" aria-hidden="true"><span class="switch__thumb" /></span>
+            </label>
+
+            <label class="switch">
+              <span class="switch__text">
+                <strong>Zona sin señal</strong>
+                <small>Para desconectarte de verdad</small>
+              </span>
+              <input v-model="onlyNoSignal" type="checkbox" class="switch__input" />
+              <span class="switch__track" aria-hidden="true"><span class="switch__thumb" /></span>
+            </label>
+          </fieldset>
+        </div>
+
+        <footer class="drawer__foot">
+          <button
+            type="button"
+            class="drawer__reset"
+            :disabled="activeFilterCount === 0"
+            @click="explore.clearFilters()"
+          >
+            <RotateCcw aria-hidden="true" />
+            Limpiar
+          </button>
+          <DialogClose as-child>
+            <button type="button" class="drawer__apply">
+              Ver {{ filtered.length }} {{ filtered.length === 1 ? 'lugar' : 'lugares' }}
+            </button>
+          </DialogClose>
+        </footer>
+      </DialogContent>
+    </DialogPortal>
+  </DialogRoot>
 </template>
 
 <style scoped>
+/* Overlay y hoja son los elementos de Reka vestidos con los tokens de la
+   casa. La entrada/salida se anima con data-state (open/closed) en vez de
+   <Transition> de Vue: Presence de Reka mantiene el nodo hasta que la
+   animación de salida termina. El desplazamiento de entrada vive en
+   variables para reutilizar la misma clave en lateral y en hoja inferior. */
 .overlay {
   position: fixed;
   inset: 0;
   z-index: 120;
-  display: flex;
-  justify-content: flex-end;
   background: rgba(29, 29, 29, 0.42);
   backdrop-filter: blur(2px);
 }
 
+.overlay[data-state='open'] {
+  animation: overlay-in 0.2s ease-out both;
+}
+
+.overlay[data-state='closed'] {
+  animation: overlay-out 0.2s ease-out both;
+}
+
 .drawer {
+  --drawer-dx: 28px;
+  --drawer-dy: 0px;
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 121;
   display: flex;
   flex-direction: column;
   width: min(400px, 100%);
@@ -230,6 +199,38 @@ onBeforeUnmount(() => {
   background: var(--color-paper);
   box-shadow: -26px 0 70px -34px rgba(20, 20, 20, 0.7);
   outline: none;
+}
+
+.drawer[data-state='open'] {
+  animation: drawer-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.drawer[data-state='closed'] {
+  animation: drawer-out 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes overlay-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translate(var(--drawer-dx), var(--drawer-dy));
+  }
+}
+
+@keyframes drawer-out {
+  to {
+    transform: translate(var(--drawer-dx), var(--drawer-dy));
+  }
 }
 
 .drawer__head {
@@ -242,17 +243,17 @@ onBeforeUnmount(() => {
 }
 
 .drawer__eyebrow {
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-ink);
 }
 
-.drawer__head h2 {
+.drawer__title {
   margin-top: 3px;
-  font-size: 22px;
-  letter-spacing: -0.025em;
+  font-size: var(--fs-22);
+  letter-spacing: -0.01em;
 }
 
 .drawer__close {
@@ -297,7 +298,7 @@ onBeforeUnmount(() => {
 .group__label {
   display: block;
   padding: 0;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -313,7 +314,7 @@ onBeforeUnmount(() => {
 
 .group__value {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: var(--fs-18);
   font-weight: 600;
   color: var(--color-moss-ink);
   font-variant-numeric: tabular-nums;
@@ -338,7 +339,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  font-size: 12px;
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-ink-soft);
   transition:
@@ -403,7 +404,7 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   margin-top: 6px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
@@ -434,13 +435,13 @@ onBeforeUnmount(() => {
 }
 
 .switch__text strong {
-  font-size: 13px;
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-ink);
 }
 
 .switch__text small {
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -504,7 +505,7 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   background: transparent;
   color: var(--color-ink-soft);
-  font-size: 13px;
+  font-size: var(--fs-13);
   font-weight: 600;
 }
 
@@ -525,7 +526,7 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   background: var(--color-ink);
   color: var(--color-paper);
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   transition:
     background 0.15s ease-out,
@@ -542,32 +543,12 @@ onBeforeUnmount(() => {
   }
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease-out;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
-.drawer-enter-active,
-.drawer-leave-active {
-  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.drawer-enter-from,
-.drawer-leave-to {
-  transform: translateX(28px);
-}
-
 @media (max-width: 1023px) {
-  .overlay {
-    align-items: flex-end;
-  }
-
   .drawer {
+    --drawer-dx: 0px;
+    --drawer-dy: 32px;
+    top: auto;
+    bottom: 0;
     width: 100%;
     height: auto;
     max-height: 88svh;
@@ -582,11 +563,6 @@ onBeforeUnmount(() => {
 
   .drawer__body {
     padding: 14px 16px 20px;
-  }
-
-  .drawer-enter-from,
-  .drawer-leave-to {
-    transform: translateY(32px);
   }
 }
 

@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(8px);
   box-shadow: 0 12px 26px -22px rgba(35, 35, 35, 0.9);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-9);
   color: var(--color-ink-soft);
   pointer-events: none;
 }
@@ -447,7 +447,7 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--color-moss-soft) 80%, transparent);
   backdrop-filter: blur(8px);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   letter-spacing: 0.03em;
   color: var(--color-moss-dark);
   pointer-events: none;
@@ -503,12 +503,12 @@ onBeforeUnmount(() => {
 }
 
 .route-map__fallback h2 {
-  font-size: 19px;
+  font-size: var(--fs-18);
 }
 
 .route-map__fallback p {
   max-width: 36ch;
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--color-ink-mute);
 }
 
@@ -516,7 +516,7 @@ onBeforeUnmount(() => {
   .route-map__legend {
     top: 10px;
     left: 10px;
-    font-size: 9px;
+    font-size: var(--fs-9);
   }
 
   .route-map__park {

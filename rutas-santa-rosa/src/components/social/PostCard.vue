@@ -22,6 +22,7 @@ import { rankFor } from '@/data/ranks'
 import { reportStatusById } from '@/data/reports'
 import { ROUTES } from '@/data/routes'
 import { useSocialStore } from '@/stores/social'
+import { nombreTransicionPublicacion } from '@/anim/transiciones'
 import { formatDecimal, formatDuration, formatNumber } from '@/utils/format'
 import { timeAgo } from '@/utils/time'
 import type { Post } from '@/types/social'
@@ -248,6 +249,7 @@ async function share() {
       v-if="post.photos.length"
       :to="href"
       class="post__media"
+      :data-vt="nombreTransicionPublicacion(post.id)"
       :aria-label="`Ver fotos de ${post.title}`"
     >
       <PostArt
@@ -387,7 +389,7 @@ async function share() {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -409,14 +411,14 @@ async function share() {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
 
 .post__type {
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--cat) 70%, var(--color-ink));
 }
@@ -430,19 +432,24 @@ async function share() {
   background: transparent;
   color: var(--color-ink);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+    background 0.15s var(--ease-out),
+    color 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out),
+    transform 0.16s var(--ease-out);
 }
 
 .post__follow:hover {
   border-color: var(--color-ink);
+}
+
+.post__follow:active {
+  transform: scale(0.97);
 }
 
 .post__follow.is-on {
@@ -465,9 +472,9 @@ async function share() {
   border-radius: 999px;
   background: color-mix(in srgb, var(--cat) 9%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   /* La tinta de categoría no llegaba a 4.5:1 sobre la píldora; el texto va
      en tinta suave y la categoría se queda en icono y borde. */
@@ -500,14 +507,14 @@ async function share() {
 }
 
 .post__title {
-  font-size: clamp(21px, 2.5vw, 27px);
+  font-size: clamp(var(--fs-22), 2.5vw, var(--fs-28));
   line-height: 1.08;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 .post--dense .post__title {
-  font-size: 20px;
+  font-size: var(--fs-22);
 }
 
 .post__title a {
@@ -533,7 +540,7 @@ async function share() {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -559,7 +566,7 @@ async function share() {
   align-items: center;
   gap: 6px;
   margin-top: 6px;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   color: var(--color-ink-soft);
 }
 
@@ -569,8 +576,8 @@ async function share() {
   border-radius: 999px;
   background: var(--color-paper-2);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -598,9 +605,9 @@ async function share() {
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink);
 }
@@ -612,13 +619,13 @@ async function share() {
 
 .report__head time {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
   font-variant-numeric: tabular-nums;
 }
 
 .report__advice {
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.45;
   color: var(--color-ink-soft);
 }
@@ -632,7 +639,7 @@ async function share() {
   padding-top: 6px;
   border-top: 1px dashed color-mix(in srgb, var(--rep) 26%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-ink-mute);
 }
 
@@ -642,7 +649,7 @@ async function share() {
   border: 1px solid color-mix(in srgb, var(--rep) 40%, transparent);
   border-radius: 999px;
   background: var(--color-card);
-  font-size: 9px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink);
 }
@@ -679,6 +686,19 @@ async function share() {
   aspect-ratio: 16 / 11;
 }
 
+/* Zoom suave del arte dentro de su marco (overflow hidden arriba),
+   solo con puntero fino. La tarjeta del feed no se eleva: es una
+   lista densa de uso frecuente. */
+.post__media :deep(.post-art) {
+  transition: transform 0.25s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .post__media:hover :deep(.post-art) {
+    transform: scale(1.03);
+  }
+}
+
 .post__more {
   position: absolute;
   right: 10px;
@@ -689,7 +709,7 @@ async function share() {
   background: rgba(27, 27, 27, 0.68);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   color: var(--color-on-dark);
 }
 
@@ -699,20 +719,20 @@ async function share() {
   left: 12px;
   z-index: 3;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   letter-spacing: 0.08em;
   color: rgba(248, 245, 242, 0.74);
 }
 
 .post__body {
-  font-size: 13.5px;
+  font-size: var(--fs-13);
   line-height: 1.6;
   color: var(--color-ink-soft);
   white-space: pre-line;
 }
 
 .post--dense .post__body {
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   line-height: 1.55;
 }
 
@@ -727,8 +747,8 @@ async function share() {
   width: fit-content;
   margin-top: -4px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-moss-dark);
   text-decoration: none;
@@ -761,8 +781,8 @@ async function share() {
   align-items: center;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-11);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-mute);
 }
@@ -775,7 +795,7 @@ async function share() {
 .post__stats dd {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
@@ -792,7 +812,7 @@ async function share() {
 
 .post__tags li {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.02em;
   color: var(--color-river-ink);
 }
@@ -827,14 +847,14 @@ async function share() {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  font-size: 10.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   color: var(--color-ink-mute);
   text-decoration: none;
   transition:
-    background 0.16s ease-out,
-    color 0.16s ease-out,
-    transform 0.16s ease-out;
+    background 0.16s var(--ease-out),
+    color 0.16s var(--ease-out),
+    transform 0.16s var(--ease-out);
 }
 
 .act svg {
@@ -901,7 +921,7 @@ async function share() {
 }
 
 .pcomment p {
-  font-size: 11px;
+  font-size: var(--fs-11);
   line-height: 1.45;
   color: var(--color-ink-soft);
 }
@@ -914,7 +934,7 @@ async function share() {
 .post__allcomments {
   width: fit-content;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-11);
   letter-spacing: 0.04em;
   color: var(--color-ink-mute);
   text-decoration: none;
@@ -966,7 +986,9 @@ async function share() {
     animation: none;
   }
 
-  .act:not(:disabled):active {
+  .act:not(:disabled):active,
+  .post__follow:active,
+  .post__media:hover :deep(.post-art) {
     transform: none;
   }
 }

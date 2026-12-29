@@ -87,10 +87,27 @@
 @theme {
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Bricolage no tiene cursiva real: los acentos editoriales van en una
-     serif de alto contraste para no depender de una oblicua sintética. */
+  /* Instrument Serif queda como voz editorial: solo frases completas en
+     dos ranuras (manifiesto del pie y línea de bienvenida), nunca acentos
+     de una palabra dentro de titulares. */
   --font-accent: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+
+  /* Escala tipográfica única: 11 · 13 · 16 · 18 · 22 · 28 · 40 · 56 · 72.
+     --fs-9 es solo para marginalia mono decorativa (sello, coordenadas,
+     atribución de mapa); el texto funcional nunca baja de 11 px. Los
+     clamp() conservan su fluido y usan estos pasos como extremos (los
+     pósteres >72 px mantienen extremos propios). */
+  --fs-9: 9px;
+  --fs-11: 11px;
+  --fs-13: 13px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-22: 22px;
+  --fs-28: 28px;
+  --fs-40: 40px;
+  --fs-56: 56px;
+  --fs-72: 72px;
 
   --color-paper: #f8f5f2;
   --color-paper-2: #f1ece7;
@@ -257,8 +274,8 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: var(--fs-16);
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -292,20 +309,27 @@
   h4 {
     margin: 0;
     font-family: var(--font-display);
-    font-weight: 600;
+  }
+
+  /* Titulares en una sola familia y un solo peso por nivel, sin acentos
+     serif de una palabra: la personalidad va en el dato mono, no en el adorno. */
+  h1 {
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-weight: 700;
+    line-height: 1.15;
     letter-spacing: -0.01em;
   }
 
-  /* Acento editorial: la cursiva dentro de titulares va en Instrument Serif,
-     porque la grotesca de titulares no trae cursiva real. */
-  h1 em,
-  h2 em,
-  h3 em,
-  h4 em {
-    font-family: var(--font-accent);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.005em;
+  h3,
+  h4 {
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
   }
 
   p {
@@ -500,12 +524,12 @@ body::before {
   border-radius: 999px;
   background: var(--color-ink);
   box-shadow: 0 12px 28px -14px rgba(35, 35, 35, 0.9);
-  font-size: 13px;
+  font-size: var(--fs-13);
   font-weight: 600;
   color: var(--color-paper);
   text-decoration: none;
   transform: translateY(calc(-100% - 24px));
-  transition: transform 0.18s ease;
+  transition: transform 0.18s var(--ease-out);
 }
 
 .skip-link:focus {
@@ -560,7 +584,7 @@ main:focus {
   height: 54px;
   transform: scale(var(--pin-k));
   transform-origin: 50% 100%;
-  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.22s var(--ease-out);
 }
 
 .pin:hover .pin__inner {
@@ -621,7 +645,7 @@ main:focus {
 
 .pin__num {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -779,7 +803,7 @@ main:focus {
   border-radius: 4px;
   background: color-mix(in srgb, var(--color-card) 92%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   line-height: 1.5;
   color: var(--color-ink-soft);
   white-space: nowrap;
@@ -805,7 +829,7 @@ main:focus {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-moss-soft) 82%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   letter-spacing: 0.02em;
   color: var(--color-moss-dark);
   white-space: nowrap;
@@ -834,10 +858,10 @@ main:focus {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-card) 94%, transparent);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   font-weight: 600;
   line-height: 1.5;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
   white-space: nowrap;
@@ -938,7 +962,7 @@ div.maplibregl-map {
   border-radius: 10px 0 0 0;
   background: var(--color-card) !important;
   color: var(--color-ink-soft) !important;
-  font-size: 10px;
+  font-size: var(--fs-9);
 }
 
 .map-shell .maplibregl-ctrl-attrib a {
@@ -956,7 +980,7 @@ div.maplibregl-map {
   }
 
   .map-shell .maplibregl-ctrl-attrib {
-    font-size: 9px;
+    font-size: var(--fs-9);
   }
 }
 
@@ -1005,7 +1029,7 @@ div.maplibregl-map {
   border-radius: 10px 0 0 0;
   background: var(--color-card) !important;
   color: var(--color-ink-soft) !important;
-  font-size: 9.5px;
+  font-size: var(--fs-9);
 }
 
 .route-map .maplibregl-ctrl-attrib a {
@@ -1016,7 +1040,7 @@ div.maplibregl-map {
   border-color: color-mix(in srgb, var(--color-ink) 40%, transparent) !important;
   background: color-mix(in srgb, var(--color-card) 78%, transparent) !important;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-9);
   color: var(--color-ink-soft);
 }
 
@@ -1027,11 +1051,70 @@ div.maplibregl-map {
 }
 
 /* ------------------------------------------------------------------
+   Movimiento: curvas compartidas. Ease-out fuerte (arranque rápido,
+   llegada suave) para entradas, salidas y micro-interacciones. Nunca
+   ease-in en interfaz: se siente como retraso.
+------------------------------------------------------------------ */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Crossfade entre vistas (respaldo sin View Transitions API):
+   ~180 ms, solo opacidad. Sin filter sobre la raíz: un filtro crea el
+   bloque contenedor de los fixed (cabecera) y la desplazaría. El blur
+   del cruce vive en los pseudoelementos ::view-transition-* de abajo. */
+.vista-enter-active,
+.vista-leave-active {
+  transition: opacity 0.18s var(--ease-out);
+}
+.vista-enter-from,
+.vista-leave-to {
+  opacity: 0;
+}
+
+/* Crossfade con View Transitions API: la salida se desenfoca levemente
+   (2-3 px) para enmascarar el paso de dos vistas superpuestas a una. */
+::view-transition-old(root) {
+  animation: vista-saliente 0.26s var(--ease-out) both;
+}
+::view-transition-new(root) {
+  animation: vista-entrante 0.26s var(--ease-out) both;
+}
+@keyframes vista-saliente {
+  to {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes vista-entrante {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+/* Elemento compartido (tarjeta → detalle): el grupo morfea posición y
+   tamaño; viejo y nuevo se funden sin blur para no deformar el arte. */
+::view-transition-group(.elemento-compartido) {
+  animation-duration: 0.38s;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(.elemento-compartido),
+::view-transition-new(.elemento-compartido) {
+  height: 100%;
+}
+[data-vt],
+[data-vt-destino] {
+  view-transition-class: elemento-compartido;
+}
+
+/* ------------------------------------------------------------------
    Transiciones compartidas
 ------------------------------------------------------------------ */
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.25s ease;
+  transition: opacity 0.25s var(--ease-out);
 }
 .fade-enter-from,
 .fade-leave-to {
@@ -1041,8 +1124,8 @@ div.maplibregl-map {
 .card-enter-active,
 .card-leave-active {
   transition:
-    opacity 0.26s ease,
-    transform 0.26s ease;
+    opacity 0.26s var(--ease-out),
+    transform 0.26s var(--ease-out);
 }
 .card-enter-from,
 .card-leave-to {
@@ -1053,8 +1136,8 @@ div.maplibregl-map {
 .sheet-enter-active,
 .sheet-leave-active {
   transition:
-    opacity 0.25s ease,
-    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity 0.25s var(--ease-out),
+    transform 0.3s var(--ease-suave);
 }
 .sheet-enter-from,
 .sheet-leave-to {
@@ -1065,8 +1148,8 @@ div.maplibregl-map {
 .toast-enter-active,
 .toast-leave-active {
   transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
+    opacity 0.25s var(--ease-out),
+    transform 0.25s var(--ease-out);
 }
 .toast-enter-from,
 .toast-leave-to {
@@ -1074,7 +1157,7 @@ div.maplibregl-map {
   transform: translateY(-10px);
 }
 .toast-move {
-  transition: transform 0.25s ease;
+  transition: transform 0.25s var(--ease-out);
 }
 
 @keyframes rise {
@@ -1146,23 +1229,28 @@ body.page-scroll #app {
   padding: 0 20px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: var(--fs-13);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.18s ease;
+    background 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out),
+    color 0.18s var(--ease-out),
+    transform 0.16s var(--ease-out);
 }
 
 .btn svg {
   width: 16px;
   height: 16px;
   flex: none;
+}
+
+/* Pulsado: escala breve en todos los botones .btn, también en táctil. */
+.btn:not(:disabled):active {
+  transform: scale(0.97);
 }
 
 .btn--primary {
@@ -1173,7 +1261,6 @@ body.page-scroll #app {
 .btn--primary:hover {
   background: var(--color-moss-hover);
   color: var(--color-on-moss);
-  transform: translateY(-1px);
 }
 
 .btn--ghost {
@@ -1195,13 +1282,32 @@ body.page-scroll #app {
 
 .btn--light:hover {
   background: var(--color-paper);
-  transform: translateY(-1px);
+}
+
+/* La elevación al pasar el ratón solo con puntero fino: en táctil el
+   :hover se quedaba pegado tras el toque. */
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn--light:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:not(:disabled):active,
+  .btn--primary:hover,
+  .btn--light:hover {
+    transform: none;
+  }
 }
 
 .btn--sm {
   height: 36px;
   padding: 0 14px;
-  font-size: 12px;
+  font-size: var(--fs-13);
 }
 
 /* ------------------------------------------------------------------
@@ -1358,7 +1464,7 @@ body.page-scroll #app {
   border: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: #fff;
@@ -1409,7 +1515,7 @@ body.page-scroll #app {
   color: var(--color-paper);
   border: 2px solid rgba(248, 245, 242, 0.92);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-11);
   font-weight: 600;
   letter-spacing: 0.04em;
   box-shadow: 0 6px 14px -6px rgba(35, 35, 35, 0.6);

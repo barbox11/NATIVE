@@ -44,12 +44,12 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-night) 94%, transparent);
   box-shadow: 0 14px 34px -16px rgba(27, 27, 27, 0.9);
-  font-size: 11.5px;
+  font-size: var(--fs-11);
   line-height: 1.35;
   color: var(--color-on-dark);
   text-align: center;
   transform: translateX(-50%);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
 }
 
 .offline svg {
