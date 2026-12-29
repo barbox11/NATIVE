@@ -14,7 +14,9 @@ export { crearFuenteEntradasLocal, crearFuenteEscriturasLocal } from './local'
 export { crearFuenteEntradasRemota, crearFuenteEscriturasRemota } from './remota'
 export {
   GUIA_COLUMNAS,
+  GUIAS_CACHE_KEY,
   MAX_GUIAS,
+  type AlmacenGuias,
   aconsejarGuiaEnRuta,
   crearFuenteGuias,
   crearFuenteGuiasLocal,

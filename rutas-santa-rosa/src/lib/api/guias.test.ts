@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   GUIA_COLUMNAS,
+  GUIAS_CACHE_KEY,
   MAX_GUIAS,
   aconsejarGuiaEnRuta,
   crearFuenteGuias,
@@ -222,5 +223,108 @@ describe('fuente local y selector de guías', () => {
     })
 
     await expect(fuente.listar()).resolves.toEqual([])
+  })
+})
+
+/* ---------------- Paso 3e: caché offline de guías ---------------- */
+describe('caché offline de guías (3e)', () => {
+  function almacenFalso() {
+    const datos = new Map<string, string>()
+    return {
+      datos,
+      getItem: (clave: string) => datos.get(clave) ?? null,
+      setItem: (clave: string, valor: string) => void datos.set(clave, valor),
+      removeItem: (clave: string) => void datos.delete(clave),
+    }
+  }
+
+  const clienteQueLanza = {
+    from: vi.fn(() => {
+      throw new Error('Failed to fetch')
+    }),
+  } as unknown as SupabaseClient
+
+  it('tras una lectura buena, sin red devuelve la copia cacheada', async () => {
+    const almacen = almacenFalso()
+    const { cliente } = clienteFalso({ data: [fila()] })
+    const online = crearFuenteGuiasRemota(cliente, () => HOY, almacen)
+
+    const primero = await online.listar()
+    expect(primero).toHaveLength(1)
+    expect(almacen.datos.has(GUIAS_CACHE_KEY)).toBe(true)
+
+    /* Red caída: `from` lanza, como haría fetch sin conexión. */
+    const offline = crearFuenteGuiasRemota(clienteQueLanza, () => HOY, almacen)
+    await expect(offline.listar()).resolves.toEqual(primero)
+
+    /* Error de PostgREST (RLS/back-end caído): también sirve la copia. */
+    const { cliente: conError } = clienteFalso({ error: { message: 'Failed to fetch' } })
+    const conFallo = crearFuenteGuiasRemota(conError, () => HOY, almacen)
+    await expect(conFallo.listar()).resolves.toEqual(primero)
+  })
+
+  it('una lectura buena vacía limpia la caché (manda lo remoto)', async () => {
+    const almacen = almacenFalso()
+    const { cliente } = clienteFalso({ data: [fila()] })
+    await crearFuenteGuiasRemota(cliente, () => HOY, almacen).listar()
+    expect(almacen.datos.has(GUIAS_CACHE_KEY)).toBe(true)
+
+    const { cliente: vacio } = clienteFalso({ data: [] })
+    await expect(
+      crearFuenteGuiasRemota(vacio, () => HOY, almacen).listar(),
+    ).resolves.toEqual([])
+    expect(almacen.datos.has(GUIAS_CACHE_KEY)).toBe(false)
+
+    /* Ya sin caché, la red caída vuelve al vacío honesto. */
+    await expect(
+      crearFuenteGuiasRemota(clienteQueLanza, () => HOY, almacen).listar(),
+    ).resolves.toEqual([])
+  })
+
+  it('la copia cacheada caduca: si su vigencia ya pasó, no se sirve', async () => {
+    const almacen = almacenFalso()
+    const { cliente } = clienteFalso({ data: [fila()] })
+    await crearFuenteGuiasRemota(cliente, () => HOY, almacen).listar()
+
+    /* `valido_hasta` de la fila es 2027-12-31: en 2028 ya no vale. */
+    await expect(
+      crearFuenteGuiasRemota(clienteQueLanza, () => '2028-01-01', almacen).listar(),
+    ).resolves.toEqual([])
+  })
+
+  it('una caché corrupta o manipulada vale como «sin caché», sin lanzar', async () => {
+    const almacen = almacenFalso()
+    almacen.setItem(GUIAS_CACHE_KEY, '{esto no es json')
+    await expect(
+      crearFuenteGuiasRemota(clienteQueLanza, () => HOY, almacen).listar(),
+    ).resolves.toEqual([])
+
+    almacen.setItem(
+      GUIAS_CACHE_KEY,
+      JSON.stringify([
+        { id: 'x', credencial: 'OTRA-1', tipo: 'persona_natural', razonSocial: 'Ana', validoHasta: '2027-01-01' },
+        null,
+        'basura',
+      ]),
+    )
+    await expect(
+      crearFuenteGuiasRemota(clienteQueLanza, () => HOY, almacen).listar(),
+    ).resolves.toEqual([])
+  })
+
+  it('si el almacén lanza (modo privado/cuota), la lectura online no se rompe', async () => {
+    const almacenRoto = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+      removeItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+    }
+    const { cliente } = clienteFalso({ data: [fila()] })
+
+    const guias = await crearFuenteGuiasRemota(cliente, () => HOY, almacenRoto).listar()
+    expect(guias).toHaveLength(1)
   })
 })

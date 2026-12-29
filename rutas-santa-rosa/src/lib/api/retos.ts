@@ -329,7 +329,9 @@ export interface OpcionesFuenteRetos {
  *
  * - Catálogo: si la remota falla o vuelve vacía, se usa el inventario local
  *   (regla de oro: la liga nunca se queda sin retos).
- * - Reclamados: sin sesión, local; si la remota falla, local.
+ * - Reclamados: sin sesión, local; si la remota falla **o vuelve vacía**
+ *   (la remota no lanza: sin red devuelve `[]`), local. Así una reclamación
+ *   hecha sin red no se pierde al recargar.
  * - Reclamar: remoto si hay backend/sesión; si no, `{ ok: false }`.
  * Ningún método lanza.
  */
@@ -359,10 +361,12 @@ export function crearFuenteRetos({
     async listarReclamados(): Promise<ReclamacionReto[]> {
       if (!identidad()) return fuenteLocal.listarReclamados()
       try {
-        return await fuenteRemota.listarReclamados()
+        const reclamados = await fuenteRemota.listarReclamados()
+        if (reclamados.length > 0) return reclamados
       } catch {
-        return fuenteLocal.listarReclamados()
+        /* Sin red, sin permiso o backend caído: se sigue con lo local. */
       }
+      return fuenteLocal.listarReclamados()
     },
 
     async reclamarReto(

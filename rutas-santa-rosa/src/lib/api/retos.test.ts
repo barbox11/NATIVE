@@ -547,6 +547,27 @@ describe('fuente local y selector de retos', () => {
     expect(listarReclamados).toHaveBeenCalledTimes(1)
   })
 
+  it('reclamados: si la remota vuelve vacía sin lanzar (red caída), cae a local', async () => {
+    /* La remota real nunca lanza: sin red devuelve []. El selector debe
+       tratar ese vacío como fallo y servir las reclamaciones locales
+       (paso 3e), igual que el catálogo, el feed y las notificaciones. */
+    const local = [reto({ claimed: true })]
+    const fuente = crearFuenteRetos({
+      local: () => local,
+      identidad: () => UUID_ANA,
+      remota: {
+        listarRetos: async () => ({ retos: [], origen: 'remoto' }),
+        listarReclamados: async () => [],
+        reclamarReto: async () => ({ ok: false }),
+      },
+      disponible: true,
+    })
+
+    await expect(fuente.listarReclamados()).resolves.toEqual([
+      { retoId: 'ch1', reclamadoEn: null },
+    ])
+  })
+
   it('reclamar delega en la remota y si lanza devuelve ok:false', async () => {
     const reclamarRemoto = vi.fn(async () => ({ ok: true }))
     const fuente = crearFuenteRetos({

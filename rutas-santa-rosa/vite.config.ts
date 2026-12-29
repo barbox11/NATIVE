@@ -150,6 +150,34 @@ export default defineConfig({
            en tiempo de ejecución para dominios de Google Fonts. */
         runtimeCaching: [
           {
+            /* Paso 3e (offline): Supabase NUNCA se cachea. Ni `auth/v1` (tokens)
+               ni `rest/v1` (PostgREST): la respuesta depende del header
+               `Authorization` y de la RLS por usuario (mis notificaciones,
+               mis denuncias…), y la clave de Cache Storage no incluye ese
+               header — cachearla filtraría datos entre cuentas del mismo
+               dispositivo. La caché de datos de la app es `localStorage`
+               (el store fusiona lo remoto y persiste; sin red manda lo
+               local, ver src/lib/api/). Esta regla solo deja explícito que
+               esas peticiones van siempre a la red… o fallan en silencio. */
+            urlPattern: /^https:\/\/[^/]+\.supabase\.co\//i,
+            handler: 'NetworkOnly',
+            options: { cacheName: 'native-sin-cache' },
+          },
+          {
+            /* El motor del mapa y su worker quedan fuera del precache para
+               no inflar la portada, pero tras la primera visita online deben
+               sobrevivir sin red: si no, `/mapa` y las fichas no cargan el
+               chunk offline. CacheFirst tras esa primera descarga. */
+            urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
+              sameOrigin && /maplibre-gl-worker|assets\/maplibre/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'native-maplibre',
+              expiration: { maxEntries: 4, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             /* Mismo proveedor que MAP_STYLE en src/lib/maplibre.ts: la regla
                anterior apuntaba a opentopomap y nunca llegó a cachear nada. */
             urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/i,

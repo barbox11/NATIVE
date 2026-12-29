@@ -13,6 +13,12 @@ import type { FuenteGuias, GuiaAvalado, GuiaTipo } from './types'
  * - **Nunca lanza**: sin backend, sin red, con error de PostgREST o sin permiso
  *   de lectura (RLS) devuelve `[]` y el bloque enseña su estado vacío honesto.
  *   Nunca se inventan nombres, credenciales ni empresas.
+ * - **Caché offline (paso 3e)**: es el único dominio sin copia en
+ *   `localStorage` (no pasa por el store), así que la última lectura buena se
+ *   guarda en `native.guias.cache.v1` y se sirve cuando la red falla. Solo
+ *   vale si sigue vigente a fecha de hoy; una lectura remota con éxito (aunque
+ *   vuelva vacía) manda y limpia/actualiza la caché. Sin cliente configurado
+ *   no se lee la caché: sin backend la app es local y no inventa guías.
  * - Sin sesión también funciona donde la RLS lo permita: la consulta no pide
  *   auth, solo lee con el cliente configurado (anon si no hay sesión).
  */
@@ -85,6 +91,89 @@ function perfilDe(fila: GuiaRemota): PerfilGuiaRemoto | null {
   return perfil ?? null
 }
 
+/* ---------------- Caché offline (paso 3e) ----------------
+   Última lectura buena de guías en `localStorage`, con la misma clave que el
+   resto de cachés locales del proyecto (`native.*.v1`). Solo guarda datos de
+   dominio ya mapeados y públicos (credencial, razón social, vigencia): sin
+   tokens ni credenciales, porque esta lectura no lleva sesión. */
+
+/** Clave de la caché offline de guías avalados. */
+export const GUIAS_CACHE_KEY = 'native.guias.cache.v1'
+
+/** Almacén mínimo que necesita la caché (el `localStorage` real o un falso). */
+export interface AlmacenGuias {
+  getItem(clave: string): string | null
+  setItem(clave: string, valor: string): void
+  removeItem(clave: string): void
+}
+
+/** `localStorage` si existe y se deja usar; si no (SSR/tests/modo privado), null. */
+function almacenPorDefecto(): AlmacenGuias | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null
+  } catch {
+    return null
+  }
+}
+
+/** Fila cacheada → guía de dominio solo si sigue siendo defendible hoy. */
+function guiaCacheadaValida(valor: unknown, hoy: string): GuiaAvalado | null {
+  if (!valor || typeof valor !== 'object') return null
+  const guia = valor as Record<string, unknown>
+
+  const id = typeof guia.id === 'string' ? guia.id.trim() : ''
+  if (!id) return null
+  if (typeof guia.credencial !== 'string' || !CREDENCIAL_RE.test(guia.credencial)) return null
+  if (guia.tipo !== 'persona_natural' && guia.tipo !== 'persona_juridica') return null
+
+  const razonSocial = typeof guia.razonSocial === 'string' ? guia.razonSocial.trim() : ''
+  if (razonSocial.length < 2) return null
+
+  const validoHasta =
+    typeof guia.validoHasta === 'string' ? guia.validoHasta.slice(0, 10) : ''
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(validoHasta) || validoHasta < hoy) return null
+
+  return {
+    id,
+    credencial: guia.credencial,
+    tipo: guia.tipo,
+    razonSocial,
+    areaId: typeof guia.areaId === 'string' ? guia.areaId : '',
+    validoHasta,
+    verificadoEn: typeof guia.verificadoEn === 'string' ? guia.verificadoEn : null,
+    apodo: typeof guia.apodo === 'string' ? guia.apodo : null,
+    nombrePerfil: typeof guia.nombrePerfil === 'string' ? guia.nombrePerfil : null,
+  }
+}
+
+/** Lee la caché offline; cualquier corrupción vale como «sin caché». Nunca lanza. */
+function leerCacheGuias(almacen: AlmacenGuias | null, hoy: string): GuiaAvalado[] {
+  if (!almacen) return []
+  try {
+    const crudo = almacen.getItem(GUIAS_CACHE_KEY)
+    if (!crudo) return []
+    const datos: unknown = JSON.parse(crudo)
+    if (!Array.isArray(datos)) return []
+    return datos
+      .map((item) => guiaCacheadaValida(item, hoy))
+      .filter((guia): guia is GuiaAvalado => guia !== null)
+      .slice(0, MAX_GUIAS)
+  } catch {
+    return []
+  }
+}
+
+/** Guarda la última lectura buena; una lista vacía la borra. Nunca lanza. */
+function guardarCacheGuias(almacen: AlmacenGuias | null, guias: GuiaAvalado[]): void {
+  if (!almacen) return
+  try {
+    if (guias.length === 0) almacen.removeItem(GUIAS_CACHE_KEY)
+    else almacen.setItem(GUIAS_CACHE_KEY, JSON.stringify(guias.slice(0, MAX_GUIAS)))
+  } catch {
+    /* Cuota llena o modo privado: sin caché, pero sin romper la lectura. */
+  }
+}
+
 /**
  * Fila remota → guía aconsejable, o `null` si no cumple.
  *
@@ -149,6 +238,7 @@ export function crearFuenteGuiasLocal(): FuenteGuias {
 export function crearFuenteGuiasRemota(
   cliente: SupabaseClient | null = obtenerCliente(),
   hoy: () => string = () => hoyISO(),
+  almacen: AlmacenGuias | null = almacenPorDefecto(),
 ): FuenteGuias {
   return {
     async listar(): Promise<GuiaAvalado[]> {
@@ -165,15 +255,20 @@ export function crearFuenteGuiasRemota(
           .order('creado_en', { ascending: false })
           .limit(MAX_GUIAS)
 
-        if (error) return []
+        /* Fallo de red/RLS: se sirve la última copia buena (paso 3e),
+           revalidada contra la vigencia de hoy. */
+        if (error) return leerCacheGuias(almacen, fechaHoy)
 
         const filas = (data ?? []) as unknown as GuiaRemota[]
-        return filas
+        const guias = filas
           .map((fila) => mapearGuia(fila, fechaHoy))
           .filter((guia): guia is GuiaAvalado => guia !== null)
           .slice(0, MAX_GUIAS)
+        /* Lectura con éxito: manda sobre la caché (vacía = no hay guías ahora). */
+        guardarCacheGuias(almacen, guias)
+        return guias
       } catch {
-        return []
+        return leerCacheGuias(almacen, hoy())
       }
     },
   }

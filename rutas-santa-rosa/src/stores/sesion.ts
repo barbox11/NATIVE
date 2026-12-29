@@ -240,11 +240,22 @@ export const useSesionStore = defineStore('sesion', () => {
     }
     if (suscripcionAuth) return
 
-    void cliente.auth.getSession().then(async ({ data }) => {
-      usuario.value = data.session?.user ?? null
-      if (usuario.value) await sincronizarPerfil()
-      cargando.value = false
-    })
+    /* Sin red, `getSession` puede rechazar (p. ej. al refrescar un token
+       caducado): la app no se queda esperando ni deja un rechazo sin
+       capturar; simplemente se queda en local/demo (`idReal` null) y
+       `cargando` se apaga siempre en el `finally`. */
+    void cliente.auth
+      .getSession()
+      .then(async ({ data }) => {
+        usuario.value = data.session?.user ?? null
+        if (usuario.value) await sincronizarPerfil()
+      })
+      .catch(() => {
+        /* Red caída al restaurar la sesión: manda el modo local. */
+      })
+      .finally(() => {
+        cargando.value = false
+      })
 
     const { data } = cliente.auth.onAuthStateChange((_evento, session) => {
       usuario.value = session?.user ?? null
@@ -337,7 +348,11 @@ export const useSesionStore = defineStore('sesion', () => {
   /** Cierra la sesión (los datos locales se quedan en el dispositivo). */
   async function salir() {
     const cliente = obtenerCliente()
-    if (cliente) await cliente.auth.signOut()
+    try {
+      if (cliente) await cliente.auth.signOut()
+    } catch {
+      /* Sin red el cierre en servidor puede fallar: se cierra igual en local. */
+    }
     usuario.value = null
     perfil.value = null
     consentimientoPendiente.value = false
@@ -351,6 +366,17 @@ export const useSesionStore = defineStore('sesion', () => {
    * RLS solo permite insertar el propio, así que no hay riesgo ajeno.
    */
   async function sincronizarPerfil() {
+    try {
+      await sincronizarPerfilInterno()
+    } catch {
+      /* Sin red (o con la BD caída) el perfil simplemente no se refresca:
+         queda lo que hubiera (`usuario` de Auth sigue dando `idReal`) y la
+         app sigue en local. Nunca lanza: se llama fire-and-forget desde
+         `onAuthStateChange` y al arrancar. */
+    }
+  }
+
+  async function sincronizarPerfilInterno() {
     const cliente = obtenerCliente()
     const id = usuario.value?.id
     if (!cliente || !id) return
@@ -397,16 +423,22 @@ export const useSesionStore = defineStore('sesion', () => {
     const cliente = obtenerCliente()
     const id = usuario.value?.id
     if (!cliente || !id) return false
-    const { error: err } = await cliente.from('consentimientos').upsert(
-      {
-        usuario_id: id,
-        tipo: 'privacidad',
-        version: VERSION_CONSENTIMIENTO,
-        ip: null,
-      },
-      { onConflict: 'usuario_id,tipo,version', ignoreDuplicates: true },
-    )
-    if (err) {
+    try {
+      const { error: err } = await cliente.from('consentimientos').upsert(
+        {
+          usuario_id: id,
+          tipo: 'privacidad',
+          version: VERSION_CONSENTIMIENTO,
+          ip: null,
+        },
+        { onConflict: 'usuario_id,tipo,version', ignoreDuplicates: true },
+      )
+      if (err) {
+        error.value = 'No pudimos guardar tu autorización. Inténtalo otra vez.'
+        return false
+      }
+    } catch {
+      /* Sin red: mismo mensaje que un error del servidor, sin lanzar. */
       error.value = 'No pudimos guardar tu autorización. Inténtalo otra vez.'
       return false
     }

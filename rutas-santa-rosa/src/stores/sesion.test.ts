@@ -276,3 +276,133 @@ describe('iniciar/detener · escucha de sesión (3b)', () => {
     expect(store.idReal).toBe('perfil-1')
   })
 })
+
+/* ---------------- Paso 3e: sesión sin red ----------------
+   Con la red caída, restaurar la sesión puede rechazar (token caducado que
+   no se puede refrescar) y sincronizar el perfil puede fallar: la app debe
+   seguir usable en local/demo, `cargando` debe apagarse siempre y ningún
+   rechazo debe quedar sin capturar. */
+describe('sesión sin red (3e)', () => {
+  type SesionFalsa = { user: { id: string; email: string; user_metadata?: Record<string, unknown> } }
+  type CallbackAuth = (evento: string, session: SesionFalsa | null) => void
+
+  const USUARIO = { id: 'u-9', email: 'luis@correo.com' }
+
+  /** Cliente mínimo: `getSession` a elegir y perfiles que rechazan (red caída). */
+  function clienteOffline(opciones: { getSession: () => Promise<unknown> }) {
+    let callback: CallbackAuth | null = null
+    const unsubscribe = vi.fn()
+    const cliente = {
+      auth: {
+        getSession: vi.fn(opciones.getSession),
+        onAuthStateChange: vi.fn((cb: CallbackAuth) => {
+          callback = cb
+          return { data: { subscription: { unsubscribe } } }
+        }),
+        signOut: vi.fn(async () => {
+          throw new Error('Failed to fetch')
+        }),
+      },
+      from: vi.fn(() => ({
+        select: vi.fn(() => ({
+          eq: vi.fn(() => ({
+            maybeSingle: vi.fn(async () => {
+              throw new Error('Failed to fetch')
+            }),
+          })),
+        })),
+        upsert: vi.fn(async () => {
+          throw new Error('Failed to fetch')
+        }),
+      })),
+    }
+    return {
+      cliente,
+      emitir: (session: SesionFalsa | null) => callback?.('SIGNED_IN', session),
+    }
+  }
+
+  it('si getSession rechaza (red caída), cargando se apaga y queda la sesión local', async () => {
+    const falso = clienteOffline({
+      getSession: async () => {
+        throw new Error('Failed to fetch')
+      },
+    })
+    estadoMock.cliente = falso.cliente
+    const store = freshStore()
+
+    expect(() => store.iniciar()).not.toThrow()
+    await vi.waitFor(() => expect(store.cargando).toBe(false))
+
+    expect(store.usuario).toBeNull()
+    expect(store.idReal).toBeNull()
+  })
+
+  it('si el perfil no sincroniza por red, conserva el usuario de Auth (idReal usable)', async () => {
+    const falso = clienteOffline({
+      getSession: async () => ({ data: { session: { user: USUARIO } } }),
+    })
+    estadoMock.cliente = falso.cliente
+    const store = freshStore()
+
+    store.iniciar()
+    await vi.waitFor(() => expect(store.cargando).toBe(false))
+
+    /* Sin perfil remoto, el id del usuario de Auth (leído del almacén
+       local de supabase-js) mantiene la identidad: el store social
+       sigue siendo usable y las escrituras caen en silencio. */
+    expect(store.usuario?.id).toBe('u-9')
+    expect(store.perfil).toBeNull()
+    expect(store.idReal).toBe('u-9')
+  })
+
+  it('un evento de sesión con la red caída no deja rechazos sin capturar', async () => {
+    const falso = clienteOffline({
+      getSession: async () => ({ data: { session: null } }),
+    })
+    estadoMock.cliente = falso.cliente
+    const store = freshStore()
+
+    store.iniciar()
+    await vi.waitFor(() => expect(store.cargando).toBe(false))
+
+    falso.emitir({ user: USUARIO })
+    await vi.waitFor(() => expect(store.usuario?.id).toBe('u-9'))
+    /* `sincronizarPerfil` rechaza por dentro (perfiles inalcanzable) pero
+       su promesa nunca rechaza hacia fuera: `perfil` queda null y
+       `idReal` sale del usuario de Auth. */
+    await vi.waitFor(() => expect(store.idReal).toBe('u-9'))
+    expect(store.perfil).toBeNull()
+  })
+
+  it('salir sin red cierra la sesión en local igualmente (sin lanzar)', async () => {
+    const falso = clienteOffline({
+      getSession: async () => ({ data: { session: null } }),
+    })
+    estadoMock.cliente = falso.cliente
+    const store = freshStore()
+    entrarComo(store)
+
+    await expect(store.salir()).resolves.toBeUndefined()
+
+    expect(store.dentro).toBe(false)
+    expect(store.usuario).toBeNull()
+    expect(store.perfil).toBeNull()
+    expect(store.idReal).toBeNull()
+  })
+
+  it('aceptarConsentimiento sin red devuelve false con mensaje, sin lanzar', async () => {
+    const falso = clienteOffline({
+      getSession: async () => ({ data: { session: null } }),
+    })
+    estadoMock.cliente = falso.cliente
+    const store = freshStore()
+    store.usuario = USUARIO as never
+    store.consentimientoPendiente = true
+
+    await expect(store.aceptarConsentimiento()).resolves.toBe(false)
+
+    expect(store.error).toContain('autorización')
+    expect(store.consentimientoPendiente).toBe(true)
+  })
+})
