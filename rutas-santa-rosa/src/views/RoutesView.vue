@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ArrowDown, ArrowRight, ArrowUpRight } from '@lucide/vue'
+import { MotionConfig, motion, useReducedMotion } from 'motion-v'
 import ElevationProfile from '@/components/routes/ElevationProfile.vue'
+import HeroDatum from '@/components/routes/HeroDatum.vue'
 import HeroLandscape from '@/components/routes/HeroLandscape.vue'
 import RouteArt from '@/components/routes/RouteArt.vue'
 import PostArt from '@/components/social/PostArt.vue'
@@ -17,6 +19,15 @@ import { nombreTransicionPublicacion, nombreTransicionRuta } from '@/anim/transi
 import { useSocialStore } from '@/stores/social'
 import { DIFFICULTY_LABEL, formatDecimal, formatDuration, formatNumber } from '@/utils/format'
 import { timeAgo } from '@/utils/time'
+
+/* Curva de entrada de la casa (--ease-out): la misma familia que usa el
+   resto de la capa de movimiento, para que motion-v conviva con GSAP y
+   las View Transitions sin una segunda identidad de movimiento. */
+const EASE_OUT: [number, number, number, number] = [0.2, 0.8, 0.2, 1]
+
+/* Con movimiento reducido el hero entra ya en su estado final
+   (initial=false): ni coreografía ni cuenta (HeroDatum igual). */
+const reduced = useReducedMotion()
 
 const active = ref<CategoryId | 'todos'>('todos')
 const social = useSocialStore()
@@ -113,40 +124,71 @@ usePageMeta(() => ({
         <HeroLandscape class="hero__land" />
         <div class="hero__shade" aria-hidden="true" />
 
-        <div class="hero__inner wrap" v-reveal="{ y: 26, duration: 0.9 }">
-          <h1 class="hero__title">Rutas</h1>
-          <p class="hero__tagline">de Santa Rosa de Cabal</p>
-          <p class="hero__lede">
-            Seis recorridos trazados a mano entre termales, filos de niebla y cafetales. Elige uno
-            y abre su mapa.
-          </p>
+        <!-- Coreografía del hero con motion-v: entra póster → tagline →
+             lede → botón → cifras, en vez del bloque único de antes.
+             Solo aquí se mueve del GSAP v-reveal a motion-v porque la
+             secuencia escalonada sí aporta; el resto de la página sigue
+             con v-reveal. MotionConfig (reduced-motion="user") apaga
+             transform/layout con movimiento reducido y el initial=false
+             deja el estado final directo (igual que hacía v-reveal). -->
+        <MotionConfig reduced-motion="user">
+          <motion.div class="hero__inner wrap">
+            <motion.h1
+              class="hero__title"
+              :initial="reduced ? false : { opacity: 0, y: 32 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :transition="{ duration: 0.8, ease: EASE_OUT, delay: 0.05 }"
+            >
+              Rutas
+            </motion.h1>
+            <motion.p
+              class="hero__tagline"
+              :initial="reduced ? false : { opacity: 0, y: 20 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :transition="{ duration: 0.7, ease: EASE_OUT, delay: 0.17 }"
+            >
+              de Santa Rosa de Cabal
+            </motion.p>
+            <motion.p
+              class="hero__lede"
+              :initial="reduced ? false : { opacity: 0, y: 20 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :transition="{ duration: 0.7, ease: EASE_OUT, delay: 0.29 }"
+            >
+              Seis recorridos trazados a mano entre termales, filos de niebla y cafetales. Elige
+              uno y abre su mapa.
+            </motion.p>
 
-          <div class="hero__actions">
-            <a href="#rutas" class="hero__pill hero__pill--solid">
-              Explorar rutas
-              <ArrowDown aria-hidden="true" />
-            </a>
-          </div>
+            <motion.div
+              class="hero__actions"
+              :initial="reduced ? false : { opacity: 0, y: 20 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :transition="{ duration: 0.7, ease: EASE_OUT, delay: 0.41 }"
+            >
+              <a href="#rutas" class="hero__pill hero__pill--solid">
+                Explorar rutas
+                <ArrowDown aria-hidden="true" />
+              </a>
+            </motion.div>
 
-          <div class="hero__data">
-            <span class="hero__datum">
-              <strong>{{ String(ROUTES.length).padStart(2, '0') }}</strong>
-              <small>Rutas</small>
-            </span>
-            <span class="hero__datum">
-              <strong>{{ formatNumber(totals.km) }}<small>km</small></strong>
-              <small>Kilómetros de traza</small>
-            </span>
-            <span class="hero__datum">
-              <strong>{{ formatNumber(totals.gain) }}<small>m</small></strong>
-              <small>Desnivel</small>
-            </span>
-            <span class="hero__datum">
-              <strong>14</strong>
-              <small>Puntos</small>
-            </span>
-          </div>
-        </div>
+            <motion.div
+              class="hero__data"
+              :initial="reduced ? false : { opacity: 0, y: 20 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :transition="{ duration: 0.7, ease: EASE_OUT, delay: 0.53 }"
+            >
+              <HeroDatum :value="ROUTES.length" pad label="Rutas" :delay="0.55" />
+              <HeroDatum
+                :value="totals.km"
+                unit="km"
+                label="Kilómetros de traza"
+                :delay="0.63"
+              />
+              <HeroDatum :value="totals.gain" unit="m" label="Desnivel" :delay="0.71" />
+              <HeroDatum :value="14" label="Puntos" :delay="0.79" />
+            </motion.div>
+          </motion.div>
+        </MotionConfig>
 
         <div class="hero__foot">
           <div class="hero__foot-inner">
@@ -634,6 +676,19 @@ usePageMeta(() => ({
   height: 16px;
 }
 
+/* Micro-nudge de la flecha al pasar por el botón del hero: 2 px en la
+   dirección que apunta (abajo = seguir bajando). Solo en el hero; la
+   píldora del invite lleva flecha derecha y no se toca. */
+.hero__actions .hero__pill svg {
+  transition: transform 0.2s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero__actions .hero__pill:hover svg {
+    transform: translateY(2px);
+  }
+}
+
 .hero__pill--solid {
   background: var(--color-moss);
   color: var(--color-on-moss);
@@ -656,7 +711,8 @@ usePageMeta(() => ({
 
 @media (prefers-reduced-motion: reduce) {
   .hero__pill:active,
-  .hero__pill--solid:hover {
+  .hero__pill--solid:hover,
+  .hero__actions .hero__pill:hover svg {
     transform: none;
   }
 
@@ -675,38 +731,8 @@ usePageMeta(() => ({
   margin-top: 30px;
 }
 
-/* El dato como titular: Geist Mono a 600 con la etiqueta pequeña debajo,
-   en lugar de la línea de mayúsculas diminutas con puntos. */
-.hero__datum {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.hero__datum strong {
-  font-family: var(--font-mono);
-  font-size: var(--fs-28);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--color-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.hero__datum strong small {
-  font-size: 0.7em;
-  font-weight: 500;
-  color: var(--color-ink-mute);
-}
-
-.hero__datum > small {
-  font-family: var(--font-mono);
-  font-size: var(--fs-11);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-ink-mute);
-}
+/* El dato como titular vive en HeroDatum («.hero-datum»): misma
+   tipografía, más la cuenta y el ancho reservado. */
 
 .hero__foot {
   position: absolute;
