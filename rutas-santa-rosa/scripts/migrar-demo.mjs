@@ -888,7 +888,14 @@ function extraerResumen(payload) {
       const r = extraerResumen(item)
       if (r) return r
     }
-    return null
+    // Filas planas del propio resumen (psql): [{tabla, insertados, saltados}, …]
+    // sin envoltorio {resumen: [...]} — se devuelven tal cual.
+    const pareceResumen =
+      payload.length > 0 &&
+      payload.every(
+        (i) => i && typeof i === 'object' && 'tabla' in i && 'insertados' in i,
+      )
+    return pareceResumen ? payload : null
   }
   if (payload && typeof payload === 'object') {
     if ('resumen' in payload) {
