@@ -85,6 +85,7 @@ type ClaveRespuesta =
   | 'denuncias.select'
   | 'denuncias.insert'
   | 'denuncias.update'
+  | 'entradas.update'
   | 'registro_moderacion.select'
   | 'perfiles.upsert'
   | 'perfiles.select'
@@ -600,7 +601,7 @@ describe('resolver denuncia (UPDATE solo moderador)', () => {
     expect(typeof resueltoEn).toBe('string')
     expect(Number.isNaN(Date.parse(resueltoEn as string))).toBe(false)
     expect(escritura?.filtros).toEqual([['id', 'd-remota-1']])
-    expect(escritura?.selects).toEqual(['id'])
+    expect(escritura?.selects).toEqual(['id, tipo_destino, destino_id'])
   })
 
   it('descartar y restaurar escriben estado descartado', async () => {
@@ -619,6 +620,126 @@ describe('resolver denuncia (UPDATE solo moderador)', () => {
       )
       expect(escritura?.payload).toMatchObject({ estado: 'descartado' })
     }
+  })
+
+  it('ocultar escribe entradas.oculta = true en la entrada denunciada', async () => {
+    const { cliente, registros } = clienteFalso({
+      'denuncias.update': {
+        data: [{ id: 'd-remota-1', tipo_destino: 'entrada', destino_id: 'p02' }],
+      },
+      'entradas.update': { data: [{ id: 'p02' }] },
+    })
+
+    const resultado = await crearFuenteModeracionRemota({
+      identidad: () => UUID_ANA,
+      cliente,
+    }).resolverDenuncia('d-remota-1', 'ocultar', { usuarioId: UUID_ANA })
+
+    expect(resultado).toEqual({ ok: true, id: 'd-remota-1' })
+    const denuncia = registros.find(
+      (registro) => registro.tabla === 'denuncias' && registro.accion === 'update',
+    )
+    expect(denuncia?.selects).toEqual(['id, tipo_destino, destino_id'])
+
+    const entrada = registros.find(
+      (registro) => registro.tabla === 'entradas' && registro.accion === 'update',
+    )
+    expect(entrada?.payload).toEqual({ oculta: true })
+    expect(entrada?.filtros).toEqual([['id', 'p02']])
+    expect(entrada?.selects).toEqual(['id'])
+  })
+
+  it('restaurar escribe entradas.oculta = false en la entrada denunciada', async () => {
+    const { cliente, registros } = clienteFalso({
+      'denuncias.update': {
+        data: [{ id: 'd-remota-1', tipo_destino: 'entrada', destino_id: 'p02' }],
+      },
+      'entradas.update': { data: [{ id: 'p02' }] },
+    })
+
+    await expect(
+      crearFuenteModeracionRemota({
+        identidad: () => UUID_ANA,
+        cliente,
+      }).resolverDenuncia('d-remota-1', 'restaurar', { usuarioId: UUID_ANA }),
+    ).resolves.toEqual({ ok: true, id: 'd-remota-1' })
+
+    const entrada = registros.find(
+      (registro) => registro.tabla === 'entradas' && registro.accion === 'update',
+    )
+    expect(entrada?.payload).toEqual({ oculta: false })
+    expect(entrada?.filtros).toEqual([['id', 'p02']])
+  })
+
+  it('descartar y denuncias de usuario no tocan entradas', async () => {
+    const descartar = clienteFalso({
+      'denuncias.update': {
+        data: [{ id: 'd-remota-1', tipo_destino: 'entrada', destino_id: 'p02' }],
+      },
+      'entradas.update': { data: [{ id: 'p02' }] },
+    })
+    await expect(
+      crearFuenteModeracionRemota({
+        identidad: () => UUID_ANA,
+        cliente: descartar.cliente,
+      }).resolverDenuncia('d-remota-1', 'descartar', { usuarioId: UUID_ANA }),
+    ).resolves.toEqual({ ok: true, id: 'd-remota-1' })
+    expect(
+      descartar.registros.some((registro) => registro.tabla === 'entradas'),
+    ).toBe(false)
+
+    const usuario = clienteFalso({
+      'denuncias.update': {
+        data: [{ id: 'd-usuario', tipo_destino: 'usuario', destino_id: 'u-9' }],
+      },
+      'entradas.update': { data: [{ id: 'u-9' }] },
+    })
+    await expect(
+      crearFuenteModeracionRemota({
+        identidad: () => UUID_ANA,
+        cliente: usuario.cliente,
+      }).resolverDenuncia('d-usuario', 'descartar', { usuarioId: UUID_ANA }),
+    ).resolves.toEqual({ ok: true, id: 'd-usuario' })
+    expect(usuario.registros.some((registro) => registro.tabla === 'entradas')).toBe(false)
+  })
+
+  it('RLS 42501 o 0 filas al ocultar la entrada devuelve ok:false sin lanzar', async () => {
+    for (const respuesta of [
+      { data: [] },
+      {
+        error: {
+          message: 'new row violates row-level security policy for table "entradas"',
+          code: '42501',
+        },
+      },
+    ]) {
+      const { cliente } = clienteFalso({
+        'denuncias.update': {
+          data: [{ id: 'd-remota-1', tipo_destino: 'entrada', destino_id: 'p02' }],
+        },
+        'entradas.update': respuesta,
+      })
+      await expect(
+        crearFuenteModeracionRemota({
+          identidad: () => UUID_ANA,
+          cliente,
+        }).resolverDenuncia('d-remota-1', 'ocultar', { usuarioId: UUID_ANA }),
+      ).resolves.toEqual({ ok: false })
+    }
+  })
+
+  it('si falla el UPDATE de denuncias no llega a tocar entradas', async () => {
+    const { cliente, registros } = clienteFalso({
+      'denuncias.update': { data: [] },
+      'entradas.update': { data: [{ id: 'p02' }] },
+    })
+    await expect(
+      crearFuenteModeracionRemota({
+        identidad: () => UUID_ANA,
+        cliente,
+      }).resolverDenuncia('d-remota-1', 'ocultar', { usuarioId: UUID_ANA }),
+    ).resolves.toEqual({ ok: false })
+    expect(registros.some((registro) => registro.tabla === 'entradas')).toBe(false)
   })
 
   it('sin sesión, contexto ajeno, id vacío o acción inválida no toca el cliente', async () => {

@@ -32,6 +32,11 @@ import type {
  *   rechaza repetidas con 23505: se tratan como idempotentes (`ok: true`).
  * - Resolución: UPDATE solo permitido por `denuncias_resuelve_moderador`.
  *   Un no-moderador recibe 0 filas (o 42501); se reporta `{ ok: false }`.
+ *   Si la denuncia apunta a una entrada, «ocultar» escribe además
+ *   `entradas.oculta = true` y «restaurar» `oculta = false` (la RLS
+ *   `entradas_edita_propia_o_moderador` lo ampara). El trigger
+ *   `trg_al_ocultar_entrada_notificar` (0007) avisa al autor solo en la
+ *   transición false -> true: no se insertan notificaciones a mano.
  * - Registro: solo lectura; `registro_moderacion` no tiene políticas de
  *   UPDATE/DELETE (append-only) y su lectura exige `es_moderador()`.
  * - **Nunca lanza**: cualquier fallo se traduce a lista vacía / `{ ok: false }`.
@@ -248,6 +253,17 @@ function estadoParaAccion(accion: AccionResolucionDenuncia): ModerationStatus | 
   return null
 }
 
+/**
+ * Valor de `entradas.oculta` que aplica cada acción, o null si la acción no
+ * debe tocar `entradas` (descartar). «Restaurar» devuelve la entrada al feed
+ * público (`oculta = false`).
+ */
+function ocultaParaAccion(accion: AccionResolucionDenuncia): boolean | null {
+  if (accion === 'ocultar') return true
+  if (accion === 'restaurar') return false
+  return null
+}
+
 /** Opciones de la fuente remota de moderación. */
 export interface OpcionesModeracionRemotas {
   /** Id real en sesión (`perfiles.id` = `auth.uid()`) o null sin sesión. */
@@ -382,8 +398,9 @@ export function crearFuenteModeracionRemota({
       }
       try {
         /* RLS `denuncias_resuelve_moderador` (0002:325-326): si no eres
-           moderador el UPDATE no toca filas (o devuelve 42501). `.select('id')`
-           permite distinguir "0 filas" de "resuelta" sin lanzar. */
+           moderador el UPDATE no toca filas (o devuelve 42501). `.select(...)`
+           permite distinguir "0 filas" de "resuelta" sin lanzar y, de paso,
+           obtener el destino para tocar `entradas` si hace falta. */
         const { data, error } = await cliente
           .from('denuncias')
           .update({
@@ -392,11 +409,38 @@ export function crearFuenteModeracionRemota({
             resuelto_por: usuarioId,
           })
           .eq('id', idLimpio)
-          .select('id')
+          .select('id, tipo_destino, destino_id')
 
         if (error) return { ok: false }
         const filas = Array.isArray(data) ? data : []
-        return filas.length > 0 ? { ok: true, id: idLimpio } : { ok: false }
+        const resuelta = filas[0] as
+          | { id?: unknown; tipo_destino?: unknown; destino_id?: unknown }
+          | undefined
+        if (!resuelta) return { ok: false }
+
+        /* Solo los moderadores superan el UPDATE anterior (RLS), así que
+           llegar aquí ya garantiza el permiso para editar la entrada. */
+        const oculta = ocultaParaAccion(accion)
+        if (oculta !== null && resuelta.tipo_destino === 'entrada') {
+          const destinoId =
+            typeof resuelta.destino_id === 'string' ? resuelta.destino_id.trim() : ''
+          if (!destinoId) return { ok: false }
+
+          /* RLS `entradas_edita_propia_o_moderador` (0002:297-299). El trigger
+             `trg_al_ocultar_entrada_notificar` (0007:389-394) solo dispara en
+             false -> true, así que repetir «ocultar» no duplica el aviso. */
+          const { data: filasEntrada, error: errorEntrada } = await cliente
+            .from('entradas')
+            .update({ oculta })
+            .eq('id', destinoId)
+            .select('id')
+
+          if (errorEntrada) return { ok: false }
+          const tocadas = Array.isArray(filasEntrada) ? filasEntrada : []
+          if (tocadas.length === 0) return { ok: false }
+        }
+
+        return { ok: true, id: idLimpio }
       } catch {
         return { ok: false }
       }

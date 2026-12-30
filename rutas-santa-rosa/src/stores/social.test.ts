@@ -2,7 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { CURRENT_USER_ID } from '@/data/social'
-import type { Challenge, Post, SocialNotification, SocialUser } from '@/types/social'
+import type {
+  Challenge,
+  ModerationLogEntry,
+  ModerationReport,
+  Post,
+  SocialNotification,
+  SocialUser,
+} from '@/types/social'
 
 /* Fuente remota fingida (paso 3b): por defecto se delega en la real con
    `disponible: false` (local, sin red) para no cambiar el resto de la
@@ -42,6 +49,20 @@ const estadoApiMock = vi.hoisted(() => ({
   ),
   marcarTodasLeidasNotificacion: vi.fn(
     async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false }),
+  ),
+  listarDenuncias: vi.fn(
+    async (): Promise<{ denuncias: ModerationReport[]; origen: 'remoto' | 'local' }> => ({
+      denuncias: [],
+      origen: 'remoto',
+    }),
+  ),
+  crearDenuncia: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
+  resolverDenuncia: vi.fn(async (): Promise<{ ok: boolean; id?: string }> => ({ ok: false })),
+  listarRegistroModeracion: vi.fn(
+    async (): Promise<{ registro: ModerationLogEntry[]; origen: 'remoto' | 'local' }> => ({
+      registro: [],
+      origen: 'remoto',
+    }),
   ),
 }))
 
@@ -90,6 +111,17 @@ vi.mock('@/lib/api', async (importOriginal) => {
               marcarTodasLeidas: estadoApiMock.marcarTodasLeidasNotificacion,
             }
           : real.crearFuenteNotificaciones({ ...opciones, disponible: false }),
+    ),
+    crearFuenteModeracion: vi.fn(
+      (opciones: Parameters<typeof real.crearFuenteModeracion>[0]) =>
+        estadoApiMock.disponible
+          ? {
+              listarDenuncias: estadoApiMock.listarDenuncias,
+              crearDenuncia: estadoApiMock.crearDenuncia,
+              resolverDenuncia: estadoApiMock.resolverDenuncia,
+              listarRegistroModeracion: estadoApiMock.listarRegistroModeracion,
+            }
+          : real.crearFuenteModeracion({ ...opciones, disponible: false }),
     ),
   }
 })
@@ -152,6 +184,16 @@ beforeEach(() => {
   })
   estadoApiMock.marcarLeidaNotificacion.mockReset().mockResolvedValue({ ok: false })
   estadoApiMock.marcarTodasLeidasNotificacion.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.listarDenuncias.mockReset().mockResolvedValue({
+    denuncias: [],
+    origen: 'remoto',
+  })
+  estadoApiMock.crearDenuncia.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.resolverDenuncia.mockReset().mockResolvedValue({ ok: false })
+  estadoApiMock.listarRegistroModeracion.mockReset().mockResolvedValue({
+    registro: [],
+    origen: 'remoto',
+  })
 })
 
 describe('feedPosts · visibilidad', () => {
@@ -670,6 +712,50 @@ describe('moderación · cola cooperativa', () => {
     expect(social.moderateReport(report.id, 'descartar')).toBe(false)
     expect(social.moderateReport(report.id, 'restaurar')).toBe(true)
     expect(social.feedPosts.map((post) => post.id)).toContain(targetId)
+  })
+
+  it('si el remoto falla al ocultar, el estado local optimista se conserva', async () => {
+    const UUID_ANA = '11111111-1111-4111-8111-111111111111'
+    estadoApiMock.disponible = true
+    estadoApiMock.resolverDenuncia.mockResolvedValue({ ok: false })
+
+    const social = freshStore()
+    const sesion = useSesionStore()
+    sesion.usuario = { id: UUID_ANA, email: 'ana@correo.com', user_metadata: {} } as never
+    sesion.perfil = {
+      id: UUID_ANA,
+      apodo: 'ana',
+      nombre: 'Ana Exploradora',
+      biografia: '',
+      avatar_url: null,
+      huellas: 4000,
+      huellas_mes: 0,
+      en_bienvenida: false,
+      demo: false,
+    }
+
+    const other = strangerId(social.state.following)
+    const targetId = social.state.posts.find((post) => post.authorId === other)?.id
+    if (!targetId) throw new Error('No hay entradas de autores ajenos')
+
+    social.reportContent('post', targetId, 'Contenido ofensivo')
+    social.me.huellas = 4000
+    const report = social.moderationQueue[0]
+
+    expect(social.moderateReport(report.id, 'ocultar')).toBe(true)
+    expect(social.postById(targetId)?.hidden).toBe(true)
+    expect(report.status).toBe('oculto')
+
+    await vi.waitFor(() =>
+      expect(estadoApiMock.resolverDenuncia).toHaveBeenCalledWith(report.id, 'ocultar', {
+        usuarioId: UUID_ANA,
+      }),
+    )
+
+    /* El fallo remoto (ok:false) no revierte el cambio local. */
+    expect(social.postById(targetId)?.hidden).toBe(true)
+    expect(social.feedPosts.map((post) => post.id)).not.toContain(targetId)
+    expect(report.status).toBe('oculto')
   })
 })
 
