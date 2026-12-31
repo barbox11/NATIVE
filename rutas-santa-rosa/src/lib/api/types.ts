@@ -20,6 +20,9 @@ export interface FeedEntradas {
   entradas: Post[]
   autores: SocialUser[]
   origen: OrigenEntradas
+  /** true solo si la consulta remota respondió OK (aunque venga vacía):
+   *  distingue «remoto vacío de verdad» de «fallo de red» (que cae a local). */
+  vacioEsReal?: boolean
 }
 
 /** Fuente de entradas de un dominio. Lectura del feed. */
@@ -137,6 +140,16 @@ export interface ReclamacionReto {
 export interface CatalogoRetos {
   retos: Challenge[]
   origen: OrigenEntradas
+  /** true solo si la consulta remota respondió OK (aunque venga vacía). */
+  vacioEsReal?: boolean
+}
+
+/** Resultado detallado de listar reclamaciones propias y su origen. */
+export interface ListadoReclamados {
+  reclamados: ReclamacionReto[]
+  origen: OrigenEntradas
+  /** true solo si la consulta remota respondió OK (aunque venga vacía). */
+  vacioEsReal?: boolean
 }
 
 /**
@@ -148,6 +161,10 @@ export interface FuenteRetos {
   listarRetos(): Promise<CatalogoRetos>
   /** Reclamaciones propias (`retos_reclamados_lectura`). */
   listarReclamados(): Promise<ReclamacionReto[]>
+  /** Como `listarReclamados`, pero con origen y éxito de la consulta.
+   *  Aditivo y opcional: sin él, el selector conserva el comportamiento
+   *  histórico (vacío ambiguo → local). */
+  listarReclamadosDetalle?(): Promise<ListadoReclamados>
   /** Insert propio en `retos_reclamados` con `usuario_id = auth.uid()`. */
   reclamarReto(
     retoId: string,
@@ -211,6 +228,8 @@ export type TipoNotificacion = SocialNotification['kind']
 export interface ListadoNotificaciones {
   notificaciones: SocialNotification[]
   origen: OrigenEntradas
+  /** true solo si la consulta remota respondió OK (aunque venga vacía). */
+  vacioEsReal?: boolean
 }
 
 /**
@@ -254,12 +273,16 @@ export type AccionResolucionDenuncia = 'ocultar' | 'descartar' | 'restaurar'
 export interface ListadoDenuncias {
   denuncias: ModerationReport[]
   origen: OrigenEntradas
+  /** true solo si la consulta remota respondió OK (aunque venga vacía). */
+  vacioEsReal?: boolean
 }
 
 /** Resultado de listar el registro: historial y origen de la lectura. */
 export interface ListadoRegistroModeracion {
   registro: ModerationLogEntry[]
   origen: OrigenEntradas
+  /** true solo si la consulta remota respondió OK (aunque venga vacía). */
+  vacioEsReal?: boolean
 }
 
 /**

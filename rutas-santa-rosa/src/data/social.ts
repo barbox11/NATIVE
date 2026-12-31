@@ -910,6 +910,11 @@ export const SEED_NOTIFICATIONS: SocialNotification[] = [
   },
 ]
 
+/** Ids de las semillas locales: sirven para no mezclar demo en una cuenta real. */
+export const SEED_POST_IDS = new Set(SEED_POSTS.map((post) => post.id))
+export const SEED_USER_IDS = new Set(SEED_USERS.map((user) => user.id))
+export const SEED_NOTIFICATION_IDS = new Set(SEED_NOTIFICATIONS.map((item) => item.id))
+
 export const FEED_TABS = [
   { id: 'parati', label: 'Para ti' },
   { id: 'siguiendo', label: 'Siguiendo' },

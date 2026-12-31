@@ -8,8 +8,11 @@ import {
   CURRENT_USER_ID,
   SEED_CHALLENGES,
   SEED_NOTIFICATIONS,
+  SEED_NOTIFICATION_IDS,
   SEED_POSTS,
+  SEED_POST_IDS,
   SEED_USERS,
+  SEED_USER_IDS,
 } from '@/data/social'
 import {
   crearFuenteEntradas,
@@ -18,6 +21,7 @@ import {
   crearFuenteModeracion,
   crearFuenteNotificaciones,
   crearFuenteRetos,
+  esIdUuid,
   fusionarFeed,
 } from '@/lib/api'
 import type { ResultadoEscritura, TipoEventoMetrica } from '@/lib/api'
@@ -487,7 +491,11 @@ export const useSocialStore = defineStore('social', () => {
      remota y, si llega con filas, se fusiona sin pisar interacciones ni
      entradas propias. Sin backend configurado o sin red, no hace nada. */
   function cargarFeedRemoto() {
-    const fuente = crearFuenteEntradas({ local: () => state.value.posts })
+    const idReal = sesion.idReal
+    const fuente = crearFuenteEntradas({
+      local: () => state.value.posts,
+      identidad: () => sesion.idReal,
+    })
     void fuente
       .listar()
       .then((feed) => {
@@ -495,12 +503,13 @@ export const useSocialStore = defineStore('social', () => {
         const fusion = fusionarFeed(
           { posts: state.value.posts, usuarios: state.value.users },
           feed,
+          { sesionReal: Boolean(idReal), usuarioId: idReal },
         )
-        /* Solo se reasigna si hubo altas: nada de despertar al watch en vano. */
-        if (fusion.posts.length !== state.value.posts.length) {
+        // Reasignar cuando cambie contenido (altas, borrados, ediciones remotas).
+        if (JSON.stringify(fusion.posts) !== JSON.stringify(state.value.posts)) {
           state.value.posts = fusion.posts
         }
-        if (fusion.usuarios.length !== state.value.users.length) {
+        if (JSON.stringify(fusion.usuarios) !== JSON.stringify(state.value.users)) {
           state.value.users = fusion.usuarios
         }
       })
@@ -780,7 +789,14 @@ export const useSocialStore = defineStore('social', () => {
   async function cargarRetosRemotos(): Promise<void> {
     try {
       const catalogo = await retos.listarRetos()
-      if (catalogo.origen !== 'remoto' || catalogo.retos.length === 0) return
+      if (catalogo.origen !== 'remoto') return
+      if (catalogo.retos.length === 0) {
+        // Vacío real remoto: no reinyectar semillas demo.
+        if (catalogo.vacioEsReal === true) {
+          state.value.challenges = []
+        }
+        return
+      }
       const reclamados = await retos.listarReclamados()
       fusionarRetos(
         catalogo.retos,
@@ -878,7 +894,19 @@ export const useSocialStore = defineStore('social', () => {
     if (!sesion.idReal) return
     try {
       const listado = await fuenteNotificaciones.listarNotificaciones()
-      if (listado.origen !== 'remoto' || listado.notificaciones.length === 0) return
+      if (listado.origen !== 'remoto') return
+      // Con sesión real, el remoto es la fuente de verdad: quitar semillas demo.
+      const sinSemillasDemo = state.value.notifications.filter(
+        (item) => !SEED_NOTIFICATION_IDS.has(item.id),
+      )
+      const cambioSemillas =
+        sinSemillasDemo.length !== state.value.notifications.length
+      if (cambioSemillas) state.value.notifications = sinSemillasDemo
+
+      if (listado.notificaciones.length === 0) {
+        // Vacío real remoto: solo quedan avisos locales no-semilla.
+        return
+      }
       fusionarNotificaciones(listado.notificaciones)
     } catch {
       /* La campana sigue con el inventario local. */
@@ -949,16 +977,25 @@ export const useSocialStore = defineStore('social', () => {
     if (!sesion.idReal) return
     try {
       const listado = await moderacion.listarDenuncias()
-      if (listado.origen === 'remoto' && listado.denuncias.length > 0) {
-        fusionarDenuncias(listado.denuncias)
+      if (listado.origen === 'remoto') {
+        if (listado.denuncias.length > 0) {
+          fusionarDenuncias(listado.denuncias)
+        } else if (listado.vacioEsReal === true) {
+          // Vacío real remoto: no reinyectar cola local demo/stale.
+          state.value.moderation = []
+        }
       }
     } catch {
       /* La cola sigue con el inventario local. */
     }
     try {
       const listado = await moderacion.listarRegistroModeracion()
-      if (listado.origen === 'remoto' && listado.registro.length > 0) {
-        fusionarRegistroModeracion(listado.registro)
+      if (listado.origen === 'remoto') {
+        if (listado.registro.length > 0) {
+          fusionarRegistroModeracion(listado.registro)
+        } else if (listado.vacioEsReal === true) {
+          state.value.moderationLog = []
+        }
       }
     } catch {
       /* El historial sigue con el registro local. */
@@ -2015,9 +2052,8 @@ export const useSocialStore = defineStore('social', () => {
   function markNotificationRead(id: string) {
     const notification = state.value.notifications.find((item) => item.id === id)
     if (notification) notification.read = true
-    /* Remoto en segundo plano (solo con sesión real): si el id es
-       local (semilla o aviso del propio store), el UPDATE no toca
-       ninguna fila y no pasa nada. La UI ya quedó marcada. */
+    // Solo ids UUID se envían al remoto; los locales (n01, n-xxx) quedan en local.
+    if (!esIdUuid(id)) return
     escribirEnSegundoPlano(() =>
       fuenteNotificaciones.marcarLeida(id, { usuarioId: miId.value }),
     )

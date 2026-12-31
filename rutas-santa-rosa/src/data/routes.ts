@@ -1,5 +1,6 @@
 import type { CategoryId } from '@/data/categories'
 import type { Difficulty } from '@/types'
+import { FOTOS_REALES, type FotoReal } from '@/data/fotos-reales'
 
 export interface RouteStop {
   /** Lugar del mapa general al que pertenece la parada. */
@@ -49,6 +50,8 @@ export interface TrailRoute {
   stops: RouteStop[]
   tips: string[]
   seed: number
+  /** Fotos reales con licencia libre del lugar (una o dos por ruta, opcional). */
+  fotos?: FotoReal[]
 }
 
 /* ------------------------------------------------------------------
@@ -175,6 +178,7 @@ export const ROUTES: TrailRoute[] = [
       'No hay señal en los últimos 4 km: avisa tu hora de regreso.',
     ],
     seed: 11,
+    fotos: FOTOS_REALES.filter((f) => f.ruta === 'r01'),
   },
   {
     id: 'r02',
@@ -633,6 +637,7 @@ export const ROUTES: TrailRoute[] = [
       'No publiques ubicaciones exactas de fauna o de sitios frágiles.',
     ],
     seed: 79,
+    fotos: FOTOS_REALES.filter((f) => f.ruta === 'r07'),
   },
 ]
 

@@ -218,29 +218,37 @@ export function crearFuenteRetosRemota({
         const retos = filas
           .map((fila) => mapearReto(fila))
           .filter((reto): reto is Challenge => reto !== null)
-        return { retos, origen: 'remoto' }
+        /* Respuesta OK aunque venga vacía: vacío real, no fallo de red. */
+        return { retos, origen: 'remoto', vacioEsReal: true }
       } catch {
         return { retos: [], origen: 'remoto' }
       }
     },
 
     async listarReclamados(): Promise<ReclamacionReto[]> {
+      const detalle = await this.listarReclamadosDetalle!()
+      return detalle.reclamados
+    },
+
+    async listarReclamadosDetalle(): Promise<import('./types').ListadoReclamados> {
       const usuarioId = identidad()
-      if (!cliente || !usuarioId) return []
+      if (!cliente || !usuarioId) return { reclamados: [], origen: 'remoto' }
       try {
         const { data, error } = await cliente
           .from('retos_reclamados')
           .select('reto_id, reclamado_en')
           .eq('usuario_id', usuarioId)
 
-        if (error) return []
+        if (error) return { reclamados: [], origen: 'remoto' }
 
         const filas = (data ?? []) as unknown as RetoReclamadoRemoto[]
-        return filas
+        const reclamados = filas
           .map((fila) => mapearReclamacion(fila))
           .filter((reclamacion): reclamacion is ReclamacionReto => reclamacion !== null)
+        /* Respuesta OK aunque venga vacía: vacío real, no fallo de red. */
+        return { reclamados, origen: 'remoto', vacioEsReal: true }
       } catch {
-        return []
+        return { reclamados: [], origen: 'remoto' }
       }
     },
 
@@ -351,7 +359,10 @@ export function crearFuenteRetos({
     async listarRetos(): Promise<CatalogoRetos> {
       try {
         const catalogo = await fuenteRemota.listarRetos()
-        if (catalogo.retos.length > 0) return catalogo
+        // Con sesión real, un catálogo remoto vacío es real (no reinyectar demo).
+        if (catalogo.retos.length > 0 || (catalogo.vacioEsReal === true && Boolean(identidad()))) {
+          return catalogo
+        }
       } catch {
         /* Sin red, sin permiso o backend caído: se sigue con lo local. */
       }
@@ -361,8 +372,16 @@ export function crearFuenteRetos({
     async listarReclamados(): Promise<ReclamacionReto[]> {
       if (!identidad()) return fuenteLocal.listarReclamados()
       try {
-        const reclamados = await fuenteRemota.listarReclamados()
-        if (reclamados.length > 0) return reclamados
+        if (typeof fuenteRemota.listarReclamadosDetalle === 'function') {
+          const detalle = await fuenteRemota.listarReclamadosDetalle()
+          // Vacío real remoto (OK) no debe reinyectar reclamaciones demo locales.
+          if (detalle.reclamados.length > 0 || detalle.vacioEsReal === true) {
+            return detalle.reclamados
+          }
+        } else {
+          const reclamados = await fuenteRemota.listarReclamados()
+          if (reclamados.length > 0) return reclamados
+        }
       } catch {
         /* Sin red, sin permiso o backend caído: se sigue con lo local. */
       }

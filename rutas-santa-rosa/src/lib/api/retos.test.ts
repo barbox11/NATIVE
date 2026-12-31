@@ -602,3 +602,54 @@ describe('fuente local y selector de retos', () => {
     })
   })
 })
+
+describe('bug B retos: vacio real vs fallo red', () => {
+  it('remoto [] con sesión real y vacioEsReal NO reinyecta catalogo demo', async () => {
+    const local = [reto({ id: 'ch-local', title: 'Reto local' })]
+    const fuente = crearFuenteRetos({
+      local: () => local,
+      identidad: () => UUID_ANA,
+      remota: {
+        listarRetos: async () => ({ retos: [], origen: 'remoto', vacioEsReal: true }),
+        listarReclamados: async () => [],
+        reclamarReto: async () => ({ ok: false }),
+      },
+      disponible: true,
+    })
+
+    await expect(fuente.listarRetos()).resolves.toEqual({ retos: [], origen: 'remoto', vacioEsReal: true })
+  })
+
+  it('fallo de red en catálogo (sin vacioEsReal) cae al local', async () => {
+    const local = [reto({ id: 'ch-local', title: 'Reto local' })]
+    const fuente = crearFuenteRetos({
+      local: () => local,
+      identidad: () => UUID_ANA,
+      remota: {
+        listarRetos: async () => ({ retos: [], origen: 'remoto' }),
+        listarReclamados: async () => [],
+        reclamarReto: async () => ({ ok: false }),
+      },
+      disponible: true,
+    })
+
+    await expect(fuente.listarRetos()).resolves.toEqual({ retos: local, origen: 'local' })
+  })
+
+  it('reclamaciones remotas vacías reales no reinyectan reclamaciones locales', async () => {
+    const local = [reto({ id: 'ch1', title: 'Reto local', claimed: true })]
+    const fuente = crearFuenteRetos({
+      local: () => local,
+      identidad: () => UUID_ANA,
+      remota: {
+        listarRetos: async () => ({ retos: local, origen: 'remoto' }),
+        listarReclamados: async () => [],
+        listarReclamadosDetalle: async () => ({ reclamados: [], origen: 'remoto', vacioEsReal: true }),
+        reclamarReto: async () => ({ ok: false }),
+      },
+      disponible: true,
+    })
+
+    await expect(fuente.listarReclamados()).resolves.toEqual([])
+  })
+})

@@ -602,7 +602,6 @@ describe('notificaciones remotas (3d-B)', () => {
 
     const social = freshStore()
     const sesion = useSesionStore()
-    const localesAntes = social.state.notifications.length
 
     /* Sin sesión, la lectura remota ni se intenta. */
     await social.cargarNotificacionesRemotas()
@@ -614,7 +613,8 @@ describe('notificaciones remotas (3d-B)', () => {
         social.state.notifications.filter((item) => item.id === 'n-remota-3db'),
       ).toHaveLength(1),
     )
-    expect(social.state.notifications).toHaveLength(localesAntes + 1)
+    // Con sesión real no se conservan semillas demo (n01-n05); solo la remota.
+    expect(social.state.notifications).toHaveLength(1)
 
     /* Una segunda lectura no duplica la misma notificación. */
     await social.cargarNotificacionesRemotas()
@@ -637,13 +637,27 @@ describe('notificaciones remotas (3d-B)', () => {
     expect(primera.read).toBe(true)
     expect(estadoApiMock.marcarLeidaNotificacion).not.toHaveBeenCalled()
 
-    primera.read = false
+    // Con sesión real, un id local (no UUID) sigue sin tocar el remoto.
     entrarComoAna(useSesionStore())
+    await vi.waitFor(() => expect(estadoApiMock.listarNotificaciones).toHaveBeenCalled())
+    // Las semillas demo se purgan al cargar remoto; probamos con un id local no-UUID.
+    social.state.notifications.unshift({ id: 'n-local-test', kind: 'comment', text: 'Local', createdAt: new Date().toISOString(), read: false })
+    social.markNotificationRead('n-local-test')
+    expect(social.state.notifications.find((n) => n.id === 'n-local-test')?.read).toBe(true)
+    expect(estadoApiMock.marcarLeidaNotificacion).not.toHaveBeenCalled()
 
-    social.markNotificationRead(primera.id)
-    expect(primera.read).toBe(true)
+    // Pero un id UUID sí se envía al remoto.
+    const uuidId = '33333333-3333-4333-8333-333333333333'
+    social.state.notifications.unshift({
+      id: uuidId,
+      kind: 'comment',
+      text: 'Aviso remoto',
+      createdAt: new Date().toISOString(),
+      read: false,
+    })
+    social.markNotificationRead(uuidId)
     await vi.waitFor(() =>
-      expect(estadoApiMock.marcarLeidaNotificacion).toHaveBeenCalledWith(primera.id, {
+      expect(estadoApiMock.marcarLeidaNotificacion).toHaveBeenCalledWith(uuidId, {
         usuarioId: UUID_ANA,
       }),
     )

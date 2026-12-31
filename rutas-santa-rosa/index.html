@@ -35,17 +35,23 @@
       name="description"
       content="NATIVE es la bitácora compartida del territorio: rutas trazadas a mano, salidas que suman huellas y una comunidad que verifica cada sendero de Santa Rosa de Cabal."
     />
+    <meta
+      name="keywords"
+      content="rutas Santa Rosa de Cabal, senderos Santa Rosa de Cabal, Aguas termales y cascadas, cascada La Chorrera, Filo de la Cruz, Ciclorruta del Café, río Otún, Valle Verde, Laguna del Otún, PNN Los Nevados, bitácora de campo, trazas GPX, termales, bosque de niebla, acampada, ciclismo de montaña, Risaralda, Colombia"
+    />
+    <link rel="canonical" href="https://native.bcandamil5.workers.dev/" />
     <meta property="og:site_name" content="NATIVE" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="NATIVE · Rutas y bitácora de Santa Rosa de Cabal" />
     <meta
       property="og:description"
-      content="Seis rutas entre termales, filos de niebla y cafetales. Publica tus salidas, suma huellas y sube de rango con la comunidad NATIVE."
+      content="Siete rutas entre termales, filos de niebla y cafetales. Publica tus salidas, suma huellas y sube de rango con la comunidad NATIVE."
     />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:url" content="https://native.bcandamil5.workers.dev/" />
+    <meta property="og:image" content="https://native.bcandamil5.workers.dev/og-image.png" />
     <meta property="og:locale" content="es_CO" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="/og-image.png" />
+    <meta name="twitter:image" content="https://native.bcandamil5.workers.dev/og-image.png" />
     <!-- Fuentes autoalojadas en /public/fonts (ver @font-face en style.css):
          sin CSS externa que bloquee el primer pintado. Solo se precargan las
          dos familias del texto principal; la mono y la serif llegan con la
@@ -53,9 +59,204 @@
     <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>NATIVE · Rutas y bitácora de Santa Rosa de Cabal</title>
+    <!-- Solo estilos del espejo estático para bots y del fallback sin JS;
+         no toca la paleta, las tipografías ni las animaciones de la app. -->
+    <style>
+      .native-seo-mirror {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+      .native-noscript {
+        max-width: 68ch;
+        margin: 0 auto;
+        padding: 24px 18px 48px;
+        line-height: 1.6;
+        color: #232323;
+        background: #fffefe;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .native-noscript h1,
+      .native-noscript h2 {
+        line-height: 1.2;
+      }
+      .native-noscript li {
+        margin-bottom: 12px;
+      }
+    </style>
+    <!-- Datos estructurados estáticos: los leen los rastreadores sin JS.
+         IDs propios para no colisionar con #native-page-jsonld (usePageMeta). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://native.bcandamil5.workers.dev/#webpage",
+            "name": "NATIVE · Rutas y bitácora de Santa Rosa de Cabal",
+            "description": "NATIVE es la bitácora compartida del territorio: rutas trazadas a mano, salidas que suman huellas y una comunidad que verifica cada sendero de Santa Rosa de Cabal.",
+            "url": "https://native.bcandamil5.workers.dev/",
+            "inLanguage": "es-CO",
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "NATIVE",
+              "url": "https://native.bcandamil5.workers.dev/"
+            },
+            "publisher": {
+              "@id": "https://native.bcandamil5.workers.dev/#organization"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://native.bcandamil5.workers.dev/#organization",
+            "name": "NATIVE",
+            "url": "https://native.bcandamil5.workers.dev/",
+            "description": "Bitácora compartida del territorio: guía de rutas y comunidad que verifica cada sendero de Santa Rosa de Cabal.",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://native.bcandamil5.workers.dev/icon.svg",
+              "width": 512,
+              "height": 512
+            },
+            "areaServed": {
+              "@type": "Place",
+              "name": "Santa Rosa de Cabal, Risaralda, Colombia"
+            }
+          }
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": "https://native.bcandamil5.workers.dev/#faq",
+        "inLanguage": "es-CO",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Cuánto dura la ruta a La Chorrera (Aguas termales y cascadas)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "La ruta r01 Aguas termales y cascadas recorre 12,8 km con 620 m de desnivel positivo y una duración estimada de 4 h 30 min (270 minutos) hasta La Chorrera, con dificultad moderada. El regreso por el mismo camino conviene hacerlo antes de las 15:00."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Se puede entrar sin guía al PNN Los Nevados por la Laguna del Otún?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. La ruta r07 Laguna del Otún (24,8 km, 2 días · 1 noche) entra al Parque Nacional Natural Los Nevados solo con guía u operador con aval vigente y registro previo con al menos 15 días de anticipación; el cupo máximo es de 12 personas y la autorización se tramita con Parques Nacionales Naturales, no en la app."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuál es la ruta más corta y fácil de Santa Rosa de Cabal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Río Otún y Valle Verde (r05): 9,2 km, +380 m de desnivel, 3 h (180 minutos) y dificultad fácil. Sale del balneario del Otún, con bus cada 30 minutos desde el centro, y mantiene buena señal en todo el recorrido."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Hay señal de celular en los senderos?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Depende del tramo: Río Otún y Valle Verde y Ciclorruta del Café tienen buena cobertura o cobertura estable; en Aguas termales y cascadas la señal es intermitente y nula dentro del cañón, en los últimos 4 km; en Filo de la Cruz se pierde al entrar al bosque; y en Noche en el bosque y Laguna del Otún es nula desde el campamento o el borde del parque."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuál es la mejor época para hacer estas rutas?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aguas termales y cascadas, Ciclorruta del Café y Río Otún y Valle Verde se recorren todo el año. Filo de la Cruz, La gran vuelta y Laguna del Otún recomiendan diciembre a marzo; Noche en el bosque recomienda junio a septiembre. Para la Laguna del Otún conviene temporada seca y salida antes de las 6:00."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué información trae cada ficha de ruta de NATIVE?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cada ficha incluye la traza completa y descargable, el perfil de elevación, las paradas con agua, sombra o refugio, distancia, desnivel, duración, dificultad, acceso, temporada, señal y consejos de campo. El índice reúne 7 rutas con 158 km de traza, 5.830 m de desnivel acumulado y 14 puntos cartografiados."
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- Espejo estático del home para rastreadores sin JS (GPTBot, ClaudeBot,
+         PerplexityBot…): mismos datos que ROUTES y la portada. Vue vacía #app
+         al montar, así que no queda duplicado ni se produce ningún flash. -->
+    <div id="app">
+      <div class="native-seo-mirror" aria-hidden="true">
+        <h1>Rutas de Santa Rosa de Cabal</h1>
+        <p>Recorridos trazados a mano entre termales, filos de niebla y cafetales. Elige uno y abre su mapa.</p>
+        <p>07 rutas · 158 km de traza · 5.830 m de desnivel · 14 puntos cartografiados · 4°52′N · 75°37′O · 1.710 m s. n. m.</p>
+        <h2>Índice de rutas</h2>
+        <ul>
+          <li><a href="/rutas/aguas-termales-y-cascadas">r01 Aguas termales y cascadas</a> — 12,8 km · +620 m · 4 h 30 min · moderada: Un descenso tibio entre piscinas naturales, pasarelas de madera y el rugido de La Chorrera.</li>
+          <li><a href="/rutas/filo-de-la-cruz">r02 Filo de la Cruz</a> — 15,4 km · +880 m · 6 h · difícil: La subida clásica de Santa Rosa: miradores sobre el valle, niebla baja y un descenso largo hasta el río.</li>
+          <li><a href="/rutas/ciclorruta-del-cafe">r03 Ciclorruta del Café</a> — 30,8 km · +640 m · 3 h 20 min · moderada: Una tarde de pedaleo entre beneficio, sombríos y carreteras de tercer orden hasta el río Barbo.</li>
+          <li><a href="/rutas/noche-en-el-bosque">r04 Noche en el bosque</a> — 18,6 km · +940 m · 2 días · 1 noche · difícil: Dos días entre cedros centenarios, una cascada escondida y el silencio de la reserva La Florida.</li>
+          <li><a href="/rutas/rio-otun-y-valle-verde">r05 Río Otún y Valle Verde</a> — 9,2 km · +380 m · 3 h · fácil: Una caminata corta y fresca para nadar, leer el bosque y volver antes del almuerzo.</li>
+          <li><a href="/rutas/la-gran-vuelta">r06 La gran vuelta</a> — 46,8 km · +1.120 m · 5 h · extrema: Un circuito largo que enlaza el café, el río Barbo, el Otún y los termales en una sola jornada.</li>
+          <li><a href="/rutas/laguna-del-otun">r07 Laguna del Otún</a> — 24,8 km · +1.250 m · 2 días · 1 noche · extrema: Dos días de páramo hasta la laguna glacial del Otún, dentro del PNN Los Nevados y solo con guía u operador avalado.</li>
+        </ul>
+        <h2>Preguntas frecuentes</h2>
+        <h3>¿Cuánto dura la ruta a La Chorrera (Aguas termales y cascadas)?</h3>
+        <p>La ruta r01 Aguas termales y cascadas recorre 12,8 km con 620 m de desnivel positivo y una duración estimada de 4 h 30 min (270 minutos) hasta La Chorrera, con dificultad moderada. El regreso por el mismo camino conviene hacerlo antes de las 15:00.</p>
+        <h3>¿Se puede entrar sin guía al PNN Los Nevados por la Laguna del Otún?</h3>
+        <p>No. La ruta r07 Laguna del Otún (24,8 km, 2 días · 1 noche) entra al Parque Nacional Natural Los Nevados solo con guía u operador con aval vigente y registro previo con al menos 15 días de anticipación; el cupo máximo es de 12 personas y la autorización se tramita con Parques Nacionales Naturales, no en la app.</p>
+        <h3>¿Cuál es la ruta más corta y fácil de Santa Rosa de Cabal?</h3>
+        <p>Río Otún y Valle Verde (r05): 9,2 km, +380 m de desnivel, 3 h (180 minutos) y dificultad fácil. Sale del balneario del Otún, con bus cada 30 minutos desde el centro, y mantiene buena señal en todo el recorrido.</p>
+        <h3>¿Hay señal de celular en los senderos?</h3>
+        <p>Depende del tramo: Río Otún y Valle Verde y Ciclorruta del Café tienen buena cobertura o cobertura estable; en Aguas termales y cascadas la señal es intermitente y nula dentro del cañón, en los últimos 4 km; en Filo de la Cruz se pierde al entrar al bosque; y en Noche en el bosque y Laguna del Otún es nula desde el campamento o el borde del parque.</p>
+        <h3>¿Cuál es la mejor época para hacer estas rutas?</h3>
+        <p>Aguas termales y cascadas, Ciclorruta del Café y Río Otún y Valle Verde se recorren todo el año. Filo de la Cruz, La gran vuelta y Laguna del Otún recomiendan diciembre a marzo; Noche en el bosque recomienda junio a septiembre. Para la Laguna del Otún conviene temporada seca y salida antes de las 6:00.</p>
+        <h3>¿Qué información trae cada ficha de ruta de NATIVE?</h3>
+        <p>Cada ficha incluye la traza completa y descargable, el perfil de elevación, las paradas con agua, sombra o refugio, distancia, desnivel, duración, dificultad, acceso, temporada, señal y consejos de campo. El índice reúne 7 rutas con 158 km de traza, 5.830 m de desnivel acumulado y 14 puntos cartografiados.</p>
+      </div>
+      <!-- Versión legible para personas sin JavaScript (el espejo de arriba
+           queda oculto); mismo contenido, sin duplicado cuando JS sí corre. -->
+      <noscript>
+        <main class="native-noscript">
+          <h1>Rutas de Santa Rosa de Cabal</h1>
+          <p>Recorridos trazados a mano entre termales, filos de niebla y cafetales. Elige uno y abre su mapa.</p>
+          <p>07 rutas · 158 km de traza · 5.830 m de desnivel · 14 puntos cartografiados · 4°52′N · 75°37′O · 1.710 m s. n. m.</p>
+          <h2>Índice de rutas</h2>
+          <ul>
+            <li><a href="/rutas/aguas-termales-y-cascadas">r01 Aguas termales y cascadas</a> — 12,8 km · +620 m · 4 h 30 min · moderada: Un descenso tibio entre piscinas naturales, pasarelas de madera y el rugido de La Chorrera.</li>
+            <li><a href="/rutas/filo-de-la-cruz">r02 Filo de la Cruz</a> — 15,4 km · +880 m · 6 h · difícil: La subida clásica de Santa Rosa: miradores sobre el valle, niebla baja y un descenso largo hasta el río.</li>
+            <li><a href="/rutas/ciclorruta-del-cafe">r03 Ciclorruta del Café</a> — 30,8 km · +640 m · 3 h 20 min · moderada: Una tarde de pedaleo entre beneficio, sombríos y carreteras de tercer orden hasta el río Barbo.</li>
+            <li><a href="/rutas/noche-en-el-bosque">r04 Noche en el bosque</a> — 18,6 km · +940 m · 2 días · 1 noche · difícil: Dos días entre cedros centenarios, una cascada escondida y el silencio de la reserva La Florida.</li>
+            <li><a href="/rutas/rio-otun-y-valle-verde">r05 Río Otún y Valle Verde</a> — 9,2 km · +380 m · 3 h · fácil: Una caminata corta y fresca para nadar, leer el bosque y volver antes del almuerzo.</li>
+            <li><a href="/rutas/la-gran-vuelta">r06 La gran vuelta</a> — 46,8 km · +1.120 m · 5 h · extrema: Un circuito largo que enlaza el café, el río Barbo, el Otún y los termales en una sola jornada.</li>
+            <li><a href="/rutas/laguna-del-otun">r07 Laguna del Otún</a> — 24,8 km · +1.250 m · 2 días · 1 noche · extrema: Dos días de páramo hasta la laguna glacial del Otún, dentro del PNN Los Nevados y solo con guía u operador avalado.</li>
+          </ul>
+          <h2>Preguntas frecuentes</h2>
+          <h3>¿Cuánto dura la ruta a La Chorrera (Aguas termales y cascadas)?</h3>
+          <p>La ruta r01 Aguas termales y cascadas recorre 12,8 km con 620 m de desnivel positivo y una duración estimada de 4 h 30 min (270 minutos) hasta La Chorrera, con dificultad moderada. El regreso por el mismo camino conviene hacerlo antes de las 15:00.</p>
+          <h3>¿Se puede entrar sin guía al PNN Los Nevados por la Laguna del Otún?</h3>
+          <p>No. La ruta r07 Laguna del Otún (24,8 km, 2 días · 1 noche) entra al Parque Nacional Natural Los Nevados solo con guía u operador con aval vigente y registro previo con al menos 15 días de anticipación; el cupo máximo es de 12 personas y la autorización se tramita con Parques Nacionales Naturales, no en la app.</p>
+          <h3>¿Cuál es la ruta más corta y fácil de Santa Rosa de Cabal?</h3>
+          <p>Río Otún y Valle Verde (r05): 9,2 km, +380 m de desnivel, 3 h (180 minutos) y dificultad fácil. Sale del balneario del Otún, con bus cada 30 minutos desde el centro, y mantiene buena señal en todo el recorrido.</p>
+          <h3>¿Hay señal de celular en los senderos?</h3>
+          <p>Depende del tramo: Río Otún y Valle Verde y Ciclorruta del Café tienen buena cobertura o cobertura estable; en Aguas termales y cascadas la señal es intermitente y nula dentro del cañón, en los últimos 4 km; en Filo de la Cruz se pierde al entrar al bosque; y en Noche en el bosque y Laguna del Otún es nula desde el campamento o el borde del parque.</p>
+          <h3>¿Cuál es la mejor época para hacer estas rutas?</h3>
+          <p>Aguas termales y cascadas, Ciclorruta del Café y Río Otún y Valle Verde se recorren todo el año. Filo de la Cruz, La gran vuelta y Laguna del Otún recomiendan diciembre a marzo; Noche en el bosque recomienda junio a septiembre. Para la Laguna del Otún conviene temporada seca y salida antes de las 6:00.</p>
+          <h3>¿Qué información trae cada ficha de ruta de NATIVE?</h3>
+          <p>Cada ficha incluye la traza completa y descargable, el perfil de elevación, las paradas con agua, sombra o refugio, distancia, desnivel, duración, dificultad, acceso, temporada, señal y consejos de campo. El índice reúne 7 rutas con 158 km de traza, 5.830 m de desnivel acumulado y 14 puntos cartografiados.</p>
+        </main>
+      </noscript>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

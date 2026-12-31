@@ -65,6 +65,18 @@ const TIPO_A_KIND: Record<string, TipoNotificacion> = {
   entrada: 'post',
 }
 
+/**
+ * ¿Forma de UUID (8-4-4-4-12 hex)? Las filas remotas nacen con
+ * `gen_random_uuid()::text` en el disparador de 0007, así que todo id
+ * remoto tiene esta forma. Los ids locales (`n01`, `n-xxxxxxxx` del
+ * store) no: enviarlos a `notificaciones.id` sería un no-op a la BD.
+ */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export function esIdUuid(valor: unknown): boolean {
+  return typeof valor === 'string' && UUID_RE.test(valor.trim())
+}
+
 function fechaValida(valor: unknown): string | null {
   if (typeof valor !== 'string' || valor.trim() === '') return null
   return Number.isNaN(Date.parse(valor)) ? null : valor
@@ -145,7 +157,8 @@ export function crearFuenteNotificacionesRemota({
         const notificaciones = filas
           .map((fila) => mapearNotificacion(fila))
           .filter((item): item is SocialNotification => item !== null)
-        return { notificaciones, origen: 'remoto' }
+        /* Respuesta OK aunque venga vacía: el vacío es real, no un fallo. */
+        return { notificaciones, origen: 'remoto', vacioEsReal: true }
       } catch {
         return { notificaciones: [], origen: 'remoto' }
       }
@@ -157,11 +170,13 @@ export function crearFuenteNotificacionesRemota({
     ): Promise<ResultadoEscritura> {
       const usuarioId = identidad()
       const idLimpio = typeof id === 'string' ? id.trim() : ''
+      // Solo ids UUID van al remoto: los ids locales (n01, n-xxx) no existen en BD.
       if (
         !cliente ||
         !usuarioId ||
         usuarioId !== contexto.usuarioId ||
-        !idLimpio
+        !idLimpio ||
+        !esIdUuid(idLimpio)
       ) {
         return { ok: false }
       }
@@ -269,7 +284,8 @@ export function crearFuenteNotificaciones({
       if (!identidad()) return fuenteLocal.listarNotificaciones()
       try {
         const listado = await fuenteRemota.listarNotificaciones()
-        if (listado.notificaciones.length > 0) return listado
+        // Vacío real del remoto (OK) no debe reinyectar semillas demo.
+        if (listado.notificaciones.length > 0 || listado.vacioEsReal === true) return listado
       } catch {
         /* Sin red, sin permiso o backend caído: se sigue con lo local. */
       }

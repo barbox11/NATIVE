@@ -42,6 +42,8 @@ export interface SocialUser {
     distanceKm: number
     elevationGainM: number
   }
+  /** Última actualización conocida (`perfiles.actualizado_en` o edición local). */
+  updatedAt?: string
   /** Ruta elegida en la bienvenida (paso 2 del onboarding). */
   favoriteRouteId?: string
   /** Foto de perfil comprimida; sin ella se dibuja la inicial. */
@@ -93,6 +95,8 @@ export interface Post {
   stats?: PostStats
   photos: PostPhoto[]
   createdAt: string
+  /** Última actualización conocida (`entradas.actualizado_en` o edición local). */
+  updatedAt?: string
   /** Ids de quienes marcaron la entrada como útil. */
   useful: string[]
   /** Huellas ya entregadas al autor por los “útil” de esta entrada. */

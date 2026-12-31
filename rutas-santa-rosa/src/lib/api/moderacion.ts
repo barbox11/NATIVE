@@ -346,7 +346,8 @@ export function crearFuenteModeracionRemota({
         const denuncias = filas
           .map((fila) => mapearDenuncia(fila))
           .filter((item): item is ModerationReport => item !== null)
-        return { denuncias, origen: 'remoto' }
+        /* Respuesta OK aunque venga vacía: vacío real, no fallo de red. */
+        return { denuncias, origen: 'remoto', vacioEsReal: true }
       } catch {
         return { denuncias: [], origen: 'remoto' }
       }
@@ -464,7 +465,8 @@ export function crearFuenteModeracionRemota({
         const registro = filas
           .map((fila) => mapearRegistroModeracion(fila))
           .filter((item): item is ModerationLogEntry => item !== null)
-        return { registro, origen: 'remoto' }
+        /* Respuesta OK aunque venga vacía: vacío real, no fallo de red. */
+        return { registro, origen: 'remoto', vacioEsReal: true }
       } catch {
         return { registro: [], origen: 'remoto' }
       }
@@ -551,7 +553,8 @@ export function crearFuenteModeracion({
       if (!identidad()) return fuenteLocal.listarDenuncias()
       try {
         const listado = await fuenteRemota.listarDenuncias()
-        if (listado.denuncias.length > 0) return listado
+        // Vacío real del remoto (OK) no debe reinyectar cola demo local.
+        if (listado.denuncias.length > 0 || listado.vacioEsReal === true) return listado
       } catch {
         /* Sin red, sin permiso o backend caído: se sigue con lo local. */
       }
@@ -585,7 +588,8 @@ export function crearFuenteModeracion({
       if (!identidad()) return fuenteLocal.listarRegistroModeracion()
       try {
         const listado = await fuenteRemota.listarRegistroModeracion()
-        if (listado.registro.length > 0) return listado
+        // Vacío real del remoto (OK) no debe reinyectar registro demo local.
+        if (listado.registro.length > 0 || listado.vacioEsReal === true) return listado
       } catch {
         /* Sin red, sin permiso o backend caído: se sigue con lo local. */
       }

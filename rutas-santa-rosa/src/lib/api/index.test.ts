@@ -205,3 +205,128 @@ describe('fusión remoto → local', () => {
     expect(fusion).toBe(estado)
   })
 })
+
+describe('fusion remoto -> local (sesion real, bug A)', () => {
+  it('remoto más reciente gana sobre la copia local', () => {
+    const local = post({
+      id: 'p01',
+      authorId: 'u-valentina',
+      title: 'Titulo viejo',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+      createdAt: '2026-12-01T09:00:00.000Z',
+      useful: [CURRENT_USER_ID],
+      comments: [
+        { id: 'c01', authorId: CURRENT_USER_ID, body: 'Comentario local', createdAt: '2026-12-01T10:00:00.000Z' },
+      ],
+      savedBy: [CURRENT_USER_ID],
+    })
+    const remoto = post({
+      id: 'p01',
+      authorId: 'u-valentina',
+      title: 'Titulo editado en otro dispositivo',
+      updatedAt: '2026-12-02T10:00:00.000Z',
+      createdAt: '2026-12-01T09:00:00.000Z',
+      useful: [],
+      comments: [],
+      savedBy: [],
+    })
+    const estado = {
+      posts: [local],
+      usuarios: [usuario({ id: 'u-valentina', handle: 'vale.niebla' }), usuario({ id: CURRENT_USER_ID, handle: 'explorador' })],
+    }
+
+    const fusion = fusionarFeed(
+      estado,
+      feed({ entradas: [remoto], autores: [usuario({ id: 'u-valentina', handle: 'vale.niebla' })] }),
+      { sesionReal: true, usuarioId: CURRENT_USER_ID },
+    )
+
+    const resultado = fusion.posts.find((p) => p.id === 'p01')
+    expect(resultado?.title).toBe('Titulo editado en otro dispositivo')
+    // Interacciones locales se preservan.
+    expect(resultado?.useful).toContain(CURRENT_USER_ID)
+    expect(resultado?.comments).toHaveLength(1)
+    expect(resultado?.savedBy).toContain(CURRENT_USER_ID)
+  })
+
+  it('borrado remoto respeta: entrada ausente en remoto no se reinyecta', () => {
+    const localBorrada = post({ id: 'p-borrada', authorId: 'u-valentina', title: 'Borrada en BD' })
+    const localPendiente = post({ id: 'p-local123', authorId: CURRENT_USER_ID, title: 'Pendiente mio' })
+    const remotaSigue = post({ id: 'p-sigue', authorId: 'u-valentina', title: 'Sigue' })
+    const estado = {
+      posts: [localBorrada, localPendiente, remotaSigue],
+      usuarios: [usuario({ id: 'u-valentina', handle: 'vale.niebla' }), usuario({ id: CURRENT_USER_ID, handle: 'explorador' })],
+    }
+
+    const fusion = fusionarFeed(
+      estado,
+      feed({ entradas: [remotaSigue], autores: [usuario({ id: 'u-valentina', handle: 'vale.niebla' })] }),
+      { sesionReal: true, usuarioId: CURRENT_USER_ID },
+    )
+
+    expect(fusion.posts.map((p) => p.id)).toEqual(['p-sigue', 'p-local123'])
+  })
+
+  it('sin sesión real las semillas locales siguen (modo demo)', () => {
+    const local = post({ id: 'p01', authorId: 'u-valentina' })
+    const estado = {
+      posts: [local],
+      usuarios: [usuario({ id: 'u-valentina', handle: 'vale.niebla' })],
+    }
+
+    const fusion = fusionarFeed(
+      estado,
+      feed({ entradas: [post({ id: 'p-remota', authorId: 'u-nueva' })], autores: [usuario({ id: 'u-nueva', handle: 'nueva' })] }),
+      { sesionReal: false },
+    )
+
+    expect(fusion.posts.map((p) => p.id)).toContain('p01')
+    expect(fusion.posts.map((p) => p.id)).toContain('p-remota')
+  })
+
+  it('remoto vacío con sesión real no conserva semillas demo locales', () => {
+    const estado = {
+      posts: [post({ id: 'p01', authorId: 'u-valentina' })],
+      usuarios: [usuario({ id: 'u-valentina', handle: 'vale.niebla' }), usuario({ id: CURRENT_USER_ID, handle: 'explorador' })],
+    }
+
+    const fusion = fusionarFeed(
+      estado,
+      feed({ entradas: [], autores: [], vacioEsReal: true }),
+      { sesionReal: true, usuarioId: CURRENT_USER_ID },
+    )
+
+    expect(fusion.posts).toEqual([])
+  })
+})
+
+describe('selector de entradas (bug B, sesion real)', () => {
+  it('con sesión real, remoto vacío es real y no cae al local demo', async () => {
+    const local = [post({ id: 'p01', authorId: 'u-valentina' })]
+    const fuente = crearFuenteEntradas({
+      local: () => local,
+      remota: { listar: async () => feed({ entradas: [], autores: [], vacioEsReal: true }) },
+      disponible: true,
+      identidad: () => 'uuid-real',
+    })
+
+    const resultado = await fuente.listar()
+    expect(resultado.origen).toBe('remoto')
+    expect(resultado.entradas).toEqual([])
+  })
+
+  it('con sesión real, fallo de red cae al local pero sin semillas demo', async () => {
+    const local = [post({ id: 'p01', authorId: 'u-valentina' }), post({ id: 'p-local1', authorId: 'uuid-real' })]
+    const fuente = crearFuenteEntradas({
+      local: () => local,
+      remota: { listar: async () => { throw new Error('Failed to fetch') } },
+      disponible: true,
+      identidad: () => 'uuid-real',
+    })
+
+    const resultado = await fuente.listar()
+    expect(resultado.origen).toBe('local')
+    // La semilla demo (p01) se filtra; el borrador local no.
+    expect(resultado.entradas.map((p) => p.id)).toEqual(['p-local1'])
+  })
+})

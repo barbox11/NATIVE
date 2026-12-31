@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+﻿import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { SocialNotification } from '@/types/social'
 import type { FuenteNotificaciones } from './types'
@@ -8,6 +8,7 @@ import {
   crearFuenteNotificaciones,
   crearFuenteNotificacionesLocal,
   crearFuenteNotificacionesRemota,
+  esIdUuid,
   mapearNotificacion,
   type NotificacionRemota,
 } from './notificaciones'
@@ -20,7 +21,7 @@ function fila(overrides: Partial<NotificacionRemota> = {}): NotificacionRemota {
     id: 'n-remota-1',
     usuario_id: UUID_ANA,
     tipo: 'comentario',
-    texto: 'Alguien comentó tu entrada.',
+    texto: 'Alguien comentÃ³ tu entrada.',
     enlace: '/comunidad/p01',
     leida: false,
     creado_en: '2026-12-20T10:00:00.000Z',
@@ -32,7 +33,7 @@ function notificacion(overrides: Partial<SocialNotification> = {}): SocialNotifi
   return {
     id: 'n01',
     kind: 'comment',
-    text: 'Alguien comentó tu entrada.',
+    text: 'Alguien comentÃ³ tu entrada.',
     href: '/comunidad/p01',
     createdAt: '2026-12-20T10:00:00.000Z',
     read: false,
@@ -57,7 +58,7 @@ interface Registro {
   limite?: number
 }
 
-/** Cliente Supabase mínimo para notificaciones: registra la cadena PostgREST. */
+/** Cliente Supabase mÃ­nimo para notificaciones: registra la cadena PostgREST. */
 function clienteFalso(respuestas: Partial<Record<ClaveRespuesta, RespuestaFalsa>> = {}) {
   const registros: Registro[] = []
 
@@ -112,12 +113,12 @@ function clienteFalso(respuestas: Partial<Record<ClaveRespuesta, RespuestaFalsa>
   return { cliente: { from } as unknown as SupabaseClient, registros, from }
 }
 
-describe('mapeo de notificación remota → dominio', () => {
-  it('traduce las columnas en español a SocialNotification', () => {
+describe('mapeo de notificaciÃ³n remota â†’ dominio', () => {
+  it('traduce las columnas en espaÃ±ol a SocialNotification', () => {
     expect(mapearNotificacion(fila({ leida: true }))).toEqual({
       id: 'n-remota-1',
       kind: 'comment',
-      text: 'Alguien comentó tu entrada.',
+      text: 'Alguien comentÃ³ tu entrada.',
       createdAt: '2026-12-20T10:00:00.000Z',
       read: true,
       href: '/comunidad/p01',
@@ -139,7 +140,7 @@ describe('mapeo de notificación remota → dominio', () => {
     }
   })
 
-  it('sin enlace (null, vacío o espacios) omite href', () => {
+  it('sin enlace (null, vacÃ­o o espacios) omite href', () => {
     for (const enlace of [null, '', '   ']) {
       const mapeada = mapearNotificacion(fila({ enlace }))
       expect(mapeada).not.toBeNull()
@@ -147,12 +148,12 @@ describe('mapeo de notificación remota → dominio', () => {
     }
   })
 
-  it('leida solo cuenta como leída si es booleano true', () => {
+  it('leida solo cuenta como leÃ­da si es booleano true', () => {
     expect(mapearNotificacion(fila({ leida: true }))?.read).toBe(true)
     expect(mapearNotificacion(fila({ leida: false }))?.read).toBe(false)
     expect(mapearNotificacion(fila({ leida: null }))?.read).toBe(false)
     expect(
-      mapearNotificacion(fila({ leida: 'sí' as unknown as boolean }))?.read,
+      mapearNotificacion(fila({ leida: 'sÃ­' as unknown as boolean }))?.read,
     ).toBe(false)
   })
 
@@ -170,7 +171,7 @@ describe('mapeo de notificación remota → dominio', () => {
     expect(mapeada?.href).toBe('/rangos')
   })
 
-  it('descarta filas con id, tipo, texto o fecha inválidos', () => {
+  it('descarta filas con id, tipo, texto o fecha invÃ¡lidos', () => {
     expect(mapearNotificacion(fila({ id: '  ' }))).toBeNull()
     expect(mapearNotificacion(fila({ tipo: 'spam' }))).toBeNull()
     expect(mapearNotificacion(fila({ tipo: '' }))).toBeNull()
@@ -183,8 +184,8 @@ describe('mapeo de notificación remota → dominio', () => {
   })
 })
 
-describe('fuente remota de notificaciones · listar', () => {
-  it('lee solo las propias, más recientes primero, con tope 40 y descarta inválidas', async () => {
+describe('fuente remota de notificaciones Â· listar', () => {
+  it('lee solo las propias, mÃ¡s recientes primero, con tope 40 y descarta invÃ¡lidas', async () => {
     const { cliente, registros } = clienteFalso({
       'notificaciones.select': {
         data: [
@@ -220,7 +221,7 @@ describe('fuente remota de notificaciones · listar', () => {
     expect(MAX_NOTIFICACIONES).toBe(40)
   })
 
-  it('sin sesión no consulta nada y devuelve vacío sin lanzar', async () => {
+  it('sin sesiÃ³n no consulta nada y devuelve vacÃ­o sin lanzar', async () => {
     const { cliente, from } = clienteFalso()
     await expect(
       crearFuenteNotificacionesRemota({ identidad: () => null, cliente }).listarNotificaciones(),
@@ -228,13 +229,13 @@ describe('fuente remota de notificaciones · listar', () => {
     expect(from).not.toHaveBeenCalled()
   })
 
-  it('sin cliente devuelve vacío sin tocar la red', async () => {
+  it('sin cliente devuelve vacÃ­o sin tocar la red', async () => {
     await expect(
       crearFuenteNotificacionesRemota({ identidad: () => UUID_ANA, cliente: null }).listarNotificaciones(),
     ).resolves.toEqual({ notificaciones: [], origen: 'remoto' })
   })
 
-  it('un error de PostgREST o caída de red devuelve vacío sin lanzar', async () => {
+  it('un error de PostgREST o caÃ­da de red devuelve vacÃ­o sin lanzar', async () => {
     const conError = clienteFalso({
       'notificaciones.select': { error: { message: 'permission denied', code: '42501' } },
     })
@@ -253,37 +254,38 @@ describe('fuente remota de notificaciones · listar', () => {
   })
 })
 
-describe('fuente remota de notificaciones · marcar leída', () => {
+describe('fuente remota de notificaciones Â· marcar leÃ­da', () => {
   it('actualiza leida=true solo en la fila propia indicada', async () => {
     const { cliente, registros } = clienteFalso()
+    const uuidNotif = '33333333-3333-4333-8333-333333333333'
 
     const resultado = await crearFuenteNotificacionesRemota({
       identidad: () => UUID_ANA,
       cliente,
-    }).marcarLeida('n-remota-1', { usuarioId: UUID_ANA })
+    }).marcarLeida(uuidNotif, { usuarioId: UUID_ANA })
 
-    expect(resultado).toEqual({ ok: true, id: 'n-remota-1' })
+    expect(resultado).toEqual({ ok: true, id: uuidNotif })
     const escritura = registros.find(
       (registro) => registro.tabla === 'notificaciones' && registro.accion === 'update',
     )
     expect(escritura?.payload).toEqual({ leida: true })
     expect(escritura?.filtros).toEqual([
-      ['id', 'n-remota-1'],
+      ['id', uuidNotif],
       ['usuario_id', UUID_ANA],
     ])
   })
 
-  it('sin sesión, con contexto ajeno o con id vacío no toca el cliente', async () => {
+  it('sin sesiÃ³n, con contexto ajeno o con id vacÃ­o no toca el cliente', async () => {
     const { cliente, from } = clienteFalso()
 
     await expect(
-      crearFuenteNotificacionesRemota({ identidad: () => null, cliente }).marcarLeida('n-1', {
+      crearFuenteNotificacionesRemota({ identidad: () => null, cliente }).marcarLeida('44444444-4444-4444-8444-444444444444', {
         usuarioId: UUID_ANA,
       }),
     ).resolves.toEqual({ ok: false })
 
     await expect(
-      crearFuenteNotificacionesRemota({ identidad: () => UUID_ANA, cliente }).marcarLeida('n-1', {
+      crearFuenteNotificacionesRemota({ identidad: () => UUID_ANA, cliente }).marcarLeida('44444444-4444-4444-8444-444444444444', {
         usuarioId: UUID_OTRO,
       }),
     ).resolves.toEqual({ ok: false })
@@ -297,7 +299,7 @@ describe('fuente remota de notificaciones · marcar leída', () => {
     expect(from).not.toHaveBeenCalled()
   })
 
-  it('RLS 42501 o red caída dejan ok:false sin lanzar', async () => {
+  it('RLS 42501 o red caÃ­da dejan ok:false sin lanzar', async () => {
     const rls = clienteFalso({
       'notificaciones.update': {
         error: {
@@ -308,7 +310,7 @@ describe('fuente remota de notificaciones · marcar leída', () => {
     })
     await expect(
       crearFuenteNotificacionesRemota({ identidad: () => UUID_ANA, cliente: rls.cliente }).marcarLeida(
-        'n-1',
+        '44444444-4444-4444-8444-444444444444',
         { usuarioId: UUID_ANA },
       ),
     ).resolves.toEqual({ ok: false })
@@ -319,7 +321,7 @@ describe('fuente remota de notificaciones · marcar leída', () => {
       }),
     } as unknown as SupabaseClient
     await expect(
-      crearFuenteNotificacionesRemota({ identidad: () => UUID_ANA, cliente: caido }).marcarLeida('n-1', {
+      crearFuenteNotificacionesRemota({ identidad: () => UUID_ANA, cliente: caido }).marcarLeida('44444444-4444-4444-8444-444444444444', {
         usuarioId: UUID_ANA,
       }),
     ).resolves.toEqual({ ok: false })
@@ -344,7 +346,7 @@ describe('fuente remota de notificaciones · marcar leída', () => {
     ])
   })
 
-  it('marcar todas sin sesión o con contexto ajeno no toca el cliente ni lanza', async () => {
+  it('marcar todas sin sesiÃ³n o con contexto ajeno no toca el cliente ni lanza', async () => {
     const { cliente, from } = clienteFalso()
 
     await expect(
@@ -366,7 +368,7 @@ describe('fuente remota de notificaciones · marcar leída', () => {
     expect(from).not.toHaveBeenCalled()
   })
 
-  it('marcar todas con error o red caída devuelve ok:false sin lanzar', async () => {
+  it('marcar todas con error o red caÃ­da devuelve ok:false sin lanzar', async () => {
     const conError = clienteFalso({
       'notificaciones.update': { error: { message: 'boom' } },
     })
@@ -406,7 +408,7 @@ describe('fuente local y selector de notificaciones', () => {
     })
   })
 
-  it('si el cargador local lanza, devuelve vacío sin lanzar', async () => {
+  it('si el cargador local lanza, devuelve vacÃ­o sin lanzar', async () => {
     const fuente = crearFuenteNotificacionesLocal(() => {
       throw new Error('estado roto')
     })
@@ -447,7 +449,7 @@ describe('fuente local y selector de notificaciones', () => {
     expect(remota.marcarTodasLeidas).not.toHaveBeenCalled()
   })
 
-  it('con sesión usa la remota si trae notificaciones', async () => {
+  it('con sesiÃ³n usa la remota si trae notificaciones', async () => {
     const remota = notificacion({ id: 'remota', kind: 'rank', text: 'Subiste de rango.' })
     const fuente = crearFuenteNotificaciones({
       local: () => [notificacion()],
@@ -466,7 +468,7 @@ describe('fuente local y selector de notificaciones', () => {
     })
   })
 
-  it('sin sesión no consulta la remota aunque haya backend', async () => {
+  it('sin sesiÃ³n no consulta la remota aunque haya backend', async () => {
     const listar = vi.fn(async () => ({
       notificaciones: [notificacion({ id: 'remota' })],
       origen: 'remoto' as const,
@@ -489,7 +491,7 @@ describe('fuente local y selector de notificaciones', () => {
     expect(listar).not.toHaveBeenCalled()
   })
 
-  it('si la remota lanza o vuelve vacía, cae al inventario local', async () => {
+  it('si la remota lanza o vuelve vacÃ­a, cae al inventario local', async () => {
     const local = [notificacion()]
     const lanza = crearFuenteNotificaciones({
       local: () => local,
@@ -570,3 +572,75 @@ describe('fuente local y selector de notificaciones', () => {
     })
   })
 })
+
+describe('bug B/C notificaciones', () => {
+  it('remoto [] con sesiÃ³n real y vacioEsReal NO reinyecta demo local', async () => {
+    const local = [notificacion({ id: 'n01' })]
+    const fuente = crearFuenteNotificaciones({
+      local: () => local,
+      identidad: () => UUID_ANA,
+      remota: {
+        listarNotificaciones: async () => ({ notificaciones: [], origen: 'remoto', vacioEsReal: true }),
+        marcarLeida: async () => ({ ok: false }),
+        marcarTodasLeidas: async () => ({ ok: false }),
+      },
+      disponible: true,
+    })
+
+    await expect(fuente.listarNotificaciones()).resolves.toEqual({
+      notificaciones: [],
+      origen: 'remoto',
+      vacioEsReal: true,
+    })
+  })
+
+  it('fallo de red (sin vacioEsReal) cae al inventario local (3e intacto)', async () => {
+    const local = [notificacion({ id: 'n01' })]
+    const fuente = crearFuenteNotificaciones({
+      local: () => local,
+      identidad: () => UUID_ANA,
+      remota: {
+        listarNotificaciones: async () => ({ notificaciones: [], origen: 'remoto' }),
+        marcarLeida: async () => ({ ok: false }),
+        marcarTodasLeidas: async () => ({ ok: false }),
+      },
+      disponible: true,
+    })
+
+    await expect(fuente.listarNotificaciones()).resolves.toEqual({
+      notificaciones: local,
+      origen: 'local',
+    })
+  })
+
+  it('solo ids UUID se envÃ­an al remoto al marcar leÃ­da', async () => {
+    const { cliente, from } = clienteFalso()
+
+    const fuente = crearFuenteNotificacionesRemota({
+      identidad: () => UUID_ANA,
+      cliente,
+    })
+
+    // id local tipo semilla
+    await expect(fuente.marcarLeida('n01', { usuarioId: UUID_ANA })).resolves.toEqual({ ok: false })
+    // id local tipo uid
+    await expect(fuente.marcarLeida('n-abc12345', { usuarioId: UUID_ANA })).resolves.toEqual({ ok: false })
+    expect(from).not.toHaveBeenCalled()
+
+    // id UUID sÃ­ se envÃ­a
+    const uuid = '33333333-3333-4333-8333-333333333333'
+    const { cliente: cliente2, registros } = clienteFalso()
+    const fuente2 = crearFuenteNotificacionesRemota({ identidad: () => UUID_ANA, cliente: cliente2 })
+    await expect(fuente2.marcarLeida(uuid, { usuarioId: UUID_ANA })).resolves.toEqual({ ok: true, id: uuid })
+    const escritura = registros.find((r) => r.tabla === 'notificaciones' && r.accion === 'update')
+    expect(escritura?.filtros).toContainEqual(['id', uuid])
+  })
+
+  it('esIdUuid detecta UUIDs y rechaza ids locales', () => {
+    expect(esIdUuid('33333333-3333-4333-8333-333333333333')).toBe(true)
+    expect(esIdUuid('n01')).toBe(false)
+    expect(esIdUuid('n-abc12345')).toBe(false)
+    expect(esIdUuid('')).toBe(false)
+  })
+})
+

@@ -26,7 +26,7 @@ export const MAX_ENTRADAS = 50
 
 /** Columnas del perfil que viajan junto a cada entrada. */
 export const PERFIL_COLUMNAS =
-  'id, apodo, nombre, biografia, avatar_url, huellas, huellas_mes, en_bienvenida, demo, creado_en'
+  'id, apodo, nombre, biografia, avatar_url, huellas, huellas_mes, en_bienvenida, demo, creado_en, actualizado_en'
 
 /**
  * Columnas de `entradas` + el perfil del autor embebido por PostgREST.
@@ -53,6 +53,7 @@ export const ENTRADA_COLUMNAS = [
   'oculta',
   'demo',
   'creado_en',
+  'actualizado_en',
   `autor:perfiles!entradas_autor_id_fkey(${PERFIL_COLUMNAS})`,
 ].join(', ')
 
@@ -68,6 +69,7 @@ export interface PerfilRemoto {
   en_bienvenida: boolean | null
   demo: boolean | null
   creado_en: string | null
+  actualizado_en?: string | null
 }
 
 /** Fila de `entradas` con el autor embebido. Los `jsonb` llegan sin tipar. */
@@ -90,6 +92,7 @@ export interface EntradaRemota {
   oculta: boolean | null
   demo: boolean | null
   creado_en: string
+  actualizado_en?: string | null
   /** Relación many-to-one: PostgREST la devuelve como objeto (o null). */
   autor?: PerfilRemoto | PerfilRemoto[] | null
 }
@@ -189,8 +192,15 @@ function ubicacion(rutaId: string | null, lugarId: string | null): string {
   return 'Santa Rosa de Cabal'
 }
 
+/** Fecha ISO válida tal cual, o null (para `actualizado_en` opcional). */
+function fechaIsoValida(valor: unknown): string | null {
+  if (typeof valor !== 'string' || valor.trim() === '') return null
+  return Number.isNaN(Date.parse(valor)) ? null : valor
+}
+
 /** Perfil remoto → tipo de dominio `SocialUser`. */
 export function mapearPerfil(fila: PerfilRemoto): SocialUser {
+  const actualizadoEn = fechaIsoValida(fila.actualizado_en)
   return {
     id: fila.id,
     name: fila.nombre,
@@ -203,6 +213,7 @@ export function mapearPerfil(fila: PerfilRemoto): SocialUser {
     location: 'Santa Rosa de Cabal',
     followers: 0,
     stats: { outings: 0, distanceKm: 0, elevationGainM: 0 },
+    ...(actualizadoEn ? { updatedAt: actualizadoEn } : {}),
     ...(fila.avatar_url ? { avatar_url: fila.avatar_url } : {}),
   }
 }
@@ -243,6 +254,8 @@ export function mapearEntrada(fila: EntradaRemota): Post {
   if (stats) post.stats = stats
   if (fila.area_protegida_id) post.protectedAreaId = fila.area_protegida_id
   if (guide) post.guide = guide
+  const actualizadoEn = fechaIsoValida(fila.actualizado_en)
+  if (actualizadoEn) post.updatedAt = actualizadoEn
   return post
 }
 
@@ -280,7 +293,9 @@ export function crearFuenteEntradasRemota(
         }
       }
 
-      return { entradas, autores: [...autores.values()], origen: 'remoto' }
+      /* Llegar aquí es responder OK: esta fuente lanza en error, así que
+         incluso un feed vacío es un vacío real, no un fallo de red. */
+      return { entradas, autores: [...autores.values()], origen: 'remoto', vacioEsReal: true }
     },
   }
 }

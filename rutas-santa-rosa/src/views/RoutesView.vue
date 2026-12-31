@@ -98,7 +98,7 @@ function pickCategory(category: CategoryId) {
 usePageMeta(() => ({
   title: 'Rutas de Santa Rosa de Cabal',
   description:
-    'Seis rutas trazadas a mano entre termales, filos de niebla y cafetales de Santa Rosa de Cabal. Perfil de elevación, paradas y traza GPX descargable.',
+    'Siete rutas trazadas a mano entre termales, filos de niebla y cafetales de Santa Rosa de Cabal. Perfil de elevación, paradas y traza GPX descargable.',
   jsonLd: {
     '@type': 'WebSite',
     name: 'NATIVE · Rutas de Santa Rosa de Cabal',
@@ -155,7 +155,7 @@ usePageMeta(() => ({
               :animate="{ opacity: 1, y: 0 }"
               :transition="{ duration: 0.7, ease: EASE_OUT, delay: 0.29 }"
             >
-              Seis recorridos trazados a mano entre termales, filos de niebla y cafetales. Elige
+              Siete recorridos trazados a mano entre termales, filos de niebla y cafetales. Elige
               uno y abre su mapa.
             </motion.p>
 
@@ -254,7 +254,7 @@ usePageMeta(() => ({
         <div class="wrap">
           <header class="sec sec--split" v-reveal>
             <div>
-              <h2 class="sec__title">Seis rutas, una por página.</h2>
+              <h2 class="sec__title">Siete rutas, una por página.</h2>
             </div>
             <div class="sec__side">
               <p class="sec__note">

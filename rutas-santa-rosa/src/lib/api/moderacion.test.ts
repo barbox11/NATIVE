@@ -1068,3 +1068,44 @@ describe('fuente local y selector de moderación', () => {
     ).resolves.toEqual({ ok: false })
   })
 })
+
+describe('bug B moderacion: vacio real vs fallo red', () => {
+  it('remoto [] con sesión real y vacioEsReal NO reinyecta cola local demo', async () => {
+    const local = {
+      denuncias: [denuncia({ id: 'd-local' })],
+      registro: [entradaLog({ at: '2026-12-20T10:00:00.000Z' })],
+    }
+    const fuente = crearFuenteModeracion({
+      local: () => local,
+      identidad: () => UUID_ANA,
+      remota: {
+        listarDenuncias: async () => ({ denuncias: [], origen: 'remoto', vacioEsReal: true }),
+        crearDenuncia: async () => ({ ok: false }),
+        resolverDenuncia: async () => ({ ok: false }),
+        listarRegistroModeracion: async () => ({ registro: [], origen: 'remoto', vacioEsReal: true }),
+      },
+      disponible: true,
+    })
+
+    await expect(fuente.listarDenuncias()).resolves.toEqual({ denuncias: [], origen: 'remoto', vacioEsReal: true })
+    await expect(fuente.listarRegistroModeracion()).resolves.toEqual({ registro: [], origen: 'remoto', vacioEsReal: true })
+  })
+
+  it('fallo de red (sin vacioEsReal) cae al inventario local', async () => {
+    const local = { denuncias: [denuncia({ id: 'd-local' })], registro: [entradaLog()] }
+    const fuente = crearFuenteModeracion({
+      local: () => local,
+      identidad: () => UUID_ANA,
+      remota: {
+        listarDenuncias: async () => ({ denuncias: [], origen: 'remoto' }),
+        crearDenuncia: async () => ({ ok: false }),
+        resolverDenuncia: async () => ({ ok: false }),
+        listarRegistroModeracion: async () => ({ registro: [], origen: 'remoto' }),
+      },
+      disponible: true,
+    })
+
+    await expect(fuente.listarDenuncias()).resolves.toEqual({ denuncias: local.denuncias, origen: 'local' })
+    await expect(fuente.listarRegistroModeracion()).resolves.toEqual({ registro: local.registro, origen: 'local' })
+  })
+})

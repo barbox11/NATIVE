@@ -20,6 +20,7 @@ import {
 import ElevationProfile from '@/components/routes/ElevationProfile.vue'
 import GuiaParaEstaRuta from '@/components/routes/GuiaParaEstaRuta.vue'
 import RouteArt from '@/components/routes/RouteArt.vue'
+import RouteFoto from '@/components/routes/RouteFoto.vue'
 import ProtectedAreaBadge from '@/components/parks/ProtectedAreaBadge.vue'
 import PostCard from '@/components/social/PostCard.vue'
 import RouteCard from '@/components/routes/RouteCard.vue'
@@ -317,8 +318,24 @@ watch(
         data-vt-destino
         :style="`view-transition-name: ${nombreTransicionRuta(trail.slug)}`"
       >
-        <RouteArt :route="trail" quiet />
+        <RouteFoto v-if="trail.fotos?.[0]?.src" :foto="trail.fotos[0]" />
+        <RouteArt v-else :route="trail" quiet />
       </figure>
+
+      <p v-if="trail.fotos?.[0]?.src" class="rhead__credito">
+        <a
+          v-if="trail.fotos?.[0]?.pagina"
+          :href="trail.fotos?.[0]?.pagina ?? ''"
+          target="_blank"
+          rel="noopener"
+          class="rhead__credito-enlace"
+        >
+          Foto: {{ trail.fotos?.[0]?.autor }} · {{ trail.fotos?.[0]?.licencia }} · {{ trail.fotos?.[0]?.fuente }}
+        </a>
+        <span v-else class="rhead__credito-texto">
+          Foto: {{ trail.fotos?.[0]?.autor }} · {{ trail.fotos?.[0]?.licencia }} · {{ trail.fotos?.[0]?.fuente }}
+        </span>
+      </p>
 
       <section v-if="area" class="park" aria-labelledby="park-title" v-reveal="{ y: 24 }">
         <div class="park__head">
@@ -1817,5 +1834,28 @@ watch(
   .park__head > :last-child {
     margin-left: 52px;
   }
+}
+
+.rhead__credito {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  letter-spacing: 0.03em;
+  color: var(--color-ink-mute);
+}
+
+.rhead__credito-enlace {
+  color: var(--color-ink-mute);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.16s ease;
+}
+
+.rhead__credito-enlace:hover {
+  color: var(--color-ink);
+}
+
+.rhead__credito-texto {
+  color: var(--color-ink-mute);
 }
 </style>
